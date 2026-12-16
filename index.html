@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v1</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v2</title>
 <meta name="theme-color" content="#064e3b">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none;pointer-events:none}html,body{margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f3f6f4;color:#12312a;overflow-x:hidden}
@@ -38,7 +38,7 @@ header.top .row{display:flex;align-items:center;gap:14px;max-width:1100px;margin
 .main{flex:1;padding:16px;min-width:0;max-width:100%}
 .badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
 .badgeG{background:#d1fae5;color:#065f46}.badgeR{background:#fee2e2;color:#991b1b}
-.devCredit{text-align:center;font-size:11px;color:#7a8a84;padding:14px 8px}
+.devCredit{text-align:center;font-size:11px;color:#5b6f68;padding:14px 8px;line-height:1.7}.devCredit a{font-weight:800}.devAd{max-width:1100px;margin:18px auto;background:linear-gradient(135deg,#064e3b,#059669);color:#fff;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 6px 22px rgba(6,78,59,.3)}.devAd h3{margin:0 0 6px;font-size:20px}.devAd p{margin:4px 0 14px;font-size:15px}.devAd a{display:inline-block;background:#fff;color:#065f46;font-weight:800;text-decoration:none;border-radius:12px;padding:11px 18px;margin:4px}.devAd a.wa{background:#25d366;color:#fff}#dtWarn{display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,40,32,.96);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;font-weight:700}
 .teacherCard{text-align:center}.teacherCard img,.avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 8px;color:#065f46;font-weight:900}
 #printArea{display:none}
 @media(max-width:640px){.side{position:fixed;left:-240px;top:0;bottom:0;z-index:80;transition:.25s}.side.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.4)}
@@ -53,13 +53,7 @@ header.top .row{display:flex;align-items:center;gap:14px;max-width:1100px;margin
 <div id="printArea"></div>
 <div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
 <script>
-/* ============================================================
-   FIREBASE CONFIG — MAIN AGENT: paste the NEW MARKAZ Firebase
-   project config here. Leave null to run fully local/offline.
-   Use a brand-new Firebase project for this app.
-   Example: const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",
-   projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
-============================================================ */
+
 const FIREBASE_CONFIG=null;
 const CLOUDINARY={cloud:'akrc5vre',preset:'aeh_unsigned'};
 const YEARS=['Beginner','1st Year','2nd Year','3rd Year','4th Year','5th Year'];
@@ -82,7 +76,7 @@ let session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){
 let view={mode:'front',section:'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',accMonth:today().slice(0,7),routineYear:'All'};
 function save(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert('Storage full — বড় file কমান / backup নিন')}CloudSync.push()}
 function saveSession(){if(session)localStorage.setItem(SES_KEY,JSON.stringify(session));else localStorage.removeItem(SES_KEY)}
-/* ---- Firebase Firestore REST sync (active only when config pasted) ---- */
+
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,
 async auth(){if(this.token)return this.token;const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});const j=await r.json();this.token=j.idToken;return this.token},
 push(){if(!this.enabled)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
@@ -98,7 +92,7 @@ function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('
 function closeModal(){$('modal').classList.remove('open')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function logoHTML(sz){const s=db.settings;return s.logo?`<div class="logo" style="width:${sz}px;height:${sz}px"><img src="${s.logo}"></div>`:`<div class="logo" style="width:${sz}px;height:${sz}px">M</div>`}
-function devCredit(){return `<div class="devCredit">App Developer: Mahamudul Hasan Asif · 9062340275</div>`}
+function devCredit(){return `<div class="devCredit">এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · <a href="tel:9062340275">9062340275</a><br>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন · <a href="https://wa.me/919062340275" target="_blank" rel="noopener">WhatsApp</a></div>`}
 function studentById(id){return db.students.find(s=>s.id===id)}
 function chargesFor(st){const fee=+st.monthlyFee||0;if(!fee||!st.admDate)return[];const a=new Date(st.admDate+'T00:00:00');let y=a.getFullYear(),m=a.getMonth()+2;const now=new Date();const out=[];
 while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())){out.push({key:y+'-'+String(m+1).padStart(2,'0'),label:MONTHS[m]+' '+y,amount:fee});m++;if(m>11){m=0;y++}}return out}
@@ -126,7 +120,7 @@ ${db.teachers.length?`<div class="grid">${db.teachers.map(t=>`<div class="card t
 <b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br><span class="badge badgeG">${esc(t.year||'')}</span><br><a href="tel:${esc(t.phone)}">📞 ${esc(t.phone)}</a></div>`).join('')}</div>`:'<div class="card">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>'}
 <h2>🗓️ Class Routine</h2><div class="card">${routineHTML('All')}</div>
 <div class="card" style="text-align:center"><b>যোগাযোগ:</b> ${esc(s.head)} · <a href="tel:${esc(s.headPhone)}">${esc(s.headPhone)}</a>${s.phone?` · <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}<br>${esc(s.address||'')}</div>
-</div>${devCredit()}`}
+</div><section class="devAd"><h3>📱 এই অ্যাপটি তৈরি করেছেন Mahamudul Hasan Asif</h3><p>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন</p><a href="tel:9062340275">📞 Call: 9062340275</a><a class="wa" href="https://wa.me/919062340275" target="_blank" rel="noopener">💬 WhatsApp</a></section>${devCredit()}`}
 function openLogin(){openModal(`<h2>Login</h2>
 <label>Login as</label><select id="loginRole"><option value="student">Student</option><option value="admin">Admin</option></select>
 <div id="loginFields"></div>
@@ -423,5 +417,15 @@ else if(sec==='edit'){body=`<div class="card"><p>নিজের তথ্য �
 $('app').innerHTML=shell(STUDENT_MENU,STUDENT_MENU.find(m=>m[0]===sec)[1],body)}
 function requestEdit(){const s=studentById(session.id);const what=$('edit_what').value.trim();
 window.open('https://wa.me/91'+db.settings.headPhone+'?text='+encodeURIComponent(`আমি ${s.name} (${s.admissionNo})। আমার ${what||'তথ্য'} বদলাতে চাই।`),'_blank')}
-document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('dragstart',e=>e.preventDefault());document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','u','p'].includes(e.key.toLowerCase()))e.preventDefault()});render();CloudSync.pull();
+(function(){const inp=e=>/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'');
+['contextmenu','dragstart','selectstart','copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!inp(e))e.preventDefault()}));
+document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();
+if(k==='f12')e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c','k'].includes(k))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&['s','u','p'].includes(k))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(k)&&!inp(e))e.preventDefault()});
+let lt=0;document.addEventListener('touchstart',e=>{lt=Date.now()},{passive:true});
+document.addEventListener('touchend',e=>{if(Date.now()-lt>600&&!inp(e))e.preventDefault()},{passive:false});
+const warn=document.createElement('div');warn.id='dtWarn';warn.textContent='⚠️ এই অ্যাপের code copy করা নিষেধ। App Developer: Mahamudul Hasan Asif · 9062340275';document.body.appendChild(warn);
+setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();render();CloudSync.pull();
 </script></body></html>
