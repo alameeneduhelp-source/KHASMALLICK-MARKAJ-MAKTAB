@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v1</title>
+<meta name="theme-color" content="#064e3b">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none;pointer-events:none}html,body{margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f3f6f4;color:#12312a;overflow-x:hidden}
+a{color:#047857}button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,#059669,#064e3b);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(6,78,59,.25)}
+.btn2{background:#fff;color:#065f46;border:2px solid #059669;border-radius:12px;padding:10px 16px;font-weight:700}
+.btnSm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btnRed{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.btnGold{background:linear-gradient(135deg,#d97706,#92400e)}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #cbd5d1;border-radius:10px;font-size:15px;background:#fff;font-family:inherit}
+label{font-size:13px;font-weight:700;color:#33524a;display:block;margin:10px 0 4px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 14px rgba(0,0,0,.07);margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:#fff;border-radius:16px;padding:18px 12px;text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.08);font-weight:700;cursor:pointer;border:0;font-size:15px;color:#12312a}
+.tile span{display:block;font-size:30px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #e5ebe8;text-align:left;vertical-align:top}
+th{background:#ecfdf5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+header.top{background:linear-gradient(135deg,#022c22,#065f46 60%,#047857);color:#fff;padding:14px}
+header.top .row{display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto}
+.logo{width:64px;height:64px;border-radius:50%;background:#fff;color:#065f46;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;overflow:hidden;flex:0 0 auto;border:3px solid #fbbf24}
+.logo img{width:100%;height:100%;object-fit:cover}
+.instName{font-size:30px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fff,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{background:linear-gradient(160deg,#064e3b,#047857 55%,#0d9488);color:#fff;text-align:center;padding:38px 16px;border-radius:0 0 28px 28px}
+.hero h1{margin:6px 0;font-size:34px}.hero p{opacity:.92}
+.headBox{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);border-radius:16px;padding:14px;max-width:520px;margin:16px auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:99;overflow:auto;padding:14px}
+.modal.open{display:flex}.modalBox{background:#fff;border-radius:18px;max-width:640px;width:100%;padding:20px;margin:auto}
+.panel{display:none}.panel.active{display:block}
+.layout{display:flex;min-height:100vh}
+.side{width:230px;background:linear-gradient(180deg,#022c22,#065f46);color:#fff;padding:16px 10px;flex:0 0 auto}
+.side button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border:0;padding:11px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.side button.on,.side button:hover{background:rgba(255,255,255,.16)}
+.main{flex:1;padding:16px;min-width:0;max-width:100%}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.badgeG{background:#d1fae5;color:#065f46}.badgeR{background:#fee2e2;color:#991b1b}
+.devCredit{text-align:center;font-size:11px;color:#7a8a84;padding:14px 8px}
+.teacherCard{text-align:center}.teacherCard img,.avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 8px;color:#065f46;font-weight:900}
+#printArea{display:none}
+@media(max-width:640px){.side{position:fixed;left:-240px;top:0;bottom:0;z-index:80;transition:.25s}.side.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.4)}
+.instName{font-size:23px}.hero h1{font-size:27px}.main{padding:12px}table{font-size:13px}th,td{padding:6px}}
+@media print{body>*{display:none!important}#printArea{display:block!important}@page{margin:8mm}}
+.idcard{width:55mm;height:85mm;border-radius:4mm;overflow:hidden;margin:8px auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2);position:relative;font-size:11px}
+.feescard{width:142mm;height:98mm;margin:8px auto;background:#fff;border:2px solid #065f46;border-radius:4mm;padding:5mm;box-shadow:0 4px 18px rgba(0,0,0,.15);font-size:12px}
+.scaleWrap{overflow:hidden;margin:0 auto}
+@media screen and (max-width:640px){.feescard{width:100%;height:auto}.feescard>div{flex-wrap:wrap}.feescard>div:last-child>div{width:auto!important;flex:1 1 100%}.feescard table{min-width:200px;flex:1 1 100%}}
+</style></head><body>
+<div id="app"></div>
+<div id="printArea"></div>
+<div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
+<script>
+/* ============================================================
+   FIREBASE CONFIG — MAIN AGENT: paste the NEW MARKAZ Firebase
+   project config here. Leave null to run fully local/offline.
+   Use a brand-new Firebase project for this app.
+   Example: const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",
+   projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
+============================================================ */
+const FIREBASE_CONFIG=null;
+const CLOUDINARY={cloud:'akrc5vre',preset:'aeh_unsigned'};
+const YEARS=['Beginner','1st Year','2nd Year','3rd Year','4th Year','5th Year'];
+const SCHOOL=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DB_KEY='markaz_db_v1',SES_KEY='markaz_session';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
+const fmtTime=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function defaultDB(){return{settings:{name:'KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB',tagline:'',head:'Moinul Islam Shaik',headPhone:'9007554099',phone:'',address:'Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal',logo:'',adminEmail:'admin@markaz.local',adminPassword:'12345678',lateAfter:'10:00',district:'South 24 Parganas',state:'West Bengal',idDesign:0},
+students:[],pending:[],payments:[],attendance:[],teachers:[],routine:[],accounts:[],pdfs:[],seq:1}}
+let db;try{db=JSON.parse(localStorage.getItem(DB_KEY))||defaultDB()}catch(e){db=defaultDB()}
+db=Object.assign(defaultDB(),db);db.settings=Object.assign(defaultDB().settings,db.settings||{});
+['students','pending','payments','attendance','teachers','routine','accounts','pdfs'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+let session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
+let view={mode:'front',section:'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',accMonth:today().slice(0,7),routineYear:'All'};
+function save(){try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert('Storage full — বড় file কমান / backup নিন')}CloudSync.push()}
+function saveSession(){if(session)localStorage.setItem(SES_KEY,JSON.stringify(session));else localStorage.removeItem(SES_KEY)}
+/* ---- Firebase Firestore REST sync (active only when config pasted) ---- */
+const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,
+async auth(){if(this.token)return this.token;const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});const j=await r.json();this.token=j.idToken;return this.token},
+push(){if(!this.enabled)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
+async pushNow(){if(!this.enabled)return;const t=await this.auth();const s=JSON.stringify(db);const chunks=[];for(let i=0;i<s.length;i+=180000)chunks.push(s.slice(i,i+180000));
+for(let i=0;i<chunks.length;i++){await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_${i}`,{method:'PATCH',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{integerValue:chunks.length},i:{integerValue:i},d:{stringValue:chunks[i]}}})})}},
+async pull(){if(!this.enabled)return;try{const t=await this.auth();let parts=[],n=0;
+for(let i=0;i<60;i++){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_${i}`,{headers:{Authorization:'Bearer '+t}});if(!r.ok)break;const j=await r.json();n=+j.fields.n.integerValue;parts[i]=j.fields.d.stringValue;if(parts.filter(Boolean).length>=n)break}
+if(n&&parts.filter(Boolean).length>=n){const remote=JSON.parse(parts.join(''));if(remote&&remote.settings){db=Object.assign(defaultDB(),remote);localStorage.setItem(DB_KEY,JSON.stringify(db));render()}}}catch(e){}}};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function logoHTML(sz){const s=db.settings;return s.logo?`<div class="logo" style="width:${sz}px;height:${sz}px"><img src="${s.logo}"></div>`:`<div class="logo" style="width:${sz}px;height:${sz}px">M</div>`}
+function devCredit(){return `<div class="devCredit">App Developer: Mahamudul Hasan Asif · 9062340275</div>`}
+function studentById(id){return db.students.find(s=>s.id===id)}
+function chargesFor(st){const fee=+st.monthlyFee||0;if(!fee||!st.admDate)return[];const a=new Date(st.admDate+'T00:00:00');let y=a.getFullYear(),m=a.getMonth()+2;const now=new Date();const out=[];
+while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())){out.push({key:y+'-'+String(m+1).padStart(2,'0'),label:MONTHS[m]+' '+y,amount:fee});m++;if(m>11){m=0;y++}}return out}
+function paidFor(id){return db.payments.filter(p=>p.studentId===id).reduce((a,p)=>a+(+p.amount||0),0)}
+function dueFor(st){const ch=chargesFor(st).reduce((a,c)=>a+c.amount,0);return Math.max(0,ch-paidFor(st.id))}
+function monthPaidDate(st,year,mi){const key=year+'-'+String(mi+1).padStart(2,'0');const p=db.payments.filter(p=>p.studentId===st.id&&p.monthKey===key);const sum=p.reduce((a,x)=>a+(+x.amount||0),0);
+if(sum>=(+st.monthlyFee||0)&&sum>0)return p[p.length-1].date;return ''}
+function render(){if(session&&session.role==='admin')renderAdmin();else if(session&&session.role==='student'&&studentById(session.id))renderStudent();else{session=null;saveSession();renderFront()}}
+function routineHTML(yearFilter){const rows=db.routine.filter(r=>!yearFilter||yearFilter==='All'||r.year===yearFilter).sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.from.localeCompare(b.from));
+if(!rows.length)return '<p>এখনো routine যোগ করা হয়নি।</p>';
+return `<div style="overflow:auto"><table><tr><th>Day</th><th>Year</th><th>Time</th><th>Subject</th><th>Teacher</th></tr>${rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.year)}</td><td>${fmtTime(r.from)} – ${fmtTime(r.to)}</td><td>${esc(r.subject)}</td><td>${esc(r.teacher)}</td></tr>`).join('')}</table></div>`}
+function renderFront(){const s=db.settings;view.mode='front';
+$('app').innerHTML=`
+<header class="top"><div class="row">${logoHTML(64)}<div><div class="instName">${esc(s.name)}</div><div>${esc(s.tagline||'')}</div></div></div></header>
+<section class="hero"><h1>${esc(s.name)}</h1><p>${esc(s.address||'')}</p>
+<div class="headBox"><div style="font-size:13px;letter-spacing:2px">HEAD OF THE INSTITUTION</div>
+<div style="font-size:26px;font-weight:900">${esc(s.head)}</div>
+<div><a href="tel:${esc(s.headPhone)}" style="color:#fde68a;font-weight:700">📞 ${esc(s.headPhone)}</a></div></div>
+<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+<button class="btn btnGold" onclick="openLogin()">Login</button>
+<button class="btn2" onclick="openRegister()">Register as a Student</button></div></section>
+<div class="wrap">
+<h2>👨‍🏫 আমাদের শিক্ষকগণ (Our Teachers)</h2>
+${db.teachers.length?`<div class="grid">${db.teachers.map(t=>`<div class="card teacherCard">${t.photo?`<img src="${t.photo}">`:`<div class="avatar">${esc((t.name||'?')[0])}</div>`}
+<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br><span class="badge badgeG">${esc(t.year||'')}</span><br><a href="tel:${esc(t.phone)}">📞 ${esc(t.phone)}</a></div>`).join('')}</div>`:'<div class="card">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>'}
+<h2>🗓️ Class Routine</h2><div class="card">${routineHTML('All')}</div>
+<div class="card" style="text-align:center"><b>যোগাযোগ:</b> ${esc(s.head)} · <a href="tel:${esc(s.headPhone)}">${esc(s.headPhone)}</a>${s.phone?` · <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}<br>${esc(s.address||'')}</div>
+</div>${devCredit()}`}
+function openLogin(){openModal(`<h2>Login</h2>
+<label>Login as</label><select id="loginRole"><option value="student">Student</option><option value="admin">Admin</option></select>
+<div id="loginFields"></div>
+<button class="btn" style="width:100%;margin-top:14px" onclick="doLogin()">Login</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);
+const upd=()=>{$('loginFields').innerHTML=$('loginRole').value==='student'
+?`<label>Mobile Number</label><input id="lu" inputmode="tel" placeholder="Student mobile number"><label>Date of Birth (DDMMYYYY)</label><input id="lp" inputmode="numeric" placeholder="e.g. 03022011">`
+:`<label>Admin Email</label><input id="lu" type="email" placeholder="Admin email"><label>Password</label><input id="lp" type="password" placeholder="Password">`};
+$('loginRole').onchange=upd;upd()}
+function doLogin(){const role=$('loginRole').value,u=$('lu').value.trim(),p=$('lp').value.trim();
+if(role==='admin'){if(u.toLowerCase()===db.settings.adminEmail.toLowerCase()&&p===db.settings.adminPassword){session={role:'admin'};saveSession();closeModal();view.section='dashboard';render()}else alert('ভুল email/password');return}
+const st=db.students.find(s=>s.mobile===u&&s.dob&&s.dob.split('-').reverse().join('')===p);
+if(st){session={role:'student',id:st.id};saveSession();closeModal();view.section='dashboard';render()}else alert('ভুল mobile number / date of birth')}
+function logout(){session=null;saveSession();render()}
+function classOptions(sel){return SCHOOL.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')+`<option value="__manual" ${sel&&!SCHOOL.includes(sel)?'selected':''}>Manual / অন্য</option>`}
+function yearOptions(sel){return YEARS.map(y=>`<option ${y===sel?'selected':''}>${y}</option>`).join('')}
+function studentFormHTML(st,prefix){st=st||{};const manual=st.schoolClass&&!SCHOOL.includes(st.schoolClass);
+return `<label>Student Name *</label><input id="${prefix}_name" value="${esc(st.name||'')}">
+<label>Photo</label><input type="file" accept="image/*" id="${prefix}_photo">
+<label>Date of Birth *</label><input type="date" id="${prefix}_dob" value="${esc(st.dob||'')}">
+<label>Gender</label><select id="${prefix}_gender">${['Male','Female','Other'].map(g=>`<option ${g===st.gender?'selected':''}>${g}</option>`).join('')}</select>
+<label>Blood Group</label><input id="${prefix}_blood" value="${esc(st.blood||'')}">
+<label>Religion</label><input id="${prefix}_religion" value="${esc(st.religion||'')}">
+<label>School Class *</label><select id="${prefix}_school" onchange="document.getElementById('${prefix}_manualWrap').style.display=this.value==='__manual'?'block':'none'">${classOptions(st.schoolClass)}</select>
+<div id="${prefix}_manualWrap" style="display:${manual?'block':'none'}"><label>Manual School Class (শিশু শ্রেণী ইত্যাদি)</label><input id="${prefix}_manual" value="${manual?esc(st.schoolClass):''}"></div>
+<label>Year *</label><select id="${prefix}_year">${yearOptions(st.year)}</select>
+<label>Father Name</label><input id="${prefix}_father" value="${esc(st.father||'')}">
+<label>Mother Name</label><input id="${prefix}_mother" value="${esc(st.mother||'')}">
+<label>Guardian Name</label><input id="${prefix}_guardian" value="${esc(st.guardian||'')}">
+<label>Guardian Mobile</label><input id="${prefix}_gmobile" inputmode="tel" value="${esc(st.guardianMobile||'')}">
+<label>Student Mobile *</label><input id="${prefix}_mobile" inputmode="tel" value="${esc(st.mobile||'')}">
+<label>Email</label><input id="${prefix}_email" type="email" value="${esc(st.email||'')}">
+<label>Address</label><textarea id="${prefix}_address">${esc(st.address||'')}</textarea>
+<label>District</label><input id="${prefix}_district" value="${esc(st.district||db.settings.district)}">
+<label>State</label><input id="${prefix}_state" value="${esc(st.state||db.settings.state)}">`}
+function readStudentForm(prefix,old){const g=k=>$(prefix+'_'+k).value.trim();const school=g('school')==='__manual'?g('manual'):g('school');
+return Object.assign({},old||{},{name:g('name'),dob:g('dob'),gender:g('gender'),blood:g('blood'),religion:g('religion'),schoolClass:school,year:g('year'),
+father:g('father'),mother:g('mother'),guardian:g('guardian'),guardianMobile:g('gmobile'),mobile:g('mobile'),email:g('email'),address:g('address'),district:g('district'),state:g('state')})}
+function shrinkPhoto(file,cb){if(!file)return cb('');const img=new Image();const url=URL.createObjectURL(file);
+img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,600/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.82))};
+img.onerror=()=>cb('');img.src=url}
+function openRegister(){openModal(`<h2>Register as a Student</h2>${studentFormHTML(null,'reg')}
+<button class="btn" style="width:100%;margin-top:14px" onclick="submitRegister()">Submit Registration</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function submitRegister(){const st=readStudentForm('reg');if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
+shrinkPhoto($('reg_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='pending';st.appliedOn=today();db.pending.push(st);save();closeModal();
+alert('Registration জমা হয়েছে। অনুমোদনের পর login করতে পারবেন।')})}
+</script>
+<script>
+const ADMIN_MENU=[['dashboard','🏠 Dashboard'],['pending','⏳ Pending'],['students','🎓 Students'],['add','➕ Admission'],['attendance','✅ Attendance'],['fees','💰 Fees'],['feescards','💳 Fees Cards'],['idcards','🪪 ID Cards'],['teachers','👨‍🏫 Teachers'],['routine','🗓️ Routine'],['pdfs','📕 PDF Notes'],['accounts','📒 আয়-ব্যয়'],['settings','⚙️ Settings'],['backup','💾 Backup']];
+function shell(menu,title,body){return `<div class="layout"><aside class="side" id="side">
+<div style="text-align:center">${logoHTML(56)}<div class="instName" style="font-size:20px">${esc(db.settings.name)}</div></div>
+${menu.map(m=>`<button class="${view.section===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
+<button onclick="logout()">🚪 Logout</button>${devCredit()}</aside>
+<main class="main"><button class="btn2 btnSm" onclick="document.getElementById('side').classList.toggle('open')">☰ Menu</button>
+<h2 style="display:inline-block;margin-left:10px">${title}</h2>${body}${devCredit()}</main></div>`}
+function go(sec){view.section=sec;render();window.scrollTo(0,0)}
+function filteredStudents(){return db.students.filter(s=>(view.filterYear==='All'||s.year===view.filterYear)&&(view.filterSchool==='All'||s.schoolClass===view.filterSchool)&&(!view.search||(s.name+s.mobile+s.admissionNo).toLowerCase().includes(view.search.toLowerCase())))}
+function filterBar(){return `<div class="card"><label>Year</label><select onchange="view.filterYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.filterYear?'selected':''}>${y}</option>`).join('')}</select>
+<label>School Class</label><select onchange="view.filterSchool=this.value;render()"><option>All</option>${[...new Set([...SCHOOL,...db.students.map(s=>s.schoolClass)])].map(c=>`<option ${c===view.filterSchool?'selected':''}>${esc(c)}</option>`).join('')}</select>
+<label>Search</label><input value="${esc(view.search)}" oninput="view.search=this.value;render()" placeholder="Name / mobile / admission no"></div>`}
+function renderAdmin(){const sec=view.section;let body='';
+if(sec==='dashboard'){const totalDue=db.students.reduce((a,s)=>a+dueFor(s),0);const collected=db.payments.reduce((a,p)=>a+(+p.amount||0),0);
+const mon=today().slice(0,7);const monCollected=db.payments.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+(+p.amount||0),0);
+body=`<div class="grid">
+<div class="tile"><span>🎓</span>Students<br>${db.students.length}</div>
+<div class="tile" onclick="go('pending')"><span>⏳</span>Pending<br>${db.pending.length}</div>
+<div class="tile"><span>💰</span>Total Due<br>${money(totalDue)}</div>
+<div class="tile"><span>🧾</span>This Month Collected<br>${money(monCollected)}</div>
+<div class="tile"><span>🏦</span>Total Collected<br>${money(collected)}</div>
+<div class="tile" onclick="go('accounts')"><span>📒</span>আয়-ব্যয় Balance<br>${money(accBalance())}</div></div>
+<div class="grid" style="margin-top:12px">${ADMIN_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
+else if(sec==='pending'){body=db.pending.length?db.pending.map(p=>`<div class="card"><b>${esc(p.name)}</b> · ${esc(p.year)} · School ${esc(p.schoolClass)}<br>Mobile ${esc(p.mobile)} · Guardian ${esc(p.guardian)} ${esc(p.guardianMobile)}<br>
+<button class="btn btnSm" onclick="approvePending('${p.id}')">Approve</button> <button class="btn2 btnSm" onclick="editPending('${p.id}')">Edit</button> <button class="btn btnSm btnRed" onclick="rejectPending('${p.id}')">Reject</button></div>`).join(''):'<div class="card">কোনো pending registration নেই।</div>'}
+else if(sec==='students'){body=filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span><br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><br>
+<button class="btn2 btnSm" onclick="viewStudent('${s.id}')">Profile</button> <button class="btn2 btnSm" onclick="editStudent('${s.id}')">Edit</button>
+<button class="btn2 btnSm" onclick="showIdCard('${s.id}')">ID Card</button> <button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">Fees Card</button>
+<button class="btn btnSm btnRed" onclick="deleteStudent('${s.id}')">Delete</button></div>`).join('')}
+else if(sec==='add'){body=`<div class="card">${studentFormHTML(null,'adm')}
+<label>Monthly Fee (₹) *</label><input id="adm_fee" type="number" min="0">
+<label>Date of Admission</label><input id="adm_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:14px" onclick="submitAdmission()">Add Student</button></div>`}
+else if(sec==='attendance'){body=attendanceHTML(true)}
+else if(sec==='fees'){body=filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)})<br>Fee ${money(s.monthlyFee)}/month · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b><br>
+<button class="btn btnSm" onclick="collectFee('${s.id}')">Collect Fee</button> <button class="btn2 btnSm" onclick="feeHistory('${s.id}')">History</button></div>`).join('')}
+else if(sec==='feescards'){const list=filteredStudents();body=filterBar()+(list.length?`<div class="card"><b>${esc(list[0].name)}</b>${feesCardHTML(list[0])}
+<button class="btn" onclick="printFeesCard('${list[0].id}')">Print / Download</button>
+<button class="btn2" onclick="printAllFeesCards()">Print All (4 per A4)</button></div>`+
+list.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}) <button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">View</button> <button class="btn btnSm" onclick="printFeesCard('${s.id}')">Print</button></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='idcards'){body=`<div class="card"><label>ID Card Design</label><select onchange="db.settings.idDesign=+this.value;save();render()">${ID_DESIGNS.map((d,i)=>`<option value="${i}" ${i===db.settings.idDesign?'selected':''}>Design ${i+1} — ${d.name}</option>`).join('')}</select></div>`+
+filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> <button class="btn2 btnSm" onclick="showIdCard('${s.id}')">View ID Card</button> <button class="btn btnSm" onclick="printIdCard('${s.id}')">Print</button></div>`).join('')}
+else if(sec==='teachers'){body=`<div class="card"><h3>Add Teacher</h3>
+<label>Name *</label><input id="t_name"><label>Photo</label><input type="file" accept="image/*" id="t_photo">
+<label>Phone *</label><input id="t_phone" inputmode="tel"><label>Subject</label><input id="t_subject">
+<label>Responsible Year/Class</label><select id="t_year">${yearOptions()}</select>
+<button class="btn" style="margin-top:12px" onclick="addTeacher()">Add Teacher</button></div>`+
+db.teachers.map(t=>`<div class="card teacherCard">${t.photo?`<img src="${t.photo}">`:`<div class="avatar">${esc((t.name||'?')[0])}</div>`}<b>${esc(t.name)}</b><br>${esc(t.subject||'')} · ${esc(t.year)}<br>📞 ${esc(t.phone)}<br>
+<button class="btn btnSm btnRed" onclick="if(confirm('Delete teacher?')){db.teachers=db.teachers.filter(x=>x.id!=='${t.id}');save();render()}">Delete</button></div>`).join('')}
+else if(sec==='routine'){body=`<div class="card"><h3>Add Period</h3>
+<label>Year</label><select id="r_year">${yearOptions()}</select>
+<label>Day</label><select id="r_day">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select>
+<label>From</label><input type="time" id="r_from"><label>To</label><input type="time" id="r_to">
+<label>Subject</label><input id="r_subject">
+<label>Teacher</label><select id="r_teacher">${db.teachers.map(t=>`<option>${esc(t.name)}</option>`).join('')}<option value="__manual">Manual</option></select>
+<input id="r_teacherManual" placeholder="Manual teacher name" style="margin-top:6px">
+<button class="btn" style="margin-top:12px" onclick="addRoutine()">Add Period</button>
+<button class="btn2" onclick="printRoutine()">Download / Print Routine</button></div>
+<div class="card">${routineHTML('All')}</div>`+
+db.routine.map(r=>`<div class="card">${esc(r.day)} · ${esc(r.year)} · ${fmtTime(r.from)}–${fmtTime(r.to)} · ${esc(r.subject)} · ${esc(r.teacher)}
+<button class="btn btnSm btnRed" onclick="if(confirm('Delete period?')){db.routine=db.routine.filter(x=>x.id!=='${r.id}');save();render()}">Delete</button></div>`).join('')}
+else if(sec==='pdfs'){body=pdfHTML(true)}
+else if(sec==='accounts'){body=accountsHTML()}
+else if(sec==='settings'){const s=db.settings;body=`<div class="card">
+<label>Institution Name</label><input id="set_name" value="${esc(s.name)}">
+<label>Tagline</label><input id="set_tagline" value="${esc(s.tagline)}">
+<label>Head of Institution</label><input id="set_head" value="${esc(s.head)}">
+<label>Head Phone</label><input id="set_headPhone" value="${esc(s.headPhone)}">
+<label>Institution Phone</label><input id="set_phone" value="${esc(s.phone)}">
+<label>Address</label><textarea id="set_address">${esc(s.address)}</textarea>
+<label>Logo</label><input type="file" accept="image/*" id="set_logo">
+<label>Admin Email</label><input id="set_adminEmail" value="${esc(s.adminEmail)}">
+<label>Admin Password</label><input id="set_adminPassword" value="${esc(s.adminPassword)}">
+<label>Late After</label><input type="time" id="set_lateAfter" value="${esc(s.lateAfter)}">
+<button class="btn" style="margin-top:14px;width:100%" onclick="saveSettings()">Save Settings</button></div>`}
+else if(sec==='backup'){body=`<div class="card"><button class="btn" onclick="downloadBackup()">⬇ Download Backup</button>
+<label>Restore Backup</label><input type="file" accept=".json" onchange="restoreBackup(this)"></div>`}
+$('app').innerHTML=shell(ADMIN_MENU,ADMIN_MENU.find(m=>m[0]===sec)[1],body)}
+function approvePending(id){const p=db.pending.find(x=>x.id===id);if(!p)return;
+openModal(`<h3>Approve: ${esc(p.name)}</h3><label>Monthly Fee (₹) *</label><input id="ap_fee" type="number" min="0">
+<label>Date of Admission</label><input id="ap_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:12px" onclick="confirmApprove('${id}')">Approve</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`)}
+function confirmApprove(id){const fee=$('ap_fee').value;if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
+const p=db.pending.find(x=>x.id===id);db.pending=db.pending.filter(x=>x.id!==id);
+p.status='active';p.monthlyFee=+fee;p.admDate=$('ap_date').value||today();p.admissionNo=nextAdmissionNo();db.students.push(p);save();closeModal();render()}
+function nextAdmissionNo(){return 'MKZ-'+new Date().getFullYear()+'-'+String(db.seq++).padStart(4,'0')}
+function rejectPending(id){if(confirm('Reject this registration?')){db.pending=db.pending.filter(x=>x.id!==id);save();render()}}
+function editPending(id){const p=db.pending.find(x=>x.id===id);openModal(`<h3>Edit Registration</h3>${studentFormHTML(p,'ep')}
+<button class="btn" style="width:100%;margin-top:12px" onclick="savePendingEdit('${id}')">Save</button>`)}
+function savePendingEdit(id){const i=db.pending.findIndex(x=>x.id===id);const st=readStudentForm('ep',db.pending[i]);
+shrinkPhoto($('ep_photo').files[0],photo=>{if(photo)st.photo=photo;db.pending[i]=st;save();closeModal();render()})}
+function submitAdmission(){const st=readStudentForm('adm');const fee=$('adm_fee').value;
+if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
+if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
+shrinkPhoto($('adm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('adm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();alert('Student যোগ হয়েছে: '+st.admissionNo);go('students')})}
+function viewStudent(id){const s=studentById(id);openModal(`<h3>${esc(s.name)}</h3>${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Gender',s.gender],['Blood',s.blood],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Guardian Mobile',s.guardianMobile],['Mobile',s.mobile],['Email',s.email],['Address',s.address],['Monthly Fee',money(s.monthlyFee)],['Due',money(dueFor(s))],['Admission Date',fmtDate(s.admDate)]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table>
+<button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
+function editStudent(id){const s=studentById(id);openModal(`<h3>Edit Student</h3>${studentFormHTML(s,'es')}
+<label>Monthly Fee (₹)</label><input id="es_fee" type="number" value="${s.monthlyFee}">
+<label>Date of Admission</label><input id="es_date" type="date" value="${s.admDate||''}">
+<button class="btn" style="width:100%;margin-top:12px" onclick="saveStudentEdit('${id}')">Save</button>`)}
+function saveStudentEdit(id){const i=db.students.findIndex(x=>x.id===id);const st=readStudentForm('es',db.students[i]);st.monthlyFee=+$('es_fee').value||0;st.admDate=$('es_date').value;
+shrinkPhoto($('es_photo').files[0],photo=>{if(photo)st.photo=photo;db.students[i]=st;save();closeModal();render()})}
+function deleteStudent(id){if(confirm('Delete this student?')){db.students=db.students.filter(s=>s.id!==id);save();render()}}
+function collectFee(id){const s=studentById(id);const ch=chargesFor(s);const due=dueFor(s);
+openModal(`<h3>Collect Fee: ${esc(s.name)}</h3><p>Monthly fee ${money(s.monthlyFee)} · Due now <b>${money(due)}</b>${due===0?' · সব paid / advance নেওয়া যাবে':''}</p>
+<label>Month</label><select id="cf_month">${ch.map(c=>`<option value="${c.key}">${c.label}</option>`).join('')}<option value="${today().slice(0,7)}">Advance (${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()})</option></select>
+<label>Amount (₹)</label><input id="cf_amount" type="number" value="${due||s.monthlyFee}">
+<label>Date</label><input id="cf_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:12px" onclick="confirmCollect('${id}')">Collect</button>`)}
+function confirmCollect(id){const amt=+$('cf_amount').value;if(!amt||amt<=0)return alert('Amount দিন');
+db.payments.push({id:uid(),studentId:id,amount:amt,monthKey:$('cf_month').value,date:$('cf_date').value||today()});save();closeModal();render()}
+function feeHistory(id){const s=studentById(id);const list=db.payments.filter(p=>p.studentId===id);
+openModal(`<h3>Fee History: ${esc(s.name)}</h3>${list.length?`<table><tr><th>Date</th><th>Month</th><th>Amount</th></tr>${list.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(p.monthKey)}</td><td>${money(p.amount)}</td></tr>`).join('')}</table>`:'<p>কোনো payment নেই।</p>'}
+<button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
+function addTeacher(){const name=$('t_name').value.trim(),phone=$('t_phone').value.trim();if(!name||!phone)return alert('Name ও phone দিতেই হবে');
+shrinkPhoto($('t_photo').files[0],photo=>{db.teachers.push({id:uid(),name,phone,photo,subject:$('t_subject').value.trim(),year:$('t_year').value});save();render()})}
+function addRoutine(){const r={id:uid(),year:$('r_year').value,day:$('r_day').value,from:$('r_from').value,to:$('r_to').value,subject:$('r_subject').value.trim(),
+teacher:$('r_teacher').value==='__manual'?$('r_teacherManual').value.trim():$('r_teacher').value};
+if(!r.from||!r.to||!r.subject||!r.teacher)return alert('সব তথ্য দিন');
+const overlap=(a,b)=>a.from<b.to&&b.from<a.to;
+const clash=db.routine.find(x=>x.day===r.day&&overlap(x,r)&&x.teacher===r.teacher&&x.year!==r.year);
+if(clash)return alert('এই teacher ওই সময়ে অন্য class-এ আছেন। একই class-এ আলাদা timing হলে চলবে।');
+db.routine.push(r);save();render()}
+function printRoutine(){printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Class Routine</h2>${routineHTML('All')}`)}
+function saveSettings(){const s=db.settings;['name','tagline','head','headPhone','phone','address','adminEmail','adminPassword','lateAfter'].forEach(k=>s[k]=$('set_'+k).value.trim());
+shrinkPhoto($('set_logo').files[0],photo=>{if(photo)s.logo=photo;save();alert('Settings save হয়েছে');render()})}
+function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='markaz-backup-'+today()+'.json';a.click()}
+function restoreBackup(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.settings)throw 0;db=Object.assign(defaultDB(),j);save();alert('Backup restore হয়েছে');render()}catch(e){alert('ভুল backup file')}})}
+</script>
+<script>
+function duration(r){if(!r.in||!r.out)return'';const[a,b]=r.in.split(':').map(Number),[c,d]=r.out.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m=0;return Math.floor(m/60)+'h '+(m%60)+'m'}
+function attRecord(sid,date){return db.attendance.find(a=>a.studentId===sid&&a.date===date)}
+function markAtt(sid){const d=view.attDate;let r=attRecord(sid,d);const now=new Date();const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+if(!r){r={id:uid(),studentId:sid,date:d,in:time,out:'',late:time>db.settings.lateAfter};db.attendance.push(r)}
+else if(!r.out){r.out=time}else{alert('আজ IN/OUT দুটোই হয়ে গেছে');return}
+save();render()}
+function attendanceHTML(admin){const list=db.students.filter(s=>view.attYear==='All'||s.year===view.attYear);
+const recs=list.map(s=>attRecord(s.id,view.attDate));const present=recs.filter(Boolean).length,late=recs.filter(r=>r&&r.late).length,out=recs.filter(r=>r&&r.out).length;
+return `<div class="card"><label>Date</label><input type="date" value="${view.attDate}" onchange="view.attDate=this.value;render()">
+<label>Year</label><select onchange="view.attYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.attYear?'selected':''}>${y}</option>`).join('')}</select>
+<p><span class="badge badgeG">Present ${present}</span> <span class="badge">Late ${late}</span> <span class="badge badgeR">Absent ${list.length-present}</span> <span class="badge">Out ${out}</span> <span class="badge">Total ${list.length}</span></p>
+${admin?`<label>Manual: Admission No / Mobile</label><input id="att_code"><button class="btn2" style="margin-top:6px" onclick="manualAtt()">Mark IN/OUT</button>
+<button class="btn2" onclick="allAtt(true)">All IN</button> <button class="btn2" onclick="allAtt(false)">All OUT</button>`:''}</div>`+
+list.map(s=>{const r=attRecord(s.id,view.attDate);return `<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)} · School ${esc(s.schoolClass)})
+${r?`<span class="badge badgeG">IN ${fmtTime(r.in)}</span>${r.late?' <span class="badge badgeR">Late</span>':''}${r.out?` <span class="badge">OUT ${fmtTime(r.out)}</span> <span class="badge badgeG">${duration(r)}</span>`:''}`:'<span class="badge badgeR">Absent</span>'}
+${admin?`<br><button class="btn btnSm" onclick="markAtt('${s.id}')">${!r?'IN':r.out?'Done':'OUT'}</button>`:''}</div>`}).join('')}
+function manualAtt(){const code=$('att_code').value.trim();const s=db.students.find(x=>x.admissionNo===code||x.mobile===code||(x.admissionNo+'|'+x.id)===code);
+if(!s)return alert('Student পাওয়া যায়নি');markAtt(s.id)}
+function allAtt(isIn){if(!confirm(isIn?'সবার IN করবেন?':'সবার OUT করবেন?'))return;const now=new Date();const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+db.students.filter(s=>view.attYear==='All'||s.year===view.attYear).forEach(s=>{let r=attRecord(s.id,view.attDate);
+if(isIn&&!r)db.attendance.push({id:uid(),studentId:s.id,date:view.attDate,in:time,out:'',late:time>db.settings.lateAfter});
+if(!isIn&&r&&!r.out)r.out=time});save();render()}
+const ID_DESIGNS=[['Emerald','linear-gradient(135deg,#064e3b,#059669)'],['Teal','linear-gradient(135deg,#134e4a,#0d9488)'],['Navy','linear-gradient(135deg,#1e3a8a,#2563eb)'],['Maroon','linear-gradient(135deg,#7f1d1d,#b91c1c)'],['Purple','linear-gradient(135deg,#581c87,#9333ea)'],['Gold','linear-gradient(135deg,#92400e,#d97706)'],['Rose','linear-gradient(135deg,#881337,#e11d48)'],['Slate','linear-gradient(135deg,#1e293b,#475569)'],['Indigo','linear-gradient(135deg,#312e81,#4f46e5)'],['Forest','linear-gradient(135deg,#14532d,#16a34a)']];
+function idCardHTML(s){const d=ID_DESIGNS[db.settings.idDesign||0];const set=db.settings;
+return `<div class="idcard"><div style="background:${d[1]};color:#fff;text-align:center;padding:4mm 2mm">
+${set.logo?`<img src="${set.logo}" style="width:11mm;height:11mm;border-radius:50%;object-fit:cover;background:#fff">`:`<div style="width:11mm;height:11mm;border-radius:50%;background:#fff;color:#065f46;font-weight:900;font-size:20px;line-height:11mm;margin:0 auto">M</div>`}
+<div style="font-weight:900;font-size:15px">${esc(set.name)}</div><div style="font-size:9px">${esc(set.address||'')}</div><div style="font-size:9px">📞 ${esc(set.headPhone)}</div></div>
+<div style="text-align:center;padding:2mm">${s.photo?`<img src="${s.photo}" style="width:24mm;height:28mm;object-fit:cover;border:2px solid #059669;border-radius:2mm">`:`<div style="width:24mm;height:28mm;border:2px solid #059669;border-radius:2mm;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:28px">🎓</div>`}
+<div style="font-weight:900;font-size:14px;border:1.5px solid #065f46;border-radius:2mm;padding:1mm;margin:2mm 3mm">${esc(s.name)}</div></div>
+<div style="padding:0 4mm;line-height:1.55">
+<b>Admission No:</b> ${esc(s.admissionNo)}<br><b>Year:</b> ${esc(s.year)}<br><b>School Class:</b> ${esc(s.schoolClass)}<br>
+<b>DOB:</b> ${fmtDate(s.dob)}<br><b>Guardian:</b> ${esc(s.guardian||'')}<br><b>Mobile:</b> ${esc(s.mobile)}<br><b>Address:</b> ${esc(s.address||'')}</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:2mm 4mm">
+<div style="text-align:center;font-size:10px"><b>${esc(set.head)}</b><br>Head of Institution</div></div></div>`}
+
+function showIdCard(id){openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card (55×85mm)</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);}
+function printHTML(html){$('printArea').innerHTML=html;setTimeout(()=>window.print(),150)}
+function printIdCard(id){printHTML(idCardHTML(studentById(id)))}
+function feesCardHTML(s){const set=db.settings;const y=new Date().getFullYear();
+const rows=MONTHS.map((m,i)=>{const d=monthPaidDate(s,y,i);return `<tr><td style="text-align:left">${m}</td><td>${d?fmtDate(d):''}</td><td>${d?'✓':''}</td></tr>`}).join('');
+return `<div class="feescard"><div style="display:flex;gap:4mm;align-items:center">
+${set.logo?`<img src="${set.logo}" style="width:16mm;height:16mm;border-radius:50%;object-fit:cover">`:`<div style="width:16mm;height:16mm;border-radius:50%;background:#065f46;color:#fff;font-weight:900;font-size:24px;line-height:16mm;text-align:center">M</div>`}
+<div><div style="font-size:19px;font-weight:900;color:#064e3b">${esc(set.name)}</div><div>${esc(set.address||'')}</div><div>📞 ${esc(set.headPhone)} · Head: ${esc(set.head)}</div></div>
+${s.photo?`<img src="${s.photo}" style="width:16mm;height:19mm;object-fit:cover;margin-left:auto;border-radius:2mm">`:''}</div>
+<div style="text-align:center;font-weight:900;margin:2mm 0">মাসিক ফি জমাদানের রেকর্ড (Fees Card)</div>
+<div><b>Name:</b> ${esc(s.name)} · <b>Admission No:</b> ${esc(s.admissionNo)} · <b>Year:</b> ${esc(s.year)} · <b>School Class:</b> ${esc(s.schoolClass)} · <b>Monthly Fee:</b> ${money(s.monthlyFee)}</div>
+<div style="display:flex;gap:4mm;margin-top:2mm"><table style="flex:1"><tr><th>MONTH</th><th>DATE</th><th>SIGNATURE</th></tr>${rows}</table>
+<div style="width:48mm"><b>গুরুত্বপূর্ণ নির্দেশাবলি</b><br>১. প্রতি মাসের ফি নির্দিষ্ট তারিখের মধ্যে জমা দিতে হবে।<br>২. ফি জমা দিয়ে রসিদ/কার্ডে তারিখ মিলিয়ে নেবেন।<br>৩. কার্ডটি যত্নে রাখবেন।</div></div></div>`}
+function showFeesCard(id){openModal(`<div style="overflow:auto">${feesCardHTML(studentById(id))}</div>
+<button class="btn" style="width:100%" onclick="printFeesCard('${id}')">Print / Download</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function printFeesCard(id){printHTML(feesCardHTML(studentById(id)))}
+function printAllFeesCards(){printHTML(filteredStudents().map(s=>feesCardHTML(s)).join(''))}
+function pdfHTML(admin){return `${admin?`<div class="card"><h3>Upload PDF</h3>
+<label>Title *</label><input id="pdf_title"><label>Year</label><select id="pdf_year"><option>All</option>${yearOptions()}</select>
+<label>PDF File *</label><input type="file" id="pdf_file" accept="application/pdf">
+<button class="btn" style="margin-top:12px" onclick="uploadPDF()">Upload PDF</button><p id="pdf_msg"></p></div>`:''}`+
+(db.pdfs.length?db.pdfs.map(p=>`<div class="card"><b>📕 ${esc(p.title)}</b> <span class="badge">${esc(p.year)}</span><br>${fmtDate(p.date)}<br>
+<button class="btn btnSm" onclick="openPDF('${p.id}')">Open PDF</button>
+<a class="btn2 btnSm" style="text-decoration:none;display:inline-block" href="${p.url}" download target="_blank">Download</a>
+${admin?`<button class="btn btnSm btnRed" onclick="if(confirm('Delete PDF?')){db.pdfs=db.pdfs.filter(x=>x.id!=='${p.id}');save();render()}">Delete</button>`:''}</div>`).join(''):'<div class="card">কোনো PDF নেই।</div>')}
+async function uploadPDF(){const title=$('pdf_title').value.trim(),file=$('pdf_file').files[0];
+if(!title||!file)return alert('Title ও PDF file দিন');if(file.type!=='application/pdf')return alert('শুধু PDF file দেওয়া যাবে');
+$('pdf_msg').textContent='Upload হচ্ছে…';let url='';
+if(file.size<=10*1024*1024){try{const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLOUDINARY.preset);
+const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloud}/auto/upload`,{method:'POST',body:fd});const j=await r.json();url=j.secure_url||''}catch(e){}}
+if(!url){if(file.size>6*1024*1024)return alert('PDF বড় — internet দিয়ে আবার চেষ্টা করুন (10MB পর্যন্ত)');
+url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(file)})}
+db.pdfs.unshift({id:uid(),title,year:$('pdf_year').value,url,date:today()});save();render()}
+function openPDF(id){const p=db.pdfs.find(x=>x.id===id);
+openModal(`<h3>📕 ${esc(p.title)}</h3><iframe src="${p.url}" style="width:100%;height:65vh;border:1px solid #ccc;border-radius:10px"></iframe>
+<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${p.url}" target="_blank">Open / Download PDF</a>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function accBalance(){return db.accounts.reduce((a,x)=>a+(x.type==='income'?+x.amount:-+x.amount),0)}
+function accountsHTML(){const mon=view.accMonth;const list=db.accounts.filter(a=>(a.date||'').startsWith(mon));
+const inc=list.filter(a=>a.type==='income').reduce((a,x)=>a+(+x.amount),0),exp=list.filter(a=>a.type==='expense').reduce((a,x)=>a+(+x.amount),0);
+return `<div class="card"><h3>আয়-ব্যয় যোগ করুন</h3>
+<label>Type</label><select id="acc_type"><option value="income">আয় (Income)</option><option value="expense">ব্যয় (Expense)</option></select>
+<label>Date</label><input type="date" id="acc_date" value="${today()}">
+<label>Head / খাত *</label><input id="acc_head" placeholder="e.g. Fees, Rent, Salary">
+<label>Amount (₹) *</label><input type="number" id="acc_amount" min="0">
+<label>Note</label><input id="acc_note">
+<button class="btn" style="margin-top:12px" onclick="addAccount()">Add Entry</button></div>
+<div class="card"><label>Month</label><input type="month" value="${mon}" onchange="view.accMonth=this.value;render()">
+<p>মোট আয়: <b>${money(inc)}</b> · মোট ব্যয়: <b>${money(exp)}</b> · Balance (মাস): <b>${money(inc-exp)}</b> · সর্বমোট Balance: <b>${money(accBalance())}</b></p></div>`+
+list.sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="card"><span class="badge ${a.type==='income'?'badgeG':'badgeR'}">${a.type==='income'?'আয়':'ব্যয়'}</span>
+<b>${esc(a.head)}</b> · ${money(a.amount)}<br>${fmtDate(a.date)} ${esc(a.note||'')}
+<button class="btn btnSm btnRed" onclick="if(confirm('Delete entry?')){db.accounts=db.accounts.filter(x=>x.id!=='${a.id}');save();render()}">Delete</button></div>`).join('')}
+function addAccount(){const head=$('acc_head').value.trim(),amount=+$('acc_amount').value;
+if(!head||!amount)return alert('Head ও amount দিন');
+db.accounts.push({id:uid(),type:$('acc_type').value,date:$('acc_date').value||today(),head,amount,note:$('acc_note').value.trim()});save();render()}
+const STUDENT_MENU=[['dashboard','🏠 Dashboard'],['profile','👤 My Profile'],['fees','💰 My Fees'],['feescards','💳 My Fees Card'],['idcards','🪪 My ID Card'],['attendance','✅ My Attendance'],['routine','🗓️ My Routine'],['pdfs','📕 PDF Notes'],['edit','✏️ Request an Edit']];
+function renderStudent(){const s=studentById(session.id);const sec=view.section;let body='';
+if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b></div>
+<div class="grid">${STUDENT_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
+else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
+else if(sec==='fees'){body=`<div class="card">Monthly Fee ${money(s.monthlyFee)} · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b></div>`+
+db.payments.filter(p=>p.studentId===s.id).map(p=>`<div class="card">${fmtDate(p.date)} · ${esc(p.monthKey)} · ${money(p.amount)}</div>`).join('')}
+else if(sec==='feescards'){body=`<div class="card"><div style="overflow:auto">${feesCardHTML(s)}</div>
+<button class="btn" onclick="printFeesCard('${s.id}')">Print / Download My Fees Card</button></div>`}
+else if(sec==='idcards'){body=`<div class="card">${idCardHTML(s)}</div>`;}
+else if(sec==='attendance'){const list=db.attendance.filter(a=>a.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date));
+body=list.length?list.map(r=>`<div class="card">${fmtDate(r.date)} · IN ${fmtTime(r.in)}${r.late?' <span class="badge badgeR">Late</span>':''}${r.out?' · OUT '+fmtTime(r.out):''}</div>`).join(''):'<div class="card">Attendance record নেই।</div>'}
+else if(sec==='routine'){body=`<div class="card">${routineHTML(s.year)}<button class="btn2" onclick="printRoutine()">Download / Print</button></div>`}
+else if(sec==='pdfs'){body=pdfHTML(false)}
+else if(sec==='edit'){body=`<div class="card"><p>নিজের তথ্য বদলাতে প্রতিষ্ঠানকে WhatsApp-এ জানান।</p>
+<label>কোন অংশ বদলাতে চান?</label><input id="edit_what" placeholder="e.g. Mobile number">
+<button class="btn" style="margin-top:12px" onclick="requestEdit()">WhatsApp-এ পাঠান</button></div>`}
+$('app').innerHTML=shell(STUDENT_MENU,STUDENT_MENU.find(m=>m[0]===sec)[1],body)}
+function requestEdit(){const s=studentById(session.id);const what=$('edit_what').value.trim();
+window.open('https://wa.me/91'+db.settings.headPhone+'?text='+encodeURIComponent(`আমি ${s.name} (${s.admissionNo})। আমার ${what||'তথ্য'} বদলাতে চাই।`),'_blank')}
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('dragstart',e=>e.preventDefault());document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','u','p'].includes(e.key.toLowerCase()))e.preventDefault()});render();CloudSync.pull();
+</script></body></html>
