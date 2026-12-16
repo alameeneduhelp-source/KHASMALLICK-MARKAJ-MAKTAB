@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v6</title>
-<meta name="theme-color" content="#064e3b">
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v7</title>
+<meta name="theme-color" content="#07332f">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none;pointer-events:none}html,body{margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f3f6f4;color:#12312a;overflow-x:hidden}
 a{color:#047857}button{font-family:inherit;cursor:pointer}
@@ -48,6 +48,36 @@ header.top .row{display:flex;align-items:center;gap:14px;max-width:1100px;margin
 .feescard{width:142mm;height:98mm;margin:8px auto;background:#fff;border:2px solid #065f46;border-radius:4mm;padding:5mm;box-shadow:0 4px 18px rgba(0,0,0,.15);font-size:12px}
 .scaleWrap{overflow:hidden;margin:0 auto}
 @media screen and (max-width:640px){.feescard{width:100%;height:auto}.feescard>div{flex-wrap:wrap}.feescard>div:last-child>div{width:auto!important;flex:1 1 100%}.feescard table{min-width:200px;flex:1 1 100%}}
+
+/* v7 3D design — logo colours: deep teal, gold, green */
+:root{--teal:#07332f;--teal2:#0b4f4a;--green:#0e7a4f;--gold:#c9a227;--gold2:#f2d06b;--cream:#fffaf0}
+body{background:linear-gradient(180deg,#eef6f1,#fdf8ea 55%,#eef6f1)}
+header.top{background:linear-gradient(135deg,#04211e,#07332f 45%,#0b4f4a 75%,#0e7a4f);box-shadow:0 6px 18px rgba(4,33,30,.45),inset 0 -3px 0 var(--gold)}
+.logo{border:3px solid var(--gold2);box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 0 3px rgba(201,162,39,.35),inset 0 2px 6px rgba(255,255,255,.6)}
+.hero{background:radial-gradient(120% 140% at 50% 0%,#12805c 0%,#0b4f4a 45%,#07332f 78%,#04211e 100%);box-shadow:inset 0 -6px 0 var(--gold),0 14px 28px rgba(4,33,30,.35);border-radius:0 0 34px 34px}
+.hero h1{text-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.45)}
+.headBox{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1.5px solid var(--gold2);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(3px)}
+.btn{background:linear-gradient(180deg,#17a06b,#0e7a4f 55%,#0a5c3c);border:1px solid #064e3b;box-shadow:0 5px 0 #053d2b,0 10px 18px rgba(6,78,59,.4),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #053d2b,0 4px 8px rgba(6,78,59,.35)}
+.btnGold{background:linear-gradient(180deg,#e8c04a,#c9a227 55%,#9a7a14);border-color:#7a5f0d;color:#2a2003;box-shadow:0 5px 0 #6e560c,0 10px 18px rgba(154,122,20,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn2{background:linear-gradient(180deg,#ffffff,#eef6f1);border:2px solid var(--teal2);color:var(--teal);box-shadow:0 4px 0 rgba(11,79,74,.55),0 8px 16px rgba(7,51,47,.18)}
+.btn2:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(11,79,74,.55)}
+.card{background:linear-gradient(180deg,#ffffff,var(--cream));border:1px solid #e3d9b8;border-top:4px solid var(--gold);border-radius:18px;box-shadow:0 12px 24px rgba(7,51,47,.14),0 3px 0 rgba(201,162,39,.35),inset 0 1px 0 #fff}
+.tile{background:linear-gradient(160deg,#ffffff 0%,#eef7f0 55%,#f7ecd0 130%);border:1.5px solid #d8c98a;border-bottom:5px solid var(--gold);border-radius:20px;box-shadow:0 12px 20px rgba(7,51,47,.18),inset 0 2px 0 #fff,inset 0 -8px 14px rgba(201,162,39,.14);transition:transform .1s,box-shadow .1s}
+.tile:hover{transform:translateY(-3px) perspective(600px) rotateX(3deg);box-shadow:0 18px 28px rgba(7,51,47,.22),inset 0 2px 0 #fff}
+.tile:active{transform:translateY(3px);box-shadow:0 4px 10px rgba(7,51,47,.2)}
+.tile span{filter:drop-shadow(0 4px 4px rgba(7,51,47,.35))}
+.side{background:linear-gradient(180deg,#04211e,#07332f 55%,#0b4f4a);box-shadow:inset -3px 0 0 var(--gold),8px 0 24px rgba(4,33,30,.3)}
+.side button{border-radius:12px;margin:3px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.side button.on,.side button:hover{background:linear-gradient(90deg,rgba(201,162,39,.4),rgba(14,122,79,.55));box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.modalBox{background:linear-gradient(180deg,#ffffff,var(--cream));border-top:5px solid var(--gold);box-shadow:0 24px 48px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+input,select,textarea{border:1.5px solid #b9cfc4;box-shadow:inset 0 2px 5px rgba(7,51,47,.1)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--teal2)}
+th{background:linear-gradient(180deg,#e6f2e9,#d7e9dc);color:var(--teal)}
+.badge{box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.teacherCard img,.avatar{border:3px solid var(--gold2);box-shadow:0 8px 16px rgba(7,51,47,.3)}
+.devAd{border:1px solid var(--gold);box-shadow:0 6px 14px rgba(7,51,47,.12)}
+@media(prefers-reduced-motion:reduce){.tile,.btn,.btn2{transition:none}}
 </style></head><body>
 <div id="app"></div>
 <div id="printArea"></div>
