@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v2</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v3</title>
 <meta name="theme-color" content="#064e3b">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none;pointer-events:none}html,body{margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f3f6f4;color:#12312a;overflow-x:hidden}
@@ -38,7 +38,7 @@ header.top .row{display:flex;align-items:center;gap:14px;max-width:1100px;margin
 .main{flex:1;padding:16px;min-width:0;max-width:100%}
 .badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
 .badgeG{background:#d1fae5;color:#065f46}.badgeR{background:#fee2e2;color:#991b1b}
-.devCredit{text-align:center;font-size:11px;color:#5b6f68;padding:14px 8px;line-height:1.7}.devCredit a{font-weight:800}.devAd{max-width:1100px;margin:18px auto;background:linear-gradient(135deg,#064e3b,#059669);color:#fff;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 6px 22px rgba(6,78,59,.3)}.devAd h3{margin:0 0 6px;font-size:20px}.devAd p{margin:4px 0 14px;font-size:15px}.devAd a{display:inline-block;background:#fff;color:#065f46;font-weight:800;text-decoration:none;border-radius:12px;padding:11px 18px;margin:4px}.devAd a.wa{background:#25d366;color:#fff}#dtWarn{display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,40,32,.96);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;font-weight:700}
+.devCredit{text-align:center;font-size:11px;color:#5b6f68;padding:14px 8px;line-height:1.7}.devCredit a{font-weight:800}.devAd{max-width:1100px;margin:10px auto 0;background:#e8f3ee;color:#33524a;border:1px solid #cfe3d8;border-radius:12px;padding:9px 12px;text-align:center;font-size:12px;line-height:1.8}.devAd b{color:#065f46}.devAd a{display:inline-block;background:#065f46;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:4px 11px;margin:2px 3px;font-size:12px}.devAd a.wa{background:#25d366}#dtWarn{display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,40,32,.96);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;font-weight:700}
 .teacherCard{text-align:center}.teacherCard img,.avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 8px;color:#065f46;font-weight:900}
 #printArea{display:none}
 @media(max-width:640px){.side{position:fixed;left:-240px;top:0;bottom:0;z-index:80;transition:.25s}.side.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.4)}
@@ -92,7 +92,7 @@ function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('
 function closeModal(){$('modal').classList.remove('open')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function logoHTML(sz){const s=db.settings;return s.logo?`<div class="logo" style="width:${sz}px;height:${sz}px"><img src="${s.logo}"></div>`:`<div class="logo" style="width:${sz}px;height:${sz}px">M</div>`}
-function devCredit(){return `<div class="devCredit">এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · <a href="tel:9062340275">9062340275</a><br>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন · <a href="https://wa.me/919062340275" target="_blank" rel="noopener">WhatsApp</a></div>`}
+function devCredit(){return `<div class="devCredit" onclick="devTap()">এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · <a href="tel:9062340275">9062340275</a><br>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন · <a href="https://wa.me/919062340275" target="_blank" rel="noopener">WhatsApp</a></div>`}
 function studentById(id){return db.students.find(s=>s.id===id)}
 function chargesFor(st){const fee=+st.monthlyFee||0;if(!fee||!st.admDate)return[];const a=new Date(st.admDate+'T00:00:00');let y=a.getFullYear(),m=a.getMonth()+2;const now=new Date();const out=[];
 while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())){out.push({key:y+'-'+String(m+1).padStart(2,'0'),label:MONTHS[m]+' '+y,amount:fee});m++;if(m>11){m=0;y++}}return out}
@@ -100,7 +100,7 @@ function paidFor(id){return db.payments.filter(p=>p.studentId===id).reduce((a,p)
 function dueFor(st){const ch=chargesFor(st).reduce((a,c)=>a+c.amount,0);return Math.max(0,ch-paidFor(st.id))}
 function monthPaidDate(st,year,mi){const key=year+'-'+String(mi+1).padStart(2,'0');const p=db.payments.filter(p=>p.studentId===st.id&&p.monthKey===key);const sum=p.reduce((a,x)=>a+(+x.amount||0),0);
 if(sum>=(+st.monthlyFee||0)&&sum>0)return p[p.length-1].date;return ''}
-function render(){if(session&&session.role==='admin')renderAdmin();else if(session&&session.role==='student'&&studentById(session.id))renderStudent();else{session=null;saveSession();renderFront()}}
+function render(){if(session&&(session.role==='admin'||session.role==='developer'))renderAdmin();else if(session&&session.role==='student'&&studentById(session.id))renderStudent();else{session=null;saveSession();renderFront()}}
 function routineHTML(yearFilter){const rows=db.routine.filter(r=>!yearFilter||yearFilter==='All'||r.year===yearFilter).sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.from.localeCompare(b.from));
 if(!rows.length)return '<p>এখনো routine যোগ করা হয়নি।</p>';
 return `<div style="overflow:auto"><table><tr><th>Day</th><th>Year</th><th>Time</th><th>Subject</th><th>Teacher</th></tr>${rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.year)}</td><td>${fmtTime(r.from)} – ${fmtTime(r.to)}</td><td>${esc(r.subject)}</td><td>${esc(r.teacher)}</td></tr>`).join('')}</table></div>`}
@@ -120,7 +120,7 @@ ${db.teachers.length?`<div class="grid">${db.teachers.map(t=>`<div class="card t
 <b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br><span class="badge badgeG">${esc(t.year||'')}</span><br><a href="tel:${esc(t.phone)}">📞 ${esc(t.phone)}</a></div>`).join('')}</div>`:'<div class="card">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>'}
 <h2>🗓️ Class Routine</h2><div class="card">${routineHTML('All')}</div>
 <div class="card" style="text-align:center"><b>যোগাযোগ:</b> ${esc(s.head)} · <a href="tel:${esc(s.headPhone)}">${esc(s.headPhone)}</a>${s.phone?` · <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}<br>${esc(s.address||'')}</div>
-</div><section class="devAd"><h3>📱 এই অ্যাপটি তৈরি করেছেন Mahamudul Hasan Asif</h3><p>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন</p><a href="tel:9062340275">📞 Call: 9062340275</a><a class="wa" href="https://wa.me/919062340275" target="_blank" rel="noopener">💬 WhatsApp</a></section>${devCredit()}`}
+</div><div class="wrap" style="padding-top:0"><div class="devAd">📱 এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন <a href="tel:9062340275">📞 9062340275</a><a class="wa" href="https://wa.me/919062340275" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>${devCredit()}`}
 function openLogin(){openModal(`<h2>Login</h2>
 <label>Login as</label><select id="loginRole"><option value="student">Student</option><option value="admin">Admin</option></select>
 <div id="loginFields"></div>
@@ -246,7 +246,13 @@ else if(sec==='settings'){const s=db.settings;body=`<div class="card">
 <label>Admin Password</label><input id="set_adminPassword" value="${esc(s.adminPassword)}">
 <label>Late After</label><input type="time" id="set_lateAfter" value="${esc(s.lateAfter)}">
 <button class="btn" style="margin-top:14px;width:100%" onclick="saveSettings()">Save Settings</button></div>`}
-else if(sec==='backup'){body=`<div class="card"><button class="btn" onclick="downloadBackup()">⬇ Download Backup</button>
+else if(sec==='backup'){body=`<div class="card"><h3>💾 Data Export / Backup</h3>
+<p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p>
+<button class="btn" style="width:100%;margin:6px 0" onclick="downloadBackup()">⬇ Full Data Backup (JSON)</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="exportStudentsCSV()">⬇ Student List (CSV)</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="exportTeachersCSV()">⬇ Teacher List (CSV)</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="printStudentList()">🖨️ Student List Print</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="printTeacherList()">🖨️ Teacher List Print</button>
 <label>Restore Backup</label><input type="file" accept=".json" onchange="restoreBackup(this)"></div>`}
 $('app').innerHTML=shell(ADMIN_MENU,ADMIN_MENU.find(m=>m[0]===sec)[1],body)}
 function approvePending(id){const p=db.pending.find(x=>x.id===id);if(!p)return;
@@ -302,6 +308,37 @@ function saveSettings(){const s=db.settings;['name','tagline','head','headPhone'
 shrinkPhoto($('set_logo').files[0],photo=>{if(photo)s.logo=photo;save();alert('Settings save হয়েছে');render()})}
 function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='markaz-backup-'+today()+'.json';a.click()}
 function restoreBackup(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.settings)throw 0;db=Object.assign(defaultDB(),j);save();alert('Backup restore হয়েছে');render()}catch(e){alert('ভুল backup file')}})}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function downloadCSV(name,rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function exportStudentsCSV(){const rows=[['Admission No','Name','Year','School Class','DOB','Gender','Blood Group','Father','Mother','Guardian','Guardian Mobile','Student Mobile','Email','Address','Monthly Fee','Paid','Due','Admission Date']];
+db.students.forEach(s=>rows.push([s.admissionNo,s.name,s.year,s.schoolClass,s.dob,s.gender,s.blood,s.father,s.mother,s.guardian,s.guardianMobile,s.mobile,s.email,s.address,s.monthlyFee,paidFor(s.id),dueFor(s),s.admDate]));
+downloadCSV('students-'+today()+'.csv',rows)}
+function exportTeachersCSV(){const rows=[['Name','Phone','Subject','Responsible Year/Class']];
+db.teachers.forEach(t=>rows.push([t.name,t.phone,t.subject,t.year]));
+downloadCSV('teachers-'+today()+'.csv',rows)}
+function printStudentList(){printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Student List</h2>
+<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px">
+<tr><th>Admission No</th><th>Name</th><th>Year</th><th>School Class</th><th>Guardian</th><th>Mobile</th><th>Monthly Fee</th><th>Due</th></tr>
+${db.students.map(s=>`<tr><td>${esc(s.admissionNo)}</td><td>${esc(s.name)}</td><td>${esc(s.year)}</td><td>${esc(s.schoolClass)}</td><td>${esc(s.guardian||'')}</td><td>${esc(s.mobile)}</td><td>${money(s.monthlyFee)}</td><td>${money(dueFor(s))}</td></tr>`).join('')}</table>`)}
+function printTeacherList(){printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Teacher List</h2>
+<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px">
+<tr><th>Name</th><th>Phone</th><th>Subject</th><th>Responsible Year/Class</th></tr>
+${db.teachers.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.phone)}</td><td>${esc(t.subject||'')}</td><td>${esc(t.year||'')}</td></tr>`).join('')}</table>`)}
+let _dt=0,_dtT=0;
+function devTap(){const n=Date.now();if(n-_dtT>2500)_dt=0;_dtT=n;_dt++;if(_dt>=5){_dt=0;openDevLogin()}}
+function openDevLogin(){openModal(`<h2>Login</h2>
+<label>ID</label><input id="dev_id" type="email" autocomplete="off">
+<label>Password</label><input id="dev_pw" type="password" autocomplete="off">
+<button class="btn" style="width:100%;margin-top:14px" onclick="doDevLogin()">Login</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+async function sha256Hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function doDevLogin(){const id=$('dev_id').value.trim().toLowerCase(),pw=$('dev_pw').value;
+const h=await sha256Hex(pw);
+if(id==='developer@asif.app'&&h==='a725676ec144d7dc7be7889965f30a9689030a89d1cb94c48a3209c77e0dbc32'){
+session={role:'developer'};saveSession();closeModal();view.section='dashboard';render()}
+else alert('ভুল ID/password')}
 </script>
 <script>
 function duration(r){if(!r.in||!r.out)return'';const[a,b]=r.in.split(':').map(Number),[c,d]=r.out.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m=0;return Math.floor(m/60)+'h '+(m%60)+'m'}
@@ -418,11 +455,14 @@ $('app').innerHTML=shell(STUDENT_MENU,STUDENT_MENU.find(m=>m[0]===sec)[1],body)}
 function requestEdit(){const s=studentById(session.id);const what=$('edit_what').value.trim();
 window.open('https://wa.me/91'+db.settings.headPhone+'?text='+encodeURIComponent(`আমি ${s.name} (${s.admissionNo})। আমার ${what||'তথ্য'} বদলাতে চাই।`),'_blank')}
 (function(){const inp=e=>/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'');
-['contextmenu','dragstart','selectstart','copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!inp(e))e.preventDefault()}));
+['contextmenu','dragstart','selectstart','copy','cut','beforecopy','beforecut'].forEach(ev=>document.addEventListener(ev,e=>{if(!inp(e))e.preventDefault()}));
+document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();
 if(k==='f12')e.preventDefault();
 if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c','k'].includes(k))e.preventDefault();
-if((e.ctrlKey||e.metaKey)&&['s','u','p'].includes(k))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&['s','u','p','o','g','h','j'].includes(k))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['s','p','n'].includes(k))e.preventDefault();
+if(k==='printscreen'){e.preventDefault();try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(x){}}
 if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(k)&&!inp(e))e.preventDefault()});
 let lt=0;document.addEventListener('touchstart',e=>{lt=Date.now()},{passive:true});
 document.addEventListener('touchend',e=>{if(Date.now()-lt>600&&!inp(e))e.preventDefault()},{passive:false});
