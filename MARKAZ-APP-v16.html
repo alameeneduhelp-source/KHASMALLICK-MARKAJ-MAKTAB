@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v16</title>
+<meta name="theme-color" content="#07332f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Markaz Maktab">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none;pointer-events:none}html,body{margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f3f6f4;color:#12312a;overflow-x:hidden}
+a{color:#047857}button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(135deg,#059669,#064e3b);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(6,78,59,.25)}
+.btn2{background:#fff;color:#065f46;border:2px solid #059669;border-radius:12px;padding:10px 16px;font-weight:700}
+.btnSm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btnRed{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.btnGold{background:linear-gradient(135deg,#d97706,#92400e)}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #cbd5d1;border-radius:10px;font-size:15px;background:#fff;font-family:inherit}
+label{font-size:13px;font-weight:700;color:#33524a;display:block;margin:10px 0 4px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 14px rgba(0,0,0,.07);margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:#fff;border-radius:16px;padding:18px 12px;text-align:center;box-shadow:0 3px 14px rgba(0,0,0,.08);font-weight:700;cursor:pointer;border:0;font-size:15px;color:#12312a}
+.tile span{display:block;font-size:30px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid #e5ebe8;text-align:left;vertical-align:top}
+th{background:#ecfdf5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+header.top{background:linear-gradient(135deg,#022c22,#065f46 60%,#047857);color:#fff;padding:14px}
+header.top .row{display:flex;align-items:center;gap:14px;max-width:1100px;margin:0 auto}
+.logo{width:64px;height:64px;border-radius:50%;background:#fff;color:#065f46;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;overflow:hidden;flex:0 0 auto;border:3px solid #fbbf24}
+.logo img{width:100%;height:100%;object-fit:cover}
+.instName{font-size:30px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fff,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{background:linear-gradient(160deg,#064e3b,#047857 55%,#0d9488);color:#fff;text-align:center;padding:38px 16px;border-radius:0 0 28px 28px}
+.hero h1{margin:6px 0;font-size:34px}.hero p{opacity:.92}
+.headBox{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);border-radius:16px;padding:14px;max-width:520px;margin:16px auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-start;justify-content:center;z-index:99;overflow:auto;padding:14px}
+.modal.open{display:flex}.modalBox{background:#fff;border-radius:18px;max-width:640px;width:100%;padding:20px;margin:auto}
+.panel{display:none}.panel.active{display:block}
+.layout{display:flex;min-height:100vh}
+.side{width:230px;background:linear-gradient(180deg,#022c22,#065f46);color:#fff;padding:16px 10px;flex:0 0 auto}
+.side button{display:block;width:100%;text-align:left;background:transparent;color:#fff;border:0;padding:11px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.side button.on,.side button:hover{background:rgba(255,255,255,.16)}
+.main{flex:1;padding:16px;min-width:0;max-width:100%}
+.badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.badgeG{background:#d1fae5;color:#065f46}.badgeR{background:#fee2e2;color:#991b1b}
+.devCredit{text-align:center;font-size:11px;color:#5b6f68;padding:14px 8px;line-height:1.7}.devCredit a{font-weight:800}.devAd{max-width:1100px;margin:10px auto 0;background:#e8f3ee;color:#33524a;border:1px solid #cfe3d8;border-radius:12px;padding:9px 12px;text-align:center;font-size:12px;line-height:1.8}.devAd b{color:#065f46}.devAd a{display:inline-block;background:#065f46;color:#fff;font-weight:700;text-decoration:none;border-radius:8px;padding:4px 11px;margin:2px 3px;font-size:12px}.devAd a.wa{background:#25d366}#dtWarn{display:none;position:fixed;inset:0;z-index:9999;background:rgba(6,40,32,.96);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px;font-weight:700}
+.teacherCard{text-align:center}.teacherCard img,.avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 8px;color:#065f46;font-weight:900}
+#printArea{display:none}
+@media(max-width:640px){.side{position:fixed;left:-240px;top:0;bottom:0;z-index:80;transition:.25s}.side.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.4)}
+.instName{font-size:23px}.hero h1{font-size:27px}.main{padding:12px}table{font-size:13px}th,td{padding:6px}}
+@media print{body>*{display:none!important}#printArea{display:block!important}@page{margin:8mm}}
+.idcard{width:55mm;height:85mm;border-radius:4mm;overflow:hidden;margin:8px auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.2);position:relative;font-size:11px}
+.admForm{background:#fff;border:2px solid #065f46;border-radius:4mm;padding:6mm;margin:8px auto;max-width:190mm;font-size:13px;color:#111}.admForm table{width:100%;border-collapse:collapse}.admForm td,.admForm th{border:1px solid #9ca3af;padding:5px 7px;text-align:left;vertical-align:top}.admForm th{width:34%;background:#ecfdf5}.actBtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.actBtns>*{flex:1 1 auto;text-align:center}
+.feescard{width:142mm;height:98mm;margin:8px auto;background:#fff;border:2px solid #065f46;border-radius:4mm;padding:5mm;box-shadow:0 4px 18px rgba(0,0,0,.15);font-size:12px}
+.scaleWrap{overflow:hidden;margin:0 auto}
+@media screen and (max-width:640px){.feescard{width:100%;height:auto}.feescard>div{flex-wrap:wrap}.feescard>div:last-child>div{width:auto!important;flex:1 1 100%}.feescard table{min-width:200px;flex:1 1 100%}}
+
+/* v7 3D design — logo colours: deep teal, gold, green */
+:root{--teal:#07332f;--teal2:#0b4f4a;--green:#0e7a4f;--gold:#c9a227;--gold2:#f2d06b;--cream:#fffaf0}
+body{background:linear-gradient(180deg,#eef6f1,#fdf8ea 55%,#eef6f1)}
+header.top{background:linear-gradient(135deg,#04211e,#07332f 45%,#0b4f4a 75%,#0e7a4f);box-shadow:0 6px 18px rgba(4,33,30,.45),inset 0 -3px 0 var(--gold)}
+.logo{border:3px solid var(--gold2);box-shadow:0 6px 14px rgba(0,0,0,.45),0 0 0 3px rgba(201,162,39,.35),inset 0 2px 6px rgba(255,255,255,.6)}
+.hero{background:radial-gradient(120% 140% at 50% 0%,#12805c 0%,#0b4f4a 45%,#07332f 78%,#04211e 100%);box-shadow:inset 0 -6px 0 var(--gold),0 14px 28px rgba(4,33,30,.35);border-radius:0 0 34px 34px}
+.hero h1{text-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.45)}
+.headBox{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1.5px solid var(--gold2);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5);backdrop-filter:blur(3px)}
+.btn{background:linear-gradient(180deg,#17a06b,#0e7a4f 55%,#0a5c3c);border:1px solid #064e3b;box-shadow:0 5px 0 #053d2b,0 10px 18px rgba(6,78,59,.4),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #053d2b,0 4px 8px rgba(6,78,59,.35)}
+.btnGold{background:linear-gradient(180deg,#e8c04a,#c9a227 55%,#9a7a14);border-color:#7a5f0d;color:#2a2003;box-shadow:0 5px 0 #6e560c,0 10px 18px rgba(154,122,20,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn2{background:linear-gradient(180deg,#ffffff,#eef6f1);border:2px solid var(--teal2);color:var(--teal);box-shadow:0 4px 0 rgba(11,79,74,.55),0 8px 16px rgba(7,51,47,.18)}
+.btn2:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(11,79,74,.55)}
+.card{background:linear-gradient(180deg,#ffffff,var(--cream));border:1px solid #e3d9b8;border-top:4px solid var(--gold);border-radius:18px;box-shadow:0 12px 24px rgba(7,51,47,.14),0 3px 0 rgba(201,162,39,.35),inset 0 1px 0 #fff}
+.tile{background:linear-gradient(160deg,#ffffff 0%,#eef7f0 55%,#f7ecd0 130%);border:1.5px solid #d8c98a;border-bottom:5px solid var(--gold);border-radius:20px;box-shadow:0 12px 20px rgba(7,51,47,.18),inset 0 2px 0 #fff,inset 0 -8px 14px rgba(201,162,39,.14);transition:transform .1s,box-shadow .1s}
+.tile:hover{transform:translateY(-3px) perspective(600px) rotateX(3deg);box-shadow:0 18px 28px rgba(7,51,47,.22),inset 0 2px 0 #fff}
+.tile:active{transform:translateY(3px);box-shadow:0 4px 10px rgba(7,51,47,.2)}
+.tile span{filter:drop-shadow(0 4px 4px rgba(7,51,47,.35))}
+.side{background:linear-gradient(180deg,#04211e,#07332f 55%,#0b4f4a);box-shadow:inset -3px 0 0 var(--gold),8px 0 24px rgba(4,33,30,.3)}
+.side button{border-radius:12px;margin:3px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.side button.on,.side button:hover{background:linear-gradient(90deg,rgba(201,162,39,.4),rgba(14,122,79,.55));box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.modalBox{background:linear-gradient(180deg,#ffffff,var(--cream));border-top:5px solid var(--gold);box-shadow:0 24px 48px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+input,select,textarea{border:1.5px solid #b9cfc4;box-shadow:inset 0 2px 5px rgba(7,51,47,.1)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--teal2)}
+th{background:linear-gradient(180deg,#e6f2e9,#d7e9dc);color:var(--teal)}
+.badge{box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.teacherCard img,.avatar{border:3px solid var(--gold2);box-shadow:0 8px 16px rgba(7,51,47,.3)}
+.devAd{border:1px solid var(--gold);box-shadow:0 6px 14px rgba(7,51,47,.12)}
+@media(prefers-reduced-motion:reduce){.tile,.btn,.btn2{transition:none}}
+
+/* v9 Islamic front design + login tabs */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;opacity:.16;pointer-events:none;
+background:
+ radial-gradient(circle at 50% 50%,transparent 34%,rgba(242,208,107,.9) 35%,transparent 37%),
+ repeating-conic-gradient(from 0deg at 50% 50%,rgba(242,208,107,.55) 0 6deg,transparent 6deg 45deg),
+ repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 34px),
+ repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 34px);
+background-size:92px 92px,92px 92px,48px 48px,48px 48px}
+.hero>*{position:relative;z-index:1}
+.archRow{display:flex;justify-content:center;gap:10px;margin:4px 0 10px}
+.archRow i{width:34px;height:46px;border:2.5px solid var(--gold2);border-bottom:0;border-radius:20px 20px 0 0;display:block;box-shadow:inset 0 0 0 4px rgba(201,162,39,.25),0 4px 8px rgba(0,0,0,.3);background:linear-gradient(180deg,rgba(242,208,107,.35),rgba(255,255,255,.05))}
+.geoBand{height:16px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--teal2) 14px 28px,#0e7a4f 28px 42px,var(--gold2) 42px 56px);box-shadow:0 4px 10px rgba(7,51,47,.3)}
+.frontTiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.frontTiles .tile{color:#fff;border:0;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.frontTiles .tile:nth-child(1){background:linear-gradient(150deg,#17a06b,#064e3b);border-bottom:6px solid #053d2b}
+.frontTiles .tile:nth-child(2){background:linear-gradient(150deg,#0d9488,#07332f);border-bottom:6px solid #04211e}
+.frontTiles .tile:nth-child(3){background:linear-gradient(150deg,#e8c04a,#9a7a14);border-bottom:6px solid #6e560c}
+.frontTiles .tile:nth-child(4){background:linear-gradient(150deg,#2f9e6e,#0b4f4a);border-bottom:6px solid #07332f}
+.frontTiles .tile:nth-child(5){background:linear-gradient(150deg,#25d366,#128c4a);border-bottom:6px solid #0b5c30}
+.frontTiles .tile:nth-child(6){background:linear-gradient(150deg,#c9a227,#7a5f0d);border-bottom:6px solid #544006}
+.loginTabs{display:flex;gap:6px;margin:12px 0 4px}
+.loginTabs button{flex:1;padding:12px 4px;border-radius:14px;border:2px solid var(--teal2);background:linear-gradient(180deg,#fff,#eef6f1);font-weight:900;font-size:15px;color:var(--teal);box-shadow:0 4px 0 rgba(11,79,74,.5)}
+.loginTabs button.on{background:linear-gradient(180deg,#17a06b,#0a5c3c);color:#fff;border-color:var(--gold);box-shadow:0 4px 0 #053d2b,0 8px 16px rgba(6,78,59,.35)}
+.waBtn{display:inline-block;background:linear-gradient(180deg,#2fe673,#1eb856 55%,#128c4a);color:#fff!important;font-weight:800;text-decoration:none;border-radius:12px;padding:9px 14px;box-shadow:0 4px 0 #0b5c30,0 8px 14px rgba(18,140,74,.35);margin:4px 2px}
+.waBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b5c30}
+.attBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.attBtns button{flex:1;min-width:84px}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.accessRow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px;font-weight:700}
+.accessRow label{display:inline-flex;gap:5px;align-items:center;margin:0}
+.accessRow input{width:auto}
+.yearsBox{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.yearsBox label{display:inline-flex;gap:5px;align-items:center;margin:0;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:7px 11px;font-size:14px;font-weight:800;cursor:pointer}.yearsBox input{width:auto}
+.timingRow{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end;margin:6px 0}.timingRow label{margin:0;font-size:12px}.timingRow input,.timingRow select{padding:9px 6px}
+@media(max-width:520px){.timingRow{grid-template-columns:1fr 1fr}.timingRow .trDel{grid-column:span 2}}
+.pendingPopup{position:sticky;top:8px;z-index:60;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #f59e0b;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 14px 30px rgba(146,64,14,.28);animation:pendingPulse 1.6s ease-in-out infinite}
+@keyframes pendingPulse{0%,100%{box-shadow:0 14px 30px rgba(146,64,14,.22)}50%{box-shadow:0 14px 38px rgba(245,158,11,.55)}}
+.timingLine{display:block;font-size:14px;font-weight:700;color:#065f46;margin:3px 0}
+
+.installBtn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#f59e0b,#b45309);color:#fff;border:2px solid #fde68a;border-radius:16px;padding:14px 26px;font-weight:900;font-size:18px;box-shadow:0 5px 0 #78350f,0 12px 24px rgba(0,0,0,.35);cursor:pointer}
+.installBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #78350f}
+.installWrap{text-align:center;margin:16px 0 4px}
+.installNote{color:#fde68a;font-size:13px;margin-top:8px;font-weight:700}
+
+/* v14 mobile fixes */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
+body.modal-open,body.side-open{overflow:hidden}
+img{max-width:100%}
+.card,.tile,.modalBox,.badge{overflow-wrap:anywhere}
+.btn.btnRed{background:linear-gradient(180deg,#ef4444,#b91c1c 55%,#991b1b);border-color:#7f1d1d;box-shadow:0 5px 0 #7f1d1d,0 10px 18px rgba(153,27,27,.35)}
+.btn.btnGold{background:linear-gradient(180deg,#e8c04a,#c9a227 55%,#9a7a14);border-color:#7a5f0d;color:#2a2003;box-shadow:0 5px 0 #6e560c,0 10px 18px rgba(154,122,20,.35)}
+button:disabled{opacity:.45;filter:grayscale(.4);pointer-events:none}
+.scrim{display:none}
+.topBar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.topBar h2{margin:8px 0;font-size:24px;line-height:1.25;min-width:0}
+.menuBtn{flex:0 0 auto;min-height:44px}
+.tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.routineTable{min-width:540px}
+.autoRoutineNote{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;color:#065f46}
+.autoRoutineCard{border:1.5px solid #cbd5d1;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.autoRoutineCard h4{margin:0 0 6px;font-size:17px}
+.dayChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dayChip{border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.dayChip.holiday{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.routineTime{font-size:17px;font-weight:800;color:#065f46}
+@media(max-width:640px){
+ .wrap{padding:10px}.main{padding:10px 10px calc(18px + env(safe-area-inset-bottom))}
+ .card{padding:13px;margin:10px 0;border-radius:15px}
+ .grid,.frontTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .tile{padding:14px 6px;font-size:14px;border-radius:16px}
+ .tile span{font-size:26px}
+ .tile:hover{transform:none}
+ input,select,textarea{font-size:16px;min-height:48px;padding:11px 10px}
+ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:22px;flex:0 0 auto;accent-color:#0e7a4f}
+ input[type=file]{font-size:14px;padding:10px 8px;overflow:hidden}
+ .btn,.btn2{min-height:46px}
+ .btnSm{min-height:42px;padding:8px 12px}
+ .card button,.modalBox button{margin:4px 4px 4px 0}
+ .waBtn{min-height:44px;display:inline-flex;align-items:center}
+ header.top{padding:10px}
+ header.top .row{gap:10px}
+ header.top .logo{width:52px!important;height:52px!important}
+ .instName{font-size:19px;line-height:1.3}
+ .hero{padding:24px 12px 28px}
+ .hero h1{font-size:24px;line-height:1.35}
+ .hero .logo{width:92px!important;height:92px!important}
+ .archRow i{width:26px;height:36px}
+ .headBox{padding:12px}
+ .headBox div[style]{overflow-wrap:anywhere}
+ .side{width:min(82vw,280px);left:calc(-1 * min(82vw,280px) - 12px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(16px + env(safe-area-inset-bottom));z-index:90}
+ .side.open{left:0}
+ .side button{min-height:48px;font-size:16px}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(2,32,26,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:85}
+ .scrim.open{opacity:1;pointer-events:auto}
+ .modal{padding:10px;align-items:flex-start}
+ .modalBox{padding:16px 14px;max-height:calc(100dvh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin:auto}
+ .loginTabs button{min-height:50px;font-size:14px;padding:10px 2px}
+ .pendingPopup{animation:none;top:6px;padding:11px}
+ .headBox{backdrop-filter:none}
+ .card,.tile{box-shadow:0 6px 14px rgba(7,51,47,.12)}
+ table{font-size:13px}th,td{padding:7px 6px;overflow-wrap:anywhere}
+ .feescard{padding:4mm}
+ .devAd{font-size:12px}
+ h2{font-size:21px}
+}
+</style></head><body>
+<div id="app"></div>
+<div id="printArea"></div>
+<div class="modal" id="modal"><div class="modalBox" id="modalBox"></div></div>
+<script>
+
+const FIREBASE_CONFIG={apiKey:"AIzaSyADnZhz0H8VLATH306RkYSuuXDA2DIBukA",authDomain:"khasmallik-markaj-maktab.firebaseapp.com",projectId:"khasmallik-markaj-maktab",storageBucket:"khasmallik-markaj-maktab.firebasestorage.app",messagingSenderId:"773685148404",appId:"1:773685148404:web:e8d8b2d0c48a29c4b37ca1"};
+const CLOUDINARY={cloud:'akrc5vre',preset:'aeh_unsigned'};
+const YEARS=['Beginner','1st Year','2nd Year','3rd Year','4th Year','5th Year'];
+const SCHOOL=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DB_KEY='markaz_db_v1',SES_KEY='markaz_session';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
+const fmtTime=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const DEFAULT_LOGO='data:image/jpeg;base64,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';
+function defaultDB(){return{settings:{name:'KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB',tagline:'',head:'Moinul Islam Shaik',headPhone:'9007554099',phone:'',address:'Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal',logo:DEFAULT_LOGO,adminEmail:'admin@markaz.local',adminPassword:'12345678',adminPhone:'9007554099',adminPhonePasswordHash:'41f0387b0fa6ad01dc3ccffb8fe1c75be348932200a8fef01e158483d4eb8c4e',adminRegistered:true,lateAfter:'10:00',absentAfter:'13:00',district:'South 24 Parganas',state:'West Bengal',idDesign:0},
+students:[],pending:[],payments:[],attendance:[],teachers:[],teachersPending:[],pwResetRequests:[],routine:[],accounts:[],pdfs:[],seq:1}}
+let db;try{db=JSON.parse(localStorage.getItem(DB_KEY))||defaultDB()}catch(e){db=defaultDB()}
+if(db.settings&&db.settings.logo===DEFAULT_LOGO)db.settings.logo='';
+db=Object.assign(defaultDB(),db);db.settings=Object.assign(defaultDB().settings,db.settings||{});if(!db.settings.adminPhonePasswordHash){db.settings.adminPhonePasswordHash=defaultDB().settings.adminPhonePasswordHash;db.settings.adminRegistered=true;db.settings.adminPhone=db.settings.adminPhone||'9007554099'}delete db.settings.adminPhonePassword;
+['students','pending','payments','attendance','teachers','teachersPending','pwResetRequests','routine','accounts','pdfs'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+let session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
+let view={mode:'front',section:'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',accMonth:today().slice(0,7),routineYear:'All'};
+function save(){db.updatedAt=Date.now();try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert('Storage full — বড় file কমান / backup নিন')}CloudSync.push()}
+function saveSession(){if(session)localStorage.setItem(SES_KEY,JSON.stringify(session));else localStorage.removeItem(SES_KEY)}
+
+const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,
+async auth(){if(this.token)return this.token;const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});const j=await r.json();this.token=j.idToken;return this.token},
+push(){if(!this.enabled)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
+async pushNow(){if(!this.enabled)return;const t=await this.auth();const s=JSON.stringify(db);const chunks=[];for(let i=0;i<s.length;i+=180000)chunks.push(s.slice(i,i+180000));
+for(let i=0;i<chunks.length;i++){await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_${i}`,{method:'PATCH',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({fields:{n:{integerValue:chunks.length},i:{integerValue:i},d:{stringValue:chunks[i]}}})})}},
+async pull(){if(!this.enabled)return;try{const t=await this.auth();let parts=[],n=0;
+for(let i=0;i<60;i++){const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_${i}`,{headers:{Authorization:'Bearer '+t}});if(!r.ok)break;const j=await r.json();n=+j.fields.n.integerValue;parts[i]=j.fields.d.stringValue;if(parts.filter(Boolean).length>=n)break}
+if(n&&parts.filter(Boolean).length>=n){const remote=JSON.parse(parts.join(''));if(remote&&remote.settings&&(+remote.updatedAt||0)>=(+db.updatedAt||0)){db=Object.assign(defaultDB(),remote);try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}const _ae=document.activeElement;if(!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render()}}}catch(e){}}};
+</script>
+<script>
+const $=id=>document.getElementById(id);
+function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0}
+function closeModal(){$('modal').classList.remove('open');document.body.classList.remove('modal-open')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function logoHTML(sz){const s=db.settings;const lg=s.logo||DEFAULT_LOGO;return lg?`<div class="logo" style="width:${sz}px;height:${sz}px"><img src="${lg}" alt="Logo"></div>`:`<div class="logo" style="width:${sz}px;height:${sz}px">M</div>`}
+function devCredit(){return `<div class="devCredit" onclick="devTap()"><img src="${db.settings.logo||DEFAULT_LOGO}" alt="Logo" style="width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px">এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · <a href="tel:9062340275">9062340275</a><br>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন · <a href="https://wa.me/919062340275" target="_blank" rel="noopener">WhatsApp</a></div>`}
+function studentById(id){return db.students.find(s=>s.id===id)}
+function chargesFor(st){const fee=+st.monthlyFee||0;if(!fee||!st.admDate)return[];const a=new Date(st.admDate+'T00:00:00');let y=a.getFullYear(),m=a.getMonth()+2;const now=new Date();const out=[];
+while(y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth())){out.push({key:y+'-'+String(m+1).padStart(2,'0'),label:MONTHS[m]+' '+y,amount:fee});m++;if(m>11){m=0;y++}}return out}
+function paidFor(id){return db.payments.filter(p=>p.studentId===id).reduce((a,p)=>a+(+p.amount||0),0)}
+function dueFor(st){const ch=chargesFor(st).reduce((a,c)=>a+c.amount,0);return Math.max(0,ch-paidFor(st.id))}
+function monthPaidDate(st,year,mi){const key=year+'-'+String(mi+1).padStart(2,'0');const p=db.payments.filter(p=>p.studentId===st.id&&p.monthKey===key);const sum=p.reduce((a,x)=>a+(+x.amount||0),0);
+if(sum>=(+st.monthlyFee||0)&&sum>0)return p[p.length-1].date;return ''}
+let _searchTimer=null;
+function searchInput(el){view.search=el.value;clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{const v=view.search,pos=el.selectionStart;render();const n=document.getElementById('searchInput');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(e){}n.scrollIntoView({block:'center'})}},280)}
+function render(){document.body.classList.remove('side-open');db.teachers.forEach(normTeacher);db.teachersPending.forEach(normTeacher);if(session&&session.role==='teacher'&&teacherById(session.id))renderTeacher();else if(session&&(session.role==='admin'||session.role==='developer'))renderAdmin();else if(session&&session.role==='student'&&studentById(session.id))renderStudent();else{session=null;saveSession();renderFront()}}
+const ROUTINE_DAYS=[['Monday','সোমবার'],['Tuesday','মঙ্গলবার'],['Wednesday','বুধবার'],['Thursday','বৃহস্পতিবার'],['Friday','শুক্রবার'],['Saturday','শনিবার']];
+function autoRoutineEntries(filter){filter=filter||{};const out=[],seen=new Set();
+(db.teachers||[]).forEach(t=>{normTeacher(t);if(t.enabled===false)return;if(filter.teacherId&&t.id!==filter.teacherId)return;
+teacherYears(t).forEach(year=>{if(filter.year&&filter.year!=='All'&&!(Array.isArray(filter.year)?filter.year.includes(year):year===filter.year))return;
+teacherTimings(t).forEach(tm=>{if(filter.timingLabel&&timingLabel(tm)!==filter.timingLabel)return;
+const key=[t.id,year,tm.session,tm.from,tm.to].join('|');if(seen.has(key))return;seen.add(key);
+out.push({teacherId:t.id,teacher:t.name,subject:t.subject||'',year,session:tm.session||'',from:tm.from,to:tm.to})})})});
+return out.sort((a,b)=>YEARS.indexOf(a.year)-YEARS.indexOf(b.year)||String(a.from).localeCompare(String(b.from))||a.teacher.localeCompare(b.teacher))}
+function autoRoutineHTML(entries,emptyMsg){if(!entries.length)return `<div class="autoRoutineNote">🗓️ সোমবার–শনিবার ক্লাস · রবিবার মক্তব ছুটি</div><p>${emptyMsg||'এখনো teacher timing যোগ করা হয়নি — teacher-এর timing যোগ করলেই routine auto তৈরি হবে।'}</p>`;
+return `<div class="autoRoutineNote">🗓️ সোমবার–শনিবার প্রতিদিন এই timing-এই ক্লাস হবে · <span style="color:#991b1b">রবিবার মক্তব ছুটি</span></div>`+
+entries.map(e=>`<div class="autoRoutineCard"><h4><span class="badge badgeG">${esc(e.year)}</span> 👨‍🏫 ${esc(e.teacher)}${e.subject?' · '+esc(e.subject):''}</h4><div class="routineTime">🕐 ${esc(e.session)} ${fmtTime(e.from)} – ${fmtTime(e.to)}</div><div class="dayChips">${ROUTINE_DAYS.map(d=>`<span class="dayChip">✓ ${d[1]}</span>`).join('')}<span class="dayChip holiday">রবিবার — ছুটি</span></div></div>`).join('')}
+function manualRoutineRows(filter){filter=filter||{};return (db.routine||[]).filter(r=>r.day!=='Sunday'&&(!filter.year||filter.year==='All'||(Array.isArray(filter.year)?filter.year.includes(r.year):r.year===filter.year))&&(!filter.teacherName||r.teacher===filter.teacherName)).sort((a,b)=>ROUTINE_DAYS.findIndex(d=>d[0]===a.day)-ROUTINE_DAYS.findIndex(d=>d[0]===b.day)||String(a.from).localeCompare(String(b.from)))}
+function manualRoutineHTML(filter){const rows=manualRoutineRows(filter);if(!rows.length)return '';
+return `<h3>আগের Manual Period (সংরক্ষিত আছে)</h3><div class="tblWrap"><table class="routineTable"><tr><th>Day</th><th>Year</th><th>Time</th><th>Subject</th><th>Teacher</th></tr>${rows.map(r=>{const dn=(ROUTINE_DAYS.find(d=>d[0]===r.day)||[r.day,r.day])[1];return `<tr><td>${esc(dn)} (${esc(r.day)})</td><td>${esc(r.year)}</td><td>${fmtTime(r.from)} – ${fmtTime(r.to)}</td><td>${esc(r.subject)}</td><td>${esc(r.teacher)}</td></tr>`}).join('')}</table></div>`}
+function routineHTML(yearFilter){return autoRoutineHTML(autoRoutineEntries({year:yearFilter}))+manualRoutineHTML({year:yearFilter})}
+function teacherRoutineHTML(t){return autoRoutineHTML(autoRoutineEntries({teacherId:t.id}),'আপনার timing এখনো যোগ করা হয়নি — admin-কে বলুন timing যোগ করতে, তাহলেই routine auto তৈরি হবে।')+manualRoutineHTML({teacherName:t.name})}
+function studentRoutineEntries(st){if(st&&st.teacherId){let e=autoRoutineEntries({teacherId:st.teacherId,year:st.year,timingLabel:studentTimingLabel(st)});if(e.length)return e;e=autoRoutineEntries({teacherId:st.teacherId,year:st.year});if(e.length)return e;return autoRoutineEntries({teacherId:st.teacherId})}return autoRoutineEntries({year:st?st.year:'All'})}
+function studentRoutineHTML(st){const t=st&&st.teacherId?teacherById(st.teacherId):null;return autoRoutineHTML(studentRoutineEntries(st),'আপনার teacher-এর timing এখনো যোগ করা হয়নি।')+manualRoutineHTML({year:st?st.year:'All',teacherName:t?t.name:undefined})}
+function renderFront(){const s=db.settings;view.mode='front';
+$('app').innerHTML=`
+<header class="top"><div class="row">${logoHTML(64)}<div><div class="instName">${esc(s.name)}</div><div>${esc(s.tagline||'')}</div></div></div></header>
+<div class="geoBand"></div><section class="hero"><div class="archRow"><i></i><i></i><i></i><i></i><i></i></div><div style="display:flex;justify-content:center;margin-bottom:10px">${logoHTML(120)}</div><h1>${esc(s.name)}</h1><p>${esc(s.address||'')}</p>
+<div class="headBox"><div style="font-size:13px;letter-spacing:2px">জিম্মাদার (Jimmadar)</div>
+<div style="font-size:26px;font-weight:900">${esc(s.head)}</div>
+<div><a href="tel:${esc(s.headPhone)}" style="color:#fde68a;font-weight:700">📞 ${esc(s.headPhone)}</a></div><div>${waBtn(s.headPhone,'জিম্মাদারকে WhatsApp')}</div></div>
+${installBtnHTML()}
+<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+<button class="btn btnGold" onclick="openLogin('student')">Login</button>
+<button class="btn2" onclick="openRegister()">Register as a Student</button></div></section><div class="geoBand"></div>
+<div class="wrap"><div class="frontTiles">
+<button class="tile" onclick="openLogin('student')"><span>🎓</span>Student Login</button>
+<button class="tile" onclick="openLogin('teacher')"><span>👨‍🏫</span>Teacher Login</button>
+<button class="tile" onclick="openLogin('admin')"><span>🕌</span>Admin (জিম্মাদার)</button>
+<button class="tile" onclick="openRegister()"><span>📝</span>New Admission</button>
+<a class="tile" style="text-decoration:none" href="https://wa.me/${waNum(s.headPhone)}" target="_blank" rel="noopener"><span>💬</span>জিম্মাদার WhatsApp</a>
+<button class="tile" onclick="document.getElementById('frontRoutine').scrollIntoView({behavior:'smooth'})"><span>🗓️</span>Class Routine</button></div>
+<h2>👨‍🏫 আমাদের শিক্ষকগণ (Our Teachers)</h2>
+${db.teachers.filter(t=>t.approved!==false).length?`<div class="grid">${db.teachers.filter(t=>t.approved!==false).map(t=>`<div class="card teacherCard">${t.photo?`<img src="${t.photo}">`:`<div class="avatar">${esc((t.name||'?')[0])}</div>`}
+<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}<a href="tel:${esc(t.phone)}">📞 ${esc(t.phone)}</a><br>${waBtn(t.phone,'শিক্ষককে WhatsApp')}</div>`).join('')}</div>`:'<div class="card">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>'}
+<h2 id="frontRoutine">🗓️ Class Routine (সোম–শনি · রবিবার ছুটি)</h2><div class="card">${routineHTML('All')}</div>
+<div class="card" style="text-align:center"><b>যোগাযোগ:</b> জিম্মাদার: ${esc(s.head)} · <a href="tel:${esc(s.headPhone)}">${esc(s.headPhone)}</a> ${waBtn(s.headPhone,'WhatsApp')}${s.phone?` · <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}<br>${esc(s.address||'')}</div>
+</div><div class="wrap" style="padding-top:0"><div class="devAd">📱 এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন <a href="tel:9062340275">📞 9062340275</a><a class="wa" href="https://wa.me/919062340275" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>${devCredit()}`}
+function teacherById(id){return db.teachers.find(t=>t.id===id)}
+function waNum(ph){const d=String(ph||'').replace(/\D/g,'');return d.length===10?'91'+d:d}
+function waBtn(ph,label){return ph?`<a class="waBtn" href="https://wa.me/${waNum(ph)}" target="_blank" rel="noopener">💬 ${label||'WhatsApp'}</a>`:''}
+const SESSIONS=['সকাল','বিকাল','সন্ধ্যা'];
+function teacherYears(t){if(!t)return[];if(Array.isArray(t.years)&&t.years.length)return t.years.filter(y=>YEARS.includes(y));return t.year?[t.year]:[]}
+function teacherTimings(t){return t&&Array.isArray(t.timings)?t.timings.filter(x=>x&&(x.from||x.to)):[]}
+function timingsText(t){return teacherTimings(t).map(x=>`${x.session||''} ${fmtTime(x.from)} – ${fmtTime(x.to)}`.trim()).join(' · ')}
+function timingsHTML(t){const l=teacherTimings(t);return l.length?l.map(x=>`<span class="timingLine">🕐 ${esc(x.session||'')} ${fmtTime(x.from)} – ${fmtTime(x.to)}</span>`).join(''):''}
+function timingLabel(x){return x?`${x.session||''} ${fmtTime(x.from)} – ${fmtTime(x.to)}`.trim():''}
+function assignTeachers(){return db.teachers.filter(t=>t.approved!==false)}
+function studentTeacherName(st){const t=st&&st.teacherId?teacherById(st.teacherId):null;return t?t.name:(st&&st.teacherName||'')}
+function studentTimingLabel(st){return st?(st.timingLabel||timingLabel(st.timing)||''):''}
+function teacherAssignHTML(prefix,st){st=st||{};const list=assignTeachers();const sel=st.teacherId||(list[0]&&list[0].id)||'';
+return `<label>Teacher (শিক্ষক) *</label><select id="${prefix}_teacher" onchange="updateTeacherAssign('${prefix}')">${list.length?list.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)} — ${esc(teacherYears(t).join(', '))}</option>`).join(''):'<option value="">কোনো teacher নেই</option>'}</select>
+<label>Timing (সময়) *</label><select id="${prefix}_timing"></select>`}
+function updateTeacherAssign(prefix,keepYear,keepTiming){const te=$(prefix+'_teacher');if(!te)return;const t=teacherById(te.value);const tm=$(prefix+'_timing');const yr=$(prefix+'_year');
+if(tm){const list=t?teacherTimings(t):[];tm.innerHTML=list.length?list.map(x=>`<option value="${esc(JSON.stringify(x))}" ${keepTiming&&timingLabel(x)===keepTiming?'selected':''}>${esc(timingLabel(x))}</option>`).join(''):'<option value="">Timing সেট করা নেই</option>'}
+if(yr&&t){const ys=teacherYears(t);const cur=keepYear||yr.value;yr.innerHTML=ys.map(y=>`<option ${y===cur?'selected':''}>${esc(y)}</option>`).join('');if(!ys.includes(yr.value))yr.value=ys[0]}}
+function initTeacherAssign(prefix,st){st=st||{};updateTeacherAssign(prefix,st.year,studentTimingLabel(st))}
+function yearsBadges(t){return teacherYears(t).map(y=>`<span class="badge badgeG">${esc(y)}</span>`).join(' ')}
+function normTeacher(t){if(!t)return t;if(t.enabled===undefined)t.enabled=true;if(!t.access)t.access={students:true,attendance:true,fees:true,notices:true};['students','attendance','fees','notices'].forEach(k=>{if(t.access[k]===undefined)t.access[k]=true});t.years=teacherYears(t);if(!t.years.length)t.years=[YEARS[0]];t.year=t.years[0];if(!Array.isArray(t.timings))t.timings=[];return t}
+db.teachers.forEach(normTeacher);db.teachersPending.forEach(normTeacher);
+function yearsCheckHTML(prefix,selected){selected=selected||[];return `<div class="yearsBox" id="${prefix}_years">${YEARS.map(y=>`<label><input type="checkbox" class="${prefix}_yearChk" value="${y}" ${selected.includes(y)?'checked':''}> ${y}</label>`).join('')}</div>`}
+function timingRowHTML(prefix,x){x=x||{session:'সকাল',from:'',to:''};return `<div class="timingRow ${prefix}_timingRow"><label>Session<select class="tmSession">${SESSIONS.map(sn=>`<option ${sn===x.session?'selected':''}>${sn}</option>`).join('')}</select></label><label>শুরু (Start)<input type="time" class="tmFrom" value="${esc(x.from||'')}"></label><label>শেষ (End)<input type="time" class="tmTo" value="${esc(x.to||'')}"></label><button type="button" class="btn2 btnSm trDel" onclick="this.closest('.timingRow').remove()">✕ Remove</button></div>`}
+function timingsEditorHTML(prefix,timings){timings=timings&&timings.length?timings:[{session:'সকাল',from:'',to:''}];return `<div id="${prefix}_timings">${timings.map(x=>timingRowHTML(prefix,x)).join('')}</div><button type="button" class="btn2 btnSm" onclick="addTimingRow('${prefix}')">➕ আরেকটা Timing যোগ করুন</button>`}
+function addTimingRow(prefix){const w=$(prefix+'_timings');if(w)w.insertAdjacentHTML('beforeend',timingRowHTML(prefix))}
+function readTeacherYears(prefix){return [...document.querySelectorAll('.'+prefix+'_yearChk:checked')].map(x=>x.value)}
+function readTeacherTimings(prefix){const rows=[...document.querySelectorAll('.'+prefix+'_timingRow')];const out=[];for(const r of rows){const session=r.querySelector('.tmSession').value,from=r.querySelector('.tmFrom').value,to=r.querySelector('.tmTo').value;if(!from&&!to)continue;if(!from||!to)return null;if(from>=to)return null;out.push({session,from,to})}return out}
+function teacherFormExtraHTML(prefix,t){t=t||{};return `<label>দায়িত্ব (Responsible Year/Class) — একাধিক বাছুন *</label>${yearsCheckHTML(prefix,teacherYears(t))}<label>Class Timing — একাধিক হতে পারে (সকাল/বিকাল/সন্ধ্যা) · এই timing-ই routine হবে: সোমবার–শনিবার, রবিবার ছুটি</label>${timingsEditorHTML(prefix,teacherTimings(t))}`}
+function openLogin(tab){tab=tab||'student';window._loginTab=tab;
+openModal(`<div style="display:flex;justify-content:center">${logoHTML(84)}</div><h2 style="text-align:center;margin:6px 0">Login</h2>
+<div class="loginTabs">
+<button class="${tab==='student'?'on':''}" onclick="openLogin('student')">🎓 Student</button>
+<button class="${tab==='teacher'?'on':''}" onclick="openLogin('teacher')">👨‍🏫 Teacher</button>
+<button class="${tab==='admin'?'on':''}" onclick="openLogin('admin')">🕌 Admin</button></div>
+<div id="loginFields"></div>
+<button class="btn" style="width:100%;margin-top:14px" onclick="doLogin()">Login</button>
+<div id="loginInstall">${installBtnHTML(true)}</div>
+${tab==='teacher'?'<div style="text-align:center;margin-top:10px"><a href="#" onclick="openTeacherForgot();return false" style="font-size:13px;font-weight:700">🔑 Forgot password? (Password ভুলে গেছেন?)</a></div><div style="text-align:center;margin-top:10px"><a href="#" onclick="openTeacherRegister();return false" style="font-size:13px;font-weight:700">নতুন শিক্ষক? Teacher Registration</a></div>':''}
+${tab==='student'?'<div style="text-align:center;margin-top:10px"><a href="#" onclick="openRegister();return false" style="font-size:13px;font-weight:700">নতুন ছাত্র? Register as a Student</a></div>':''}
+<button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`);
+$('loginFields').innerHTML=tab==='student'
+?`<label>Mobile Number</label><input id="lu" type="tel" autocomplete="tel" inputmode="tel" onkeydown="if(event.key==='Enter')doLogin()" placeholder="Student mobile number"><label>Date of Birth (DDMMYYYY)</label><input id="lp" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()" placeholder="e.g. 03022011">`
+:tab==='teacher'
+?`<label>Teacher Phone Number</label><input id="lu" inputmode="tel" placeholder="Teacher phone number"><label>Password</label><input id="lp" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">`
+:`<label>Admin ID (Phone Number) / Email</label><input id="lu" inputmode="tel" value="9007554099" placeholder="9007554099"><label>Password</label><input id="lp" type="password" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">`}
+async function doLogin(){const role=window._loginTab||'student',u=$('lu').value.trim(),p=$('lp').value.trim();
+if(role==='admin'){const byEmail=u.toLowerCase()===db.settings.adminEmail.toLowerCase()&&p===db.settings.adminPassword;
+const byPhone=db.settings.adminPhonePasswordHash&&u.replace(/\D/g,'').slice(-10)===String(db.settings.adminPhone||'9007554099').replace(/\D/g,'').slice(-10)&&(await sha256Hex(p))===db.settings.adminPhonePasswordHash;
+if(byEmail||byPhone){session={role:'admin'};saveSession();closeModal();view.section='dashboard';render()}
+else alert('ভুল phone/password');return}
+if(role==='teacher'){const t=db.teachers.find(x=>x.approved!==false&&x.enabled!==false&&x.password&&String(x.phone).replace(/\D/g,'').slice(-10)===u.replace(/\D/g,'').slice(-10)&&x.password===p);
+if(t){session={role:'teacher',id:t.id};saveSession();closeModal();view.section='dashboard';render()}
+else alert('ভুল phone/password — অথবা admin approval / access এখনো চালু হয়নি');return}
+const _u=u.replace(/\D/g,'').slice(-10),_p=p.replace(/\D/g,'');const st=db.students.find(s=>String(s.mobile).replace(/\D/g,'').slice(-10)===_u&&s.dob&&s.dob.split('-').reverse().join('')===_p);
+if(st){session={role:'student',id:st.id};saveSession();closeModal();view.section='dashboard';render()}else alert('ভুল mobile number / date of birth')}
+function openTeacherRegister(){openModal(`<h2>Teacher Registration (শিক্ষক)</h2><p>Registration-এর পর admin (জিম্মাদার) approve করলে teacher login চালু হবে।</p>
+<label>Teacher Name *</label><input id="tr_name">
+<label>Photo</label><input type="file" accept="image/*" id="tr_photo">
+<label>Phone Number *</label><input id="tr_phone" inputmode="tel">
+<label>Password *</label><input id="tr_pw" type="password">
+<label>Confirm Password *</label><input id="tr_pw2" type="password">
+<label>Subject</label><input id="tr_subject">
+${teacherFormExtraHTML('tr')}
+<button class="btn" style="width:100%;margin-top:14px" onclick="submitTeacherRegister()">Submit Teacher Registration</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function submitTeacherRegister(){const name=$('tr_name').value.trim(),phone=$('tr_phone').value.trim(),pw=$('tr_pw').value;
+if(!name||phone.replace(/\D/g,'').length<10)return alert('Name ও সঠিক phone number দিন');
+if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('tr_pw2').value)return alert('দুটো password মিলছে না');
+const norm=phone.replace(/\D/g,'').slice(-10);
+if(db.teachers.concat(db.teachersPending).some(t=>String(t.phone).replace(/\D/g,'').slice(-10)===norm))return alert('এই phone number দিয়ে আগেই teacher registration আছে');
+const years=readTeacherYears('tr');if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings('tr');if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');
+shrinkPhoto($('tr_photo').files[0],photo=>{db.teachersPending.push(normTeacher({id:uid(),name,phone,password:pw,photo,subject:$('tr_subject').value.trim(),years,year:years[0],timings,appliedOn:today()}));save();closeModal();
+alert('Teacher registration জমা হয়েছে। Admin approve করলে phone + password দিয়ে login করতে পারবেন।')})}
+function approveTeacher(id){const i=db.teachersPending.findIndex(t=>t.id===id);if(i<0)return;const t=db.teachersPending.splice(i,1)[0];t.approved=true;normTeacher(t);db.teachers.push(t);save();render()}
+function rejectTeacher(id){if(confirm('Reject this teacher registration?')){db.teachersPending=db.teachersPending.filter(t=>t.id!==id);save();render()}}
+function saveTeacherYearsTimings(id){const t=teacherById(id);if(!t)return;const prefix='et_'+id;const years=readTeacherYears(prefix);if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings(prefix);if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');t.years=years;t.year=years[0];t.timings=timings;normTeacher(t);save();alert('শিক্ষকের Year ও Timing save হয়েছে');render()}
+function resetTeacherPassword(id){const t=teacherById(id);if(!t)return;openModal(`<h3>🔑 Reset Password: ${esc(t.name)}</h3><p>Teacher login: Phone ${esc(t.phone)} + নতুন password</p><label>New Password *</label><input id="rtp_pw" type="password"><label>Confirm New Password *</label><input id="rtp_pw2" type="password"><button class="btn" style="width:100%;margin-top:12px" onclick="confirmResetTeacherPassword('${id}')">Save New Password</button><button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`)}
+function confirmResetTeacherPassword(id){const t=teacherById(id);if(!t)return;const pw=$('rtp_pw').value;if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('rtp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();closeModal();alert('Password reset হয়েছে — teacher এখন phone + নতুন password দিয়ে login করবেন');render()}
+
+function pwResets(){if(!Array.isArray(db.pwResetRequests))db.pwResetRequests=[];return db.pwResetRequests}
+function openTeacherForgot(){openModal(`<h2>🔑 Teacher Password Reset</h2><p>আপনার registered phone number ও নতুন password দিন। Admin (জিম্মাদার) approve করলেই নতুন password চালু হবে।</p><label>Teacher Phone Number *</label><input id="fp_phone" inputmode="tel" placeholder="Registered phone number"><label>New Password *</label><input id="fp_pw" type="password"><label>Confirm New Password *</label><input id="fp_pw2" type="password"><button class="btn" style="width:100%;margin-top:14px" onclick="submitTeacherForgot()">Send Reset Request</button><button class="btn2" style="width:100%;margin-top:8px" onclick="openLogin('teacher')">Back to Login</button>`)}
+function submitTeacherForgot(){const phone=$('fp_phone').value.trim(),pw=$('fp_pw').value;const norm=phone.replace(/\D/g,'').slice(-10);if(norm.length<10)return alert('সঠিক phone number দিন');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('fp_pw2').value)return alert('দুটো password মিলছে না');const t=db.teachers.find(x=>x.approved!==false&&String(x.phone).replace(/\D/g,'').slice(-10)===norm);if(!t)return alert('এই phone number-এ কোনো approved teacher পাওয়া যায়নি — জিম্মাদারের সাথে যোগাযোগ করুন');db.pwResetRequests=pwResets().filter(r=>r.teacherId!==t.id);db.pwResetRequests.push({id:uid(),teacherId:t.id,name:t.name,phone:t.phone,newPassword:pw,requestedOn:today()});save();closeModal();alert('Password reset request জমা হয়েছে। Admin approve করলেই phone + নতুন password দিয়ে login করতে পারবেন।')}
+function approvePwReset(id){const r=pwResets().find(x=>x.id===id);if(!r)return;const t=teacherById(r.teacherId);if(!t){db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();render();return}t.password=r.newPassword;db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();alert('Password reset approve হয়েছে — '+t.name+' এখন নতুন password দিয়ে login করবেন');render()}
+function rejectPwReset(id){if(confirm('Reject this password reset request?')){db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();render()}}
+function pwResetPopupHTML(){const list=pwResets();if(!list.length)return '';return `<div class="pendingPopup" id="pwResetPopup"><h3 style="margin:0 0 8px">🔑 Teacher Password Reset Request এসেছে (${list.length}) — Approve/Reject করুন</h3>${list.map(r=>`<div class="card" style="margin:8px 0"><b>${esc(r.name)}</b><br>📞 ${esc(r.phone)}<br><small>Request: ${fmtDate(r.requestedOn)}</small><br><button class="btn btnSm" onclick="approvePwReset('${r.id}')">✅ Approve</button> <button class="btn btnSm btnRed" onclick="rejectPwReset('${r.id}')">Reject</button></div>`).join('')}</div>`}
+function submitChangePassword(){const t=teacherById(session.id);if(!t)return;const old=$('cp_old').value,pw=$('cp_pw').value;if(old!==t.password)return alert('পুরনো password ভুল');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('cp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();alert('Password change হয়েছে — পরের login থেকে নতুন password ব্যবহার করুন');go('dashboard')}
+function setTeacherEnabled(id,on){const t=teacherById(id);if(t){normTeacher(t);t.enabled=!!on;save();render()}}
+function setTeacherAccess(id,k,on){const t=teacherById(id);if(t){normTeacher(t);t.access[k]=!!on;save();render()}}
+function logout(){session=null;saveSession();render()}
+function classOptions(sel){return SCHOOL.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')+`<option value="__manual" ${sel&&!SCHOOL.includes(sel)?'selected':''}>Manual / অন্য</option>`}
+function yearOptions(sel){return YEARS.map(y=>`<option ${y===sel?'selected':''}>${y}</option>`).join('')}
+function studentFormHTML(st,prefix){st=st||{};const manual=st.schoolClass&&!SCHOOL.includes(st.schoolClass);
+return `<label>Student Name *</label><input id="${prefix}_name" value="${esc(st.name||'')}">
+<label>Photo</label><input type="file" accept="image/*" id="${prefix}_photo">
+<label>Date of Birth *</label><input type="date" id="${prefix}_dob" value="${esc(st.dob||'')}">
+<label>Gender</label><select id="${prefix}_gender">${['Male','Female','Other'].map(g=>`<option ${g===st.gender?'selected':''}>${g}</option>`).join('')}</select>
+<label>Blood Group</label><input id="${prefix}_blood" value="${esc(st.blood||'')}">
+<label>Religion</label><input id="${prefix}_religion" value="${esc(st.religion||'')}">
+<label>School Class *</label><select id="${prefix}_school" onchange="document.getElementById('${prefix}_manualWrap').style.display=this.value==='__manual'?'block':'none'">${classOptions(st.schoolClass)}</select>
+<div id="${prefix}_manualWrap" style="display:${manual?'block':'none'}"><label>Manual School Class (শিশু শ্রেণী ইত্যাদি)</label><input id="${prefix}_manual" value="${manual?esc(st.schoolClass):''}"></div>
+<label>Year *</label><select id="${prefix}_year">${yearOptions(st.year)}</select>
+${teacherAssignHTML(prefix,st)}
+<label>Father Name</label><input id="${prefix}_father" value="${esc(st.father||'')}">
+<label>Mother Name</label><input id="${prefix}_mother" value="${esc(st.mother||'')}">
+<label>Guardian Name</label><input id="${prefix}_guardian" value="${esc(st.guardian||'')}">
+<label>Guardian Mobile</label><input id="${prefix}_gmobile" inputmode="tel" value="${esc(st.guardianMobile||'')}">
+<label>Student Mobile *</label><input id="${prefix}_mobile" inputmode="tel" value="${esc(st.mobile||'')}">
+<label>Email</label><input id="${prefix}_email" type="email" value="${esc(st.email||'')}">
+<label>Address</label><textarea id="${prefix}_address">${esc(st.address||'')}</textarea>
+<label>District</label><input id="${prefix}_district" value="${esc(st.district||db.settings.district)}">
+<label>State</label><input id="${prefix}_state" value="${esc(st.state||db.settings.state)}">`}
+function readStudentForm(prefix,old){const g=k=>$(prefix+'_'+k).value.trim();const school=g('school')==='__manual'?g('manual'):g('school');
+const _tid=$(prefix+'_teacher')?$(prefix+'_teacher').value:'';const _tt=_tid?teacherById(_tid):null;let _tm=null;try{_tm=$(prefix+'_timing')&&$(prefix+'_timing').value?JSON.parse($(prefix+'_timing').value):null}catch(e){}
+return Object.assign({},old||{},{name:g('name'),dob:g('dob'),gender:g('gender'),blood:g('blood'),religion:g('religion'),schoolClass:school,year:g('year'),teacherId:_tid,teacherName:_tt?_tt.name:'',timing:_tm,timingLabel:timingLabel(_tm),
+father:g('father'),mother:g('mother'),guardian:g('guardian'),guardianMobile:g('gmobile'),mobile:g('mobile'),email:g('email'),address:g('address'),district:g('district'),state:g('state')})}
+function shrinkPhoto(file,cb){if(!file)return cb('');const img=new Image();const url=URL.createObjectURL(file);
+img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,600/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',.82))};
+img.onerror=()=>cb('');img.src=url}
+function openRegister(){openModal(`<h2>Register as a Student</h2>${studentFormHTML(null,'reg')}
+<button class="btn" style="width:100%;margin-top:14px" onclick="submitRegister()">Submit Registration</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);initTeacherAssign('reg',null)}
+function validAssign(st){if(!st.teacherId||!teacherById(st.teacherId)){alert('Teacher বাছুন');return false}if(!st.timingLabel){alert('ওই teacher-এর Timing বাছুন — timing সেট না থাকলে admin-কে বলুন');return false}return true}
+function submitRegister(){const st=readStudentForm('reg');if(!validAssign(st))return;if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
+shrinkPhoto($('reg_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='pending';st.appliedOn=today();db.pending.push(st);save();closeModal();
+alert('Registration জমা হয়েছে। অনুমোদনের পর login করতে পারবেন।')})}
+</script>
+<script>
+const ADMIN_MENU=[['dashboard','🏠 Dashboard'],['pending','⏳ Pending'],['students','🎓 Students'],['add','➕ Admission'],['attendance','✅ Attendance'],['fees','💰 Fees'],['feescards','💳 Fees Cards'],['idcards','🪪 ID Cards'],['teachers','👨‍🏫 Teachers'],['routine','🗓️ Routine'],['pdfs','📕 PDF Notes'],['accounts','📒 আয়-ব্যয়'],['settings','⚙️ Settings'],['backup','💾 Backup']];
+function toggleSide(force){const el=document.getElementById('side'),sc=document.getElementById('scrim');if(!el)return;const open=force!==undefined?force:!el.classList.contains('open');el.classList.toggle('open',open);if(sc)sc.classList.toggle('open',open);document.body.classList.toggle('side-open',open)}
+function shell(menu,title,body){return `<div class="layout"><div class="scrim" id="scrim" onclick="toggleSide(false)"></div><aside class="side" id="side">
+<div style="text-align:center">${logoHTML(56)}<div class="instName" style="font-size:20px">${esc(db.settings.name)}</div></div>
+${menu.map(m=>`<button class="${view.section===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
+<button onclick="logout()">🚪 Logout</button>${devCredit()}</aside>
+<main class="main"><div class="topBar"><button class="btn2 btnSm menuBtn" onclick="toggleSide()">☰ Menu</button>
+<h2>${title}</h2></div>${body}${devCredit()}</main></div>`}
+function go(sec){view.section=sec;render();window.scrollTo(0,0)}
+function filteredStudents(){return db.students.filter(s=>(view.filterYear==='All'||s.year===view.filterYear)&&(view.filterSchool==='All'||s.schoolClass===view.filterSchool)&&(!view.search||(s.name+s.mobile+s.admissionNo).toLowerCase().includes(view.search.toLowerCase())))}
+function filterBar(){return `<div class="card"><label>Year</label><select onchange="view.filterYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.filterYear?'selected':''}>${y}</option>`).join('')}</select>
+<label>School Class</label><select onchange="view.filterSchool=this.value;render()"><option>All</option>${[...new Set([...SCHOOL,...db.students.map(s=>s.schoolClass)])].map(c=>`<option ${c===view.filterSchool?'selected':''}>${esc(c)}</option>`).join('')}</select>
+<label>Search</label><input id="searchInput" type="search" enterkeyhint="search" value="${esc(view.search)}" oninput="searchInput(this)" placeholder="Name / mobile / admission no"></div>`}
+function pendingTeacherPopupHTML(){const pw=pwResetPopupHTML();if(!db.teachersPending.length)return pw;return pw+`<div class="pendingPopup" id="pendingTeacherPopup"><h3 style="margin:0 0 8px">🔔 নতুন Teacher Registration এসেছে (${db.teachersPending.length}) — Approve/Reject করুন</h3>${db.teachersPending.map(t=>{normTeacher(t);return `<div class="card" style="margin:8px 0">${t.photo?`<img src="${t.photo}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:''}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}📞 ${esc(t.phone)}<br><button class="btn btnSm" onclick="approveTeacher('${t.id}')">✅ Approve</button> <button class="btn btnSm btnRed" onclick="rejectTeacher('${t.id}')">Reject</button></div>`}).join('')}</div>`}
+function renderAdmin(){const sec=view.section;let body='';
+if(sec==='dashboard'){const totalDue=db.students.reduce((a,s)=>a+dueFor(s),0);const collected=db.payments.reduce((a,p)=>a+(+p.amount||0),0);
+const mon=today().slice(0,7);const monCollected=db.payments.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+(+p.amount||0),0);
+body=`<div class="grid">
+<div class="tile"><span>🎓</span>Students<br>${db.students.length}</div>
+<div class="tile" onclick="go('pending')"><span>⏳</span>Pending<br>${db.pending.length}</div>
+<div class="tile"><span>💰</span>Total Due<br>${money(totalDue)}</div>
+<div class="tile"><span>🧾</span>This Month Collected<br>${money(monCollected)}</div>
+<div class="tile"><span>🏦</span>Total Collected<br>${money(collected)}</div>
+<div class="tile" onclick="go('accounts')"><span>📒</span>আয়-ব্যয় Balance<br>${money(accBalance())}</div></div>
+<div class="grid" style="margin-top:12px">${ADMIN_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
+else if(sec==='pending'){body=db.pending.length?db.pending.map(p=>`<div class="card"><b>${esc(p.name)}</b> · ${esc(p.year)} · School ${esc(p.schoolClass)}<br>Mobile ${esc(p.mobile)} · Guardian ${esc(p.guardian)} ${esc(p.guardianMobile)}${studentTeacherName(p)?`<br>👨‍🏫 ${esc(studentTeacherName(p))} · 🕐 ${esc(studentTimingLabel(p))}`:''}<br>
+<button class="btn btnSm" onclick="approvePending('${p.id}')">Approve</button> <button class="btn2 btnSm" onclick="editPending('${p.id}')">Edit</button> <button class="btn btnSm btnRed" onclick="rejectPending('${p.id}')">Reject</button></div>`).join(''):'<div class="card">কোনো pending registration নেই।</div>'}
+else if(sec==='students'){body=filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span>${s.demo?' <span class="badge badgeR">DEMO — delete করা যাবে</span>':''}<br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}${studentTeacherName(s)?`<br>👨‍🏫 ${esc(studentTeacherName(s))} · 🕐 ${esc(studentTimingLabel(s))}`:''}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><br>
+<button class="btn2 btnSm" onclick="viewStudent('${s.id}')">Profile</button> <button class="btn2 btnSm" onclick="editStudent('${s.id}')">Edit</button>
+<button class="btn2 btnSm" onclick="showIdCard('${s.id}')">ID Card</button> <button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">Fees Card</button>
+<button class="btn btnSm btnRed" onclick="deleteStudent('${s.id}')">Delete</button></div>`).join('')}
+else if(sec==='add'){body=`<div class="card">${studentFormHTML(null,'adm')}
+<label>Monthly Fee (₹) *</label><input id="adm_fee" type="number" min="0">
+<label>Date of Admission</label><input id="adm_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:14px" onclick="submitAdmission()">Add Student</button></div>`}
+else if(sec==='attendance'){body=attendanceHTML(true)}
+else if(sec==='fees'){body=filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)})<br>Fee ${money(s.monthlyFee)}/month · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b><br>
+<button class="btn btnSm" onclick="collectFee('${s.id}')">Collect Fee</button> <button class="btn2 btnSm" onclick="feeHistory('${s.id}')">History</button></div>`).join('')}
+else if(sec==='feescards'){const list=filteredStudents();body=filterBar()+(list.length?`<div class="card"><b>${esc(list[0].name)}</b>${feesCardHTML(list[0])}
+<button class="btn" onclick="printFeesCard('${list[0].id}')">Print / Download</button>
+<button class="btn2" onclick="printAllFeesCards()">Print All (4 per A4)</button></div>`+
+list.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}) <button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">View</button> <button class="btn btnSm" onclick="printFeesCard('${s.id}')">Print</button></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='idcards'){body=`<div class="card"><label>ID Card Design</label><select onchange="db.settings.idDesign=+this.value;save();render()">${ID_DESIGNS.map((d,i)=>`<option value="${i}" ${i===db.settings.idDesign?'selected':''}>Design ${i+1} — ${d[0]}</option>`).join('')}</select></div>`+
+filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> <button class="btn2 btnSm" onclick="showIdCard('${s.id}')">View ID Card</button> <button class="btn btnSm" onclick="printIdCard('${s.id}')">Print</button></div>`).join('')}
+else if(sec==='teachers'){body=(db.teachersPending.length?`<div class="card"><h3>⏳ Pending Teacher Registration (${db.teachersPending.length})</h3>`+db.teachersPending.map(t=>`<div class="card">${t.photo?`<img src="${t.photo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover">`:''}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}📞 ${esc(t.phone)}<br><button class="btn btnSm" onclick="approveTeacher('${t.id}')">Approve</button> <button class="btn btnSm btnRed" onclick="rejectTeacher('${t.id}')">Reject</button></div>`).join('')+'</div>':'')+`<div class="card"><h3>Add Teacher</h3>
+<label>Name *</label><input id="t_name"><label>Photo</label><input type="file" accept="image/*" id="t_photo">
+<label>Phone *</label><input id="t_phone" inputmode="tel"><label>Subject</label><input id="t_subject">
+${teacherFormExtraHTML('t')}
+<button class="btn" style="margin-top:12px" onclick="addTeacher()">Add Teacher</button></div>`+
+db.teachers.map(t=>{normTeacher(t);return `<div class="card teacherCard">${t.photo?`<img src="${t.photo}">`:`<div class="avatar">${esc((t.name||'?')[0])}</div>`}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>📞 ${esc(t.phone)}<br>${waBtn(t.phone,'WhatsApp')}
+${teacherFormExtraHTML('et_'+t.id,t)}<button class="btn btnSm" style="margin:8px 0" onclick="saveTeacherYearsTimings('${t.id}')">💾 Year ও Timing Save</button> <button class="btn2 btnSm" style="margin:8px 0" onclick="resetTeacherPassword('${t.id}')">🔑 Reset Password</button>
+<div class="accessRow"><label><input type="checkbox" ${t.enabled!==false?'checked':''} onchange="setTeacherEnabled('${t.id}',this.checked)"> Login Access</label>
+<label><input type="checkbox" ${t.access.students?'checked':''} onchange="setTeacherAccess('${t.id}','students',this.checked)"> Students</label>
+<label><input type="checkbox" ${t.access.attendance?'checked':''} onchange="setTeacherAccess('${t.id}','attendance',this.checked)"> Attendance</label>
+<label><input type="checkbox" ${t.access.fees?'checked':''} onchange="setTeacherAccess('${t.id}','fees',this.checked)"> Fees</label>
+<label><input type="checkbox" ${t.access.notices?'checked':''} onchange="setTeacherAccess('${t.id}','notices',this.checked)"> Notice</label></div>
+<span class="badge ${t.enabled!==false?'badgeG':'badgeR'}">${t.enabled!==false?'Access চালু':'Access বন্ধ'}</span><br>
+<button class="btn btnSm btnRed" style="margin-top:8px" onclick="if(confirm('Delete teacher?')){db.teachers=db.teachers.filter(x=>x.id!=='${t.id}');save();render()}">Delete</button></div>`}).join('')}
+else if(sec==='routine'){body=`<div class="card"><h3>🗓️ Routine — Teacher Timing থেকেই Auto</h3><p>আলাদা করে routine বানাতে হবে না। প্রত্যেক teacher যে Year-এর জন্য যে timing দিয়েছেন, সেটাই <b>সোমবার–শনিবার</b> routine; <b>রবিবার মক্তব ছুটি</b>। Teacher timing বদলালেই routine নিজে বদলে যাবে।</p><button class="btn2" onclick="printRoutine()">Download / Print Routine</button>${routineHTML('All')}</div>
+<div class="card"><details><summary style="font-weight:800;cursor:pointer">আগের Manual Period (থাকলে সংরক্ষিত আছে — নতুন করে দরকার নেই)</summary>
+${db.routine.length?db.routine.map(r=>`<div class="card">${esc(r.day)} · ${esc(r.year)} · ${fmtTime(r.from)}–${fmtTime(r.to)} · ${esc(r.subject)} · ${esc(r.teacher)} ${r.day==='Sunday'?'<span class="badge badgeR">রবিবার ছুটি — routine-এ দেখাবে না</span>':''}
+<button class="btn btnSm btnRed" onclick="if(confirm('Delete period?')){db.routine=db.routine.filter(x=>x.id!=='${r.id}');save();render()}">Delete</button></div>`).join(''):'<p>Manual period নেই।</p>'}
+<h3>Optional: Manual Period যোগ করুন</h3>
+<label>Year</label><select id="r_year">${yearOptions()}</select>
+<label>Day (সোম–শনি)</label><select id="r_day">${ROUTINE_DAYS.map(d=>`<option value="${d[0]}">${d[1]} (${d[0]})</option>`).join('')}</select>
+<label>From</label><input type="time" id="r_from"><label>To</label><input type="time" id="r_to">
+<label>Subject</label><input id="r_subject">
+<label>Teacher</label><select id="r_teacher">${db.teachers.map(t=>`<option>${esc(t.name)}</option>`).join('')}<option value="__manual">Manual</option></select>
+<input id="r_teacherManual" placeholder="Manual teacher name" style="margin-top:6px">
+<button class="btn" style="margin-top:12px" onclick="addRoutine()">Add Period</button></details></div>`}
+else if(sec==='pdfs'){body=pdfHTML(true)}
+else if(sec==='accounts'){body=accountsHTML()}
+else if(sec==='settings'){const s=db.settings;body=`<div class="card">
+<label>Institution Name</label><input id="set_name" value="${esc(s.name)}">
+<label>Tagline</label><input id="set_tagline" value="${esc(s.tagline)}">
+<label>জিম্মাদার (Jimmadar)</label><input id="set_head" value="${esc(s.head)}">
+<label>জিম্মাদার Phone</label><input id="set_headPhone" value="${esc(s.headPhone)}">
+<label>Institution Phone</label><input id="set_phone" value="${esc(s.phone)}">
+<label>Address</label><textarea id="set_address">${esc(s.address)}</textarea>
+<label>Logo</label><input type="file" accept="image/*" id="set_logo">
+<label>Admin Email</label><input id="set_adminEmail" value="${esc(s.adminEmail)}">
+<label>Admin Password</label><input id="set_adminPassword" type="password" autocomplete="new-password" value="${esc(s.adminPassword)}">
+<label>Admin ID (Phone Number)</label><input id="set_adminPhone" value="${esc(s.adminPhone||'9007554099')}">
+<label>Admin Phone Password (বদলাতে চাইলে নতুন password লিখুন)</label><input id="set_adminPhonePassword" type="password" value="" placeholder="••••••••">
+<label>Late After</label><input type="time" id="set_lateAfter" value="${esc(s.lateAfter)}">
+<label>Auto Absent After (class শেষের সময় — এর পর IN না হলে auto Absent)</label><input type="time" id="set_absentAfter" value="${esc(s.absentAfter||'13:00')}">
+<button class="btn" style="margin-top:14px;width:100%" onclick="saveSettings()">Save Settings</button></div>`}
+else if(sec==='backup'){body=`<div class="card"><h3>💾 Data Export / Backup</h3>
+<p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p>
+<button class="btn" style="width:100%;margin:6px 0" onclick="downloadBackup()">⬇ Full Data Backup (JSON)</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="exportStudentsCSV()">⬇ Student List (CSV)</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="exportTeachersCSV()">⬇ Teacher List (CSV)</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="printStudentList()">🖨️ Student List Print</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="printTeacherList()">🖨️ Teacher List Print</button>
+<label>Restore Backup</label><input type="file" accept=".json" onchange="restoreBackup(this)"></div>`}
+const menu=ADMIN_MENU.map(m=>m[0]==='teachers'&&(db.teachersPending.length+pwResets().length)?[m[0],m[1]+' 🔔'+(db.teachersPending.length+pwResets().length)]:m);
+$('app').innerHTML=shell(menu,ADMIN_MENU.find(m=>m[0]===sec)[1],pendingTeacherPopupHTML()+body);if(sec==='add')initTeacherAssign('adm',null)}
+function approvePending(id){const p=db.pending.find(x=>x.id===id);if(!p)return;
+openModal(`<h3>Approve: ${esc(p.name)}</h3><label>Year *</label><select id="ap_year">${yearOptions(p.year)}</select>${teacherAssignHTML('ap',p)}<label>Monthly Fee (₹) *</label><input id="ap_fee" type="number" min="0">
+<label>Date of Admission</label><input id="ap_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:12px" onclick="confirmApprove('${id}')">Approve</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`);initTeacherAssign('ap',p)}
+function confirmApprove(id){const fee=$('ap_fee').value;if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
+const p=db.pending.find(x=>x.id===id);const _tid=$('ap_teacher').value;const _tt=teacherById(_tid);let _tm=null;try{_tm=$('ap_timing').value?JSON.parse($('ap_timing').value):null}catch(e){}
+if(!_tt)return alert('Teacher বাছুন');if(!_tm)return alert('Timing বাছুন');
+p.teacherId=_tid;p.teacherName=_tt.name;p.timing=_tm;p.timingLabel=timingLabel(_tm);p.year=$('ap_year').value;
+db.pending=db.pending.filter(x=>x.id!==id);
+p.status='active';p.monthlyFee=+fee;p.admDate=$('ap_date').value||today();p.admissionNo=nextAdmissionNo();db.students.push(p);save();closeModal();render()}
+function nextAdmissionNo(){return 'MKZ-'+new Date().getFullYear()+'-'+String(db.seq++).padStart(4,'0')}
+function rejectPending(id){if(confirm('Reject this registration?')){db.pending=db.pending.filter(x=>x.id!==id);save();render()}}
+function editPending(id){const p=db.pending.find(x=>x.id===id);openModal(`<h3>Edit Registration</h3>${studentFormHTML(p,'ep')}
+<button class="btn" style="width:100%;margin-top:12px" onclick="savePendingEdit('${id}')">Save</button>`);initTeacherAssign('ep',p)}
+function savePendingEdit(id){const i=db.pending.findIndex(x=>x.id===id);const st=readStudentForm('ep',db.pending[i]);
+shrinkPhoto($('ep_photo').files[0],photo=>{if(photo)st.photo=photo;db.pending[i]=st;save();closeModal();render()})}
+function submitAdmission(){const st=readStudentForm('adm');if(!validAssign(st))return;const fee=$('adm_fee').value;
+if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
+if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
+shrinkPhoto($('adm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('adm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();alert('Student যোগ হয়েছে: '+st.admissionNo);go('students')})}
+function viewStudent(id){if(!teacherGuard('students',id))return;const s=studentById(id);openModal(`<h3>${esc(s.name)}</h3>${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Gender',s.gender],['Blood',s.blood],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Guardian Mobile',s.guardianMobile],['Mobile',s.mobile],['Email',s.email],['Address',s.address],['Monthly Fee',money(s.monthlyFee)],['Due',money(dueFor(s))],['Admission Date',fmtDate(s.admDate)]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table>
+<button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
+function editStudent(id){if(!teacherGuard('students',id))return;const s=studentById(id);openModal(`<h3>Edit Student</h3>${studentFormHTML(s,'es')}
+<label>Monthly Fee (₹)</label><input id="es_fee" type="number" value="${s.monthlyFee}">
+<label>Date of Admission</label><input id="es_date" type="date" value="${s.admDate||''}">
+<button class="btn" style="width:100%;margin-top:12px" onclick="saveStudentEdit('${id}')">Save</button>`);initTeacherAssign('es',s)}
+function saveStudentEdit(id){if(!teacherGuard('students',id))return;const i=db.students.findIndex(x=>x.id===id);const st=readStudentForm('es',db.students[i]);st.monthlyFee=+$('es_fee').value||0;st.admDate=$('es_date').value;
+shrinkPhoto($('es_photo').files[0],photo=>{if(photo)st.photo=photo;db.students[i]=st;save();closeModal();render()})}
+function deleteStudent(id){if(session&&session.role==='teacher')return alert('Student delete শুধু admin করতে পারবেন');if(confirm('Delete this student?')){db.students=db.students.filter(s=>s.id!==id);save();render()}}
+
+function teacherOwns(t,sid){return !!t&&myStudents(t).some(x=>x.id===sid)}
+function teacherGuard(kind,sid){if(!session||session.role!=='teacher')return true;const t=teacherById(session.id);normTeacher(t||{});
+if(!t||t.enabled===false)return alert('Access বন্ধ আছে — জিম্মাদারের সাথে যোগাযোগ করুন'),false;
+if(kind&&t.access[kind]===false)return alert('এই access admin বন্ধ রেখেছেন — জিম্মাদারের সাথে যোগাযোগ করুন'),false;
+if(sid&&!teacherOwns(t,sid))return alert('শুধু নিজের (teacher+timing) student-এর জন্যই এটা করা যাবে'),false;return true}
+function guardianPhone(s){return s.guardianMobile||s.mobile||''}
+function feeReminderText(s){const t=studentTeacherName(s),due=dueFor(s);
+return `আসসালামু আলাইকুম।\nসম্মানিত অভিভাবক,\n\nআপনার সন্তান ${s.name} (${s.year}${studentTimingLabel(s)?', '+studentTimingLabel(s):''})-এর মাসিক ফি বাবদ মোট ${money(due)} বকেয়া রয়েছে (মাসিক ফি ${money(s.monthlyFee)})।\n\nঅনুগ্রহ করে যত তাড়াতাড়ি সম্ভব বকেয়া ফি পরিশোধ করে সন্তানের পড়াশোনা নির্বিঘ্নে অব্যাহত রাখতে সহযোগিতা করুন। ফি পরিশোধের পর ফি কার্ডে তারিখ মিলিয়ে নেবেন।\n\nকোনো অসুবিধা থাকলে অনুগ্রহ করে আমাদের জানাবেন, ইনশাআল্লাহ আমরা সহযোগিতা করব।\n\nজাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+'\n':''}${db.settings.name}\n📞 ${db.settings.headPhone}`}
+function showFeeReminder(id){if(!teacherGuard('fees',id))return;const s=studentById(id);if(!s)return;
+if(dueFor(s)<=0)return alert('এই student-এর কোনো বকেয়া নেই — reminder পাঠানোর দরকার নেই');
+openModal(`<h3>💰 Fees Reminder: ${esc(s.name)}</h3><p>বকেয়া: <b>${money(dueFor(s))}</b> · পাঠানো হবে: ${esc(guardianPhone(s))}</p><div class="card" style="white-space:pre-line;text-align:left">${esc(feeReminderText(s))}</div>
+<button class="btn" style="width:100%" onclick="sendFeeReminder('${id}')">💬 WhatsApp-এ Reminder পাঠান</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function sendFeeReminder(id){if(!teacherGuard('fees',id))return;const s=studentById(id);const ph=guardianPhone(s);
+if(!ph)return alert('Guardian-এর mobile number নেই');
+window.open('https://wa.me/'+waNum(ph)+'?text='+encodeURIComponent(feeReminderText(s)),'_blank')}
+function noticeTextFor(s,txt){const t=session&&session.role==='teacher'?teacherById(session.id):null;
+return `আসসালামু আলাইকুম।\nসম্মানিত অভিভাবক,\n\n${txt}\n\nছাত্র/ছাত্রী: ${s.name} (${s.year}${studentTimingLabel(s)?', '+studentTimingLabel(s):''})\n\n— ${t?'শিক্ষক: '+t.name+'\n':''}${db.settings.name}\n📞 ${db.settings.headPhone}`}
+function sendNotice(id){if(!teacherGuard('notices',id))return;const s=studentById(id);const el=$('notice_text');
+const txt=(el?el.value:(view.noticeText||'')).trim();if(!txt)return alert('আগে notice-এর লেখা লিখুন');view.noticeText=txt;
+const ph=guardianPhone(s);if(!ph)return alert('Guardian-এর mobile number নেই');
+window.open('https://wa.me/'+waNum(ph)+'?text='+encodeURIComponent(noticeTextFor(s,txt)),'_blank')}
+function admissionFormHTML(s){const set=db.settings;
+const rows=[['ছাত্র/ছাত্রীর নাম (Name)',s.name],['Admission No',s.admissionNo],['ভর্তির তারিখ (Admission Date)',fmtDate(s.admDate)],['Year / Class (মক্তব)',s.year],['শিক্ষক (Teacher)',studentTeacherName(s)],['সময় (Timing)',studentTimingLabel(s)],['স্কুলের শ্রেণি (School Class)',s.schoolClass],['জন্ম তারিখ (DOB)',fmtDate(s.dob)],['লিঙ্গ (Gender)',s.gender],['রক্তের গ্রুপ (Blood Group)',s.blood],['ধর্ম (Religion)',s.religion],['পিতার নাম (Father)',s.father],['মাতার নাম (Mother)',s.mother],['অভিভাবক (Guardian)',s.guardian],['অভিভাবকের মোবাইল',s.guardianMobile],['ছাত্র/ছাত্রীর মোবাইল',s.mobile],['Email',s.email],['ঠিকানা (Address)',s.address],['মাসিক ফি (Monthly Fee)',money(s.monthlyFee)]];
+return `<div class="admForm"><div style="text-align:center;border-bottom:3px double #065f46;padding-bottom:4mm">
+${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:18mm;height:18mm;border-radius:50%;object-fit:cover">`:''}
+<div style="font-size:20px;font-weight:900;color:#064e3b">${esc(set.name)}</div>
+<div>${esc(set.address||'')}</div><div>📞 ${esc(set.headPhone)} · জিম্মাদার: ${esc(set.head)}</div>
+<div style="font-size:17px;font-weight:900;margin-top:3mm">ভর্তি ফর্ম (Admission Form)</div></div>
+${s.photo?`<div style="text-align:right;margin:3mm 0"><img src="${s.photo}" style="width:26mm;height:32mm;object-fit:cover;border:2px solid #065f46;border-radius:2mm"></div>`:''}
+<table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table>
+<p style="margin-top:4mm;line-height:1.7">আমি অঙ্গীকার করছি যে, উপরোক্ত তথ্য সঠিক। প্রতিষ্ঠানের নিয়ম-কানুন মেনে চলব, নিয়মিত ক্লাসে উপস্থিত থাকব এবং প্রতি মাসের ফি নির্দিষ্ট সময়ে পরিশোধ করব, ইনশাআল্লাহ।</p>
+<div style="display:flex;justify-content:space-between;gap:6mm;margin-top:12mm;text-align:center">
+<div style="flex:1;border-top:1px solid #111;padding-top:2mm">অভিভাবকের স্বাক্ষর</div>
+<div style="flex:1;border-top:1px solid #111;padding-top:2mm">শিক্ষকের স্বাক্ষর</div>
+<div style="flex:1;border-top:1px solid #111;padding-top:2mm">জিম্মাদারের স্বাক্ষর<br><b>${esc(set.head)}</b></div></div></div>`}
+function showAdmissionForm(id){if(!teacherGuard('students',id))return;const s=studentById(id);if(!s)return;
+openModal(`<div style="overflow:auto">${admissionFormHTML(s)}</div>
+<button class="btn" style="width:100%" onclick="printAdmissionForm('${id}')">🖨️ Admission Form Print করুন</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function printAdmissionForm(id){if(!teacherGuard('students',id))return;printHTML(admissionFormHTML(studentById(id)))}
+function printMyFeesCards(){const t=teacherById(session.id);if(!teacherGuard('fees'))return;printHTML(myStudents(t).map(s=>feesCardHTML(s)).join(''))}
+function printMyIdCards(){const t=teacherById(session.id);if(!teacherGuard('students'))return;printHTML(myStudents(t).map(s=>idCardHTML(s)).join(''))}
+function collectFee(id){if(!teacherGuard('fees',id))return;const s=studentById(id);const ch=chargesFor(s);const due=dueFor(s);
+openModal(`<h3>Collect Fee: ${esc(s.name)}</h3><p>Monthly fee ${money(s.monthlyFee)} · Due now <b>${money(due)}</b>${due===0?' · সব paid / advance নেওয়া যাবে':''}</p>
+<label>Month</label><select id="cf_month">${ch.map(c=>`<option value="${c.key}">${c.label}</option>`).join('')}<option value="${today().slice(0,7)}">Advance (${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()})</option></select>
+<label>Amount (₹)</label><input id="cf_amount" type="number" value="${due||s.monthlyFee}">
+<label>Date</label><input id="cf_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:12px" onclick="confirmCollect('${id}')">Collect</button>`)}
+function confirmCollect(id){if(!teacherGuard('fees',id))return;const amt=+$('cf_amount').value;if(!amt||amt<=0)return alert('Amount দিন');
+db.payments.push({id:uid(),studentId:id,amount:amt,monthKey:$('cf_month').value,date:$('cf_date').value||today()});save();closeModal();render()}
+function feeHistory(id){if(!teacherGuard('fees',id))return;const s=studentById(id);const list=db.payments.filter(p=>p.studentId===id);
+openModal(`<h3>Fee History: ${esc(s.name)}</h3>${list.length?`<table><tr><th>Date</th><th>Month</th><th>Amount</th></tr>${list.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(p.monthKey)}</td><td>${money(p.amount)}</td></tr>`).join('')}</table>`:'<p>কোনো payment নেই।</p>'}
+<button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
+function addTeacher(){const name=$('t_name').value.trim(),phone=$('t_phone').value.trim();if(!name||!phone)return alert('Name ও phone দিতেই হবে');
+const years=readTeacherYears('t');if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings('t');if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');
+shrinkPhoto($('t_photo').files[0],photo=>{db.teachers.push(normTeacher({id:uid(),name,phone,photo,subject:$('t_subject').value.trim(),years,year:years[0],timings,approved:true,password:''}));save();render()})}
+function addRoutine(){const r={id:uid(),year:$('r_year').value,day:$('r_day').value,from:$('r_from').value,to:$('r_to').value,subject:$('r_subject').value.trim(),
+teacher:$('r_teacher').value==='__manual'?$('r_teacherManual').value.trim():$('r_teacher').value};
+if(r.day==='Sunday')return alert('রবিবার মক্তব ছুটি — সোমবার–শনিবার বাছুন');
+if(!r.from||!r.to||!r.subject||!r.teacher)return alert('সব তথ্য দিন');
+const overlap=(a,b)=>a.from<b.to&&b.from<a.to;
+const clash=db.routine.find(x=>x.day===r.day&&overlap(x,r)&&x.teacher===r.teacher&&x.year!==r.year);
+if(clash)return alert('এই teacher ওই সময়ে অন্য class-এ আছেন। একই class-এ আলাদা timing হলে চলবে।');
+db.routine.push(r);save();render()}
+function printRoutine(){let inner,sub='সোমবার–শনিবার · রবিবার মক্তব ছুটি';
+if(session&&session.role==='teacher'&&teacherById(session.id)){const t=teacherById(session.id);inner=teacherRoutineHTML(t);sub+=' · Teacher: '+t.name}
+else if(session&&session.role==='student'&&studentById(session.id)){const st=studentById(session.id);inner=studentRoutineHTML(st);sub+=' · '+st.name+' ('+st.year+')'}
+else inner=routineHTML('All');
+printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Class Routine</h2><p style="text-align:center;font-weight:700">${esc(sub)}</p>${inner}`)}
+async function saveSettings(){const s=db.settings;const _np=$('set_adminPhonePassword').value;if(_np)s.adminPhonePasswordHash=await sha256Hex(_np);['name','tagline','head','headPhone','phone','address','adminEmail','adminPassword','adminPhone','lateAfter','absentAfter'].forEach(k=>s[k]=$('set_'+k).value.trim());
+shrinkPhoto($('set_logo').files[0],photo=>{if(photo)s.logo=photo;save();alert('Settings save হয়েছে');render()})}
+function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='markaz-backup-'+today()+'.json';a.click()}
+function restoreBackup(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.settings)throw 0;db=Object.assign(defaultDB(),j);save();alert('Backup restore হয়েছে');render()}catch(e){alert('ভুল backup file')}})}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function downloadCSV(name,rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function exportStudentsCSV(){const rows=[['Admission No','Name','Year','School Class','DOB','Gender','Blood Group','Father','Mother','Guardian','Guardian Mobile','Student Mobile','Email','Address','Monthly Fee','Paid','Due','Admission Date']];
+db.students.forEach(s=>rows.push([s.admissionNo,s.name,s.year,s.schoolClass,s.dob,s.gender,s.blood,s.father,s.mother,s.guardian,s.guardianMobile,s.mobile,s.email,s.address,s.monthlyFee,paidFor(s.id),dueFor(s),s.admDate]));
+downloadCSV('students-'+today()+'.csv',rows)}
+function exportTeachersCSV(){const rows=[['Name','Phone','Subject','Responsible Years','Timings']];
+db.teachers.forEach(t=>{normTeacher(t);rows.push([t.name,t.phone,t.subject,teacherYears(t).join(', '),timingsText(t)])});
+downloadCSV('teachers-'+today()+'.csv',rows)}
+function printStudentList(){printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Student List</h2>
+<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px">
+<tr><th>Admission No</th><th>Name</th><th>Year</th><th>School Class</th><th>Guardian</th><th>Mobile</th><th>Monthly Fee</th><th>Due</th></tr>
+${db.students.map(s=>`<tr><td>${esc(s.admissionNo)}</td><td>${esc(s.name)}</td><td>${esc(s.year)}</td><td>${esc(s.schoolClass)}</td><td>${esc(s.guardian||'')}</td><td>${esc(s.mobile)}</td><td>${money(s.monthlyFee)}</td><td>${money(dueFor(s))}</td></tr>`).join('')}</table>`)}
+function printTeacherList(){printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Teacher List</h2>
+<table border="1" cellspacing="0" cellpadding="5" style="width:100%;border-collapse:collapse;font-size:12px">
+<tr><th>Name</th><th>Phone</th><th>Subject</th><th>Responsible Years</th><th>Timings</th></tr>
+${db.teachers.map(t=>{normTeacher(t);return `<tr><td>${esc(t.name)}</td><td>${esc(t.phone)}</td><td>${esc(t.subject||'')}</td><td>${esc(teacherYears(t).join(', '))}</td><td>${esc(timingsText(t))}</td></tr>`}).join('')}</table>`)}
+let _dt=0,_dtT=0;
+function devTap(){const n=Date.now();if(n-_dtT>2500)_dt=0;_dtT=n;_dt++;if(_dt>=5){_dt=0;openDevLogin()}}
+function openDevLogin(){openModal(`<h2>Login</h2>
+<label>ID</label><input id="dev_id" type="email" autocomplete="off">
+<label>Password</label><input id="dev_pw" type="password" autocomplete="off">
+<button class="btn" style="width:100%;margin-top:14px" onclick="doDevLogin()">Login</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+async function sha256Hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function doDevLogin(){const id=$('dev_id').value.trim().toLowerCase(),pw=$('dev_pw').value;
+const h=await sha256Hex(pw);
+if(id==='developer@asif.app'&&h==='a725676ec144d7dc7be7889965f30a9689030a89d1cb94c48a3209c77e0dbc32'){
+session={role:'developer'};saveSession();closeModal();view.section='dashboard';render()}
+else alert('ভুল ID/password')}
+</script>
+<script>
+function duration(r){if(!r.in||!r.out)return'';const[a,b]=r.in.split(':').map(Number),[c,d]=r.out.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m=0;return Math.floor(m/60)+'h '+(m%60)+'m'}
+function attRecord(sid,date){return db.attendance.find(a=>a.studentId===sid&&a.date===date)}
+function attGuard(sid){if(session&&session.role==='teacher'){const _t=teacherById(session.id);const _s=studentById(sid);normTeacher(_t||{});
+if(!_t||_t.enabled===false||!_t.access.attendance)return alert('Attendance access বন্ধ আছে — জিম্মাদারের সাথে যোগাযোগ করুন'),false;
+if(!_s||!teacherOwns(_t,sid))return alert('শুধু নিজের (teacher+timing) student-এর attendance দেওয়া যাবে'),false}return true}
+function nowTime(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+function markAtt(sid,action){if(!attGuard(sid))return;const d=view.attDate;let r=attRecord(sid,d);const time=nowTime();
+if(!action)action=!r||!r.in?'in':!r.out?'out':'done';
+if(action==='in'){if(r&&r.in)return alert('আজ IN আগেই হয়ে গেছে');
+if(!r){r={id:uid(),studentId:sid,date:d,in:time,out:'',status:'present',late:time>db.settings.lateAfter};db.attendance.push(r)}
+else{r.in=time;r.out='';r.status='present';r.absent=false;r.autoAbsent=false;r.late=time>db.settings.lateAfter}}
+else if(action==='out'){if(!r||!r.in)return alert('আগে IN করতে হবে');if(r.out)return alert('আজ OUT আগেই হয়ে গেছে');r.out=time}
+else if(action==='absent'){if(r&&r.in)return alert('Student আজ IN করেছে — Absent করা যাবে না');
+if(!r){r={id:uid(),studentId:sid,date:d,in:'',out:'',status:'absent',absent:true,late:false};db.attendance.push(r)}
+else{r.status='absent';r.absent=true}}
+else return alert('আজ IN/OUT দুটোই হয়ে গেছে');
+save();render()}
+function autoMarkAbsent(dateStr,nowT){dateStr=dateStr||today();nowT=nowT||nowTime();const cutoff=db.settings.absentAfter||'13:00';
+if(dateStr>today())return 0;if(dateStr===today()&&nowT<cutoff)return 0;let n=0;
+db.students.forEach(s=>{if(!attRecord(s.id,dateStr)){db.attendance.push({id:uid(),studentId:s.id,date:dateStr,in:'',out:'',status:'absent',absent:true,autoAbsent:true,late:false});n++}});
+if(n)save();return n}
+function attendanceHTML(admin,scopeYear,scopeList){const scopeYears=Array.isArray(scopeYear)?scopeYear:(scopeYear?[scopeYear]:null);const list=scopeList||db.students.filter(s=>scopeYears?scopeYears.includes(s.year):(view.attYear==='All'||s.year===view.attYear));
+const recs=list.map(s=>attRecord(s.id,view.attDate));const present=recs.filter(r=>r&&r.in).length,late=recs.filter(r=>r&&r.in&&r.late).length,out=recs.filter(r=>r&&r.out).length,absent=recs.filter(r=>r&&!r.in).length;
+return `<div class="card"><label>Date</label><input type="date" value="${view.attDate}" onchange="view.attDate=this.value;render()">
+${scopeYears?`<p><span class="badge badgeG">My Class: ${esc(scopeYears.join(', '))}</span></p>`:`<label>Year</label><select onchange="view.attYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.attYear?'selected':''}>${y}</option>`).join('')}</select>`}
+<p><span class="badge badgeG">Present ${present}</span> <span class="badge">Late ${late}</span> <span class="badge badgeR">Absent ${absent}</span> <span class="badge">Not Marked ${list.length-present-absent}</span> <span class="badge">Out ${out}</span> <span class="badge">Total ${list.length}</span></p>
+<p style="font-size:12px">⏰ ${fmtTime(db.settings.absentAfter||'13:00')}-এর পর IN না হলে auto Absent হবে।</p>
+${admin?`<label>Manual: Admission No / Mobile</label><input id="att_code"><button class="btn2" style="margin-top:6px" onclick="manualAtt()">Mark IN/OUT</button>
+<button class="btn2" onclick="allAtt('in')">All IN</button> <button class="btn2" onclick="allAtt('out')">All OUT</button> <button class="btn2" onclick="allAtt('absent')">All Absent</button>`:''}</div>`+
+list.map(s=>{const r=attRecord(s.id,view.attDate);return `<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)} · School ${esc(s.schoolClass)})
+${r&&r.in?`<span class="badge badgeG">IN ${fmtTime(r.in)}</span>${r.late?' <span class="badge badgeR">Late</span>':''}${r.out?` <span class="badge">OUT ${fmtTime(r.out)}</span> <span class="badge badgeG">${duration(r)}</span>`:''}`:r?`<span class="badge badgeR">Absent${r.autoAbsent?' (Auto)':''}</span>`:'<span class="badge">Not Marked</span>'}
+${admin?`<div class="attBtns"><button class="btn btnSm" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','in')">✅ IN</button><button class="btn btnSm btnGold" ${!r||!r.in||r.out?'disabled':''} onclick="markAtt('${s.id}','out')">🚪 OUT</button><button class="btn btnSm btnRed" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','absent')">❌ Absent</button></div>`:''}</div>`}).join('')}
+function manualAtt(){const code=$('att_code').value.trim();let pool=db.students;if(session&&session.role==='teacher'){const _t=teacherById(session.id);pool=_t?myStudents(_t):[]}const s=pool.find(x=>x.admissionNo===code||x.mobile===code||(x.admissionNo+'|'+x.id)===code);
+if(!s)return alert('Student পাওয়া যায়নি');markAtt(s.id)}
+function allAtt(action){if(action===true)action='in';if(action===false)action='out';
+if(!confirm(action==='in'?'সবার IN করবেন?':action==='out'?'সবার OUT করবেন?':'যারা IN করেনি সবার Absent করবেন?'))return;
+const time=nowTime();const pool=db.students.filter(s=>session&&session.role==='teacher'?(teacherById(session.id)&&myStudents(teacherById(session.id)).some(x=>x.id===s.id)):(view.attYear==='All'||s.year===view.attYear));
+if(session&&session.role==='teacher'&&pool.length&&!attGuard(pool[0].id))return;
+pool.forEach(s=>{let r=attRecord(s.id,view.attDate);
+if(action==='in'&&(!r||!r.in)){if(!r)db.attendance.push({id:uid(),studentId:s.id,date:view.attDate,in:time,out:'',status:'present',late:time>db.settings.lateAfter});else{r.in=time;r.status='present';r.absent=false;r.autoAbsent=false;r.late=time>db.settings.lateAfter}}
+if(action==='out'&&r&&r.in&&!r.out)r.out=time;
+if(action==='absent'&&(!r||!r.in)){if(!r)db.attendance.push({id:uid(),studentId:s.id,date:view.attDate,in:'',out:'',status:'absent',absent:true,late:false});else{r.status='absent';r.absent=true}}});
+save();render()}
+const ID_DESIGNS=[['Emerald','linear-gradient(135deg,#064e3b,#059669)'],['Teal','linear-gradient(135deg,#134e4a,#0d9488)'],['Navy','linear-gradient(135deg,#1e3a8a,#2563eb)'],['Maroon','linear-gradient(135deg,#7f1d1d,#b91c1c)'],['Purple','linear-gradient(135deg,#581c87,#9333ea)'],['Gold','linear-gradient(135deg,#92400e,#d97706)'],['Rose','linear-gradient(135deg,#881337,#e11d48)'],['Slate','linear-gradient(135deg,#1e293b,#475569)'],['Indigo','linear-gradient(135deg,#312e81,#4f46e5)'],['Forest','linear-gradient(135deg,#14532d,#16a34a)']];
+function idCardHTML(s){const d=ID_DESIGNS[db.settings.idDesign||0];const set=db.settings;
+return `<div class="idcard"><div style="background:${d[1]};color:#fff;text-align:center;padding:4mm 2mm">
+${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:11mm;height:11mm;border-radius:50%;object-fit:cover;background:#fff">`:`<div style="width:11mm;height:11mm;border-radius:50%;background:#fff;color:#065f46;font-weight:900;font-size:20px;line-height:11mm;margin:0 auto">M</div>`}
+<div style="font-weight:900;font-size:15px">${esc(set.name)}</div><div style="font-size:9px">${esc(set.address||'')}</div><div style="font-size:9px">📞 ${esc(set.headPhone)}</div></div>
+<div style="text-align:center;padding:2mm">${s.photo?`<img src="${s.photo}" style="width:24mm;height:28mm;object-fit:cover;border:2px solid #059669;border-radius:2mm">`:`<div style="width:24mm;height:28mm;border:2px solid #059669;border-radius:2mm;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:28px">🎓</div>`}
+<div style="font-weight:900;font-size:14px;border:1.5px solid #065f46;border-radius:2mm;padding:1mm;margin:2mm 3mm">${esc(s.name)}</div></div>
+<div style="padding:0 4mm;line-height:1.55">
+<b>Admission No:</b> ${esc(s.admissionNo)}<br><b>Year:</b> ${esc(s.year)}<br><b>School Class:</b> ${esc(s.schoolClass)}<br>
+<b>DOB:</b> ${fmtDate(s.dob)}<br><b>Guardian:</b> ${esc(s.guardian||'')}<br><b>Mobile:</b> ${esc(s.mobile)}<br><b>Address:</b> ${esc(s.address||'')}</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:2mm 4mm">
+<div style="text-align:center;font-size:10px"><b>${esc(set.head)}</b><br>জিম্মাদার (Jimmadar)</div></div></div>`}
+
+function showIdCard(id){if(!teacherGuard('students',id))return;openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card (55×85mm)</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);}
+function printHTML(html){$('printArea').innerHTML=html;setTimeout(()=>window.print(),150)}
+function printIdCard(id){if(!teacherGuard('students',id))return;printHTML(idCardHTML(studentById(id)))}
+function feesCardHTML(s){const set=db.settings;const y=new Date().getFullYear();
+const rows=MONTHS.map((m,i)=>{const d=monthPaidDate(s,y,i);return `<tr><td style="text-align:left">${m}</td><td>${d?fmtDate(d):''}</td><td>${d?'✓':''}</td></tr>`}).join('');
+return `<div class="feescard"><div style="display:flex;gap:4mm;align-items:center">
+${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:16mm;height:16mm;border-radius:50%;object-fit:cover">`:`<div style="width:16mm;height:16mm;border-radius:50%;background:#065f46;color:#fff;font-weight:900;font-size:24px;line-height:16mm;text-align:center">M</div>`}
+<div><div style="font-size:19px;font-weight:900;color:#064e3b">${esc(set.name)}</div><div>${esc(set.address||'')}</div><div>📞 ${esc(set.headPhone)} · জিম্মাদার: ${esc(set.head)}</div></div>
+${s.photo?`<img src="${s.photo}" style="width:16mm;height:19mm;object-fit:cover;margin-left:auto;border-radius:2mm">`:''}</div>
+<div style="text-align:center;font-weight:900;margin:2mm 0">মাসিক ফি জমাদানের রেকর্ড (Fees Card)</div>
+<div><b>Name:</b> ${esc(s.name)} · <b>Admission No:</b> ${esc(s.admissionNo)} · <b>Year:</b> ${esc(s.year)} · <b>School Class:</b> ${esc(s.schoolClass)} · <b>Monthly Fee:</b> ${money(s.monthlyFee)}</div>
+<div style="display:flex;gap:4mm;margin-top:2mm"><table style="flex:1"><tr><th>MONTH</th><th>DATE</th><th>SIGNATURE</th></tr>${rows}</table>
+<div style="width:48mm"><b>গুরুত্বপূর্ণ নির্দেশাবলি</b><br>১. প্রতি মাসের ফি নির্দিষ্ট তারিখের মধ্যে জমা দিতে হবে।<br>২. ফি জমা দিয়ে রসিদ/কার্ডে তারিখ মিলিয়ে নেবেন।<br>৩. কার্ডটি যত্নে রাখবেন।</div></div></div>`}
+function showFeesCard(id){if(!teacherGuard('fees',id))return;openModal(`<div style="overflow:auto">${feesCardHTML(studentById(id))}</div>
+<button class="btn" style="width:100%" onclick="printFeesCard('${id}')">Print / Download</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function printFeesCard(id){if(!teacherGuard('fees',id))return;printHTML(feesCardHTML(studentById(id)))}
+function printAllFeesCards(){printHTML(filteredStudents().map(s=>feesCardHTML(s)).join(''))}
+function pdfHTML(admin){return `${admin?`<div class="card"><h3>Upload PDF</h3>
+<label>Title *</label><input id="pdf_title"><label>Year</label><select id="pdf_year"><option>All</option>${yearOptions()}</select>
+<label>PDF File *</label><input type="file" id="pdf_file" accept="application/pdf">
+<button class="btn" style="margin-top:12px" onclick="uploadPDF()">Upload PDF</button><p id="pdf_msg"></p></div>`:''}`+
+(db.pdfs.length?db.pdfs.map(p=>`<div class="card"><b>📕 ${esc(p.title)}</b> <span class="badge">${esc(p.year)}</span><br>${fmtDate(p.date)}<br>
+<button class="btn btnSm" onclick="openPDF('${p.id}')">Open PDF</button>
+<a class="btn2 btnSm" style="text-decoration:none;display:inline-block" href="${p.url}" download target="_blank">Download</a>
+${admin?`<button class="btn btnSm btnRed" onclick="if(confirm('Delete PDF?')){db.pdfs=db.pdfs.filter(x=>x.id!=='${p.id}');save();render()}">Delete</button>`:''}</div>`).join(''):'<div class="card">কোনো PDF নেই।</div>')}
+async function uploadPDF(){const title=$('pdf_title').value.trim(),file=$('pdf_file').files[0];
+if(!title||!file)return alert('Title ও PDF file দিন');if(file.type!=='application/pdf')return alert('শুধু PDF file দেওয়া যাবে');
+$('pdf_msg').textContent='Upload হচ্ছে…';let url='';
+if(file.size<=10*1024*1024){try{const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLOUDINARY.preset);
+const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloud}/auto/upload`,{method:'POST',body:fd});const j=await r.json();url=j.secure_url||''}catch(e){}}
+if(!url){if(file.size>6*1024*1024)return alert('PDF বড় — internet দিয়ে আবার চেষ্টা করুন (10MB পর্যন্ত)');
+url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(file)})}
+db.pdfs.unshift({id:uid(),title,year:$('pdf_year').value,url,date:today()});save();render()}
+function openPDF(id){const p=db.pdfs.find(x=>x.id===id);
+openModal(`<h3>📕 ${esc(p.title)}</h3><iframe src="${p.url}" style="width:100%;height:65vh;border:1px solid #ccc;border-radius:10px"></iframe>
+<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${p.url}" target="_blank">Open / Download PDF</a>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
+function accBalance(){return db.accounts.reduce((a,x)=>a+(x.type==='income'?+x.amount:-+x.amount),0)}
+function accountsHTML(){const mon=view.accMonth;const list=db.accounts.filter(a=>(a.date||'').startsWith(mon));
+const inc=list.filter(a=>a.type==='income').reduce((a,x)=>a+(+x.amount),0),exp=list.filter(a=>a.type==='expense').reduce((a,x)=>a+(+x.amount),0);
+return `<div class="card"><h3>আয়-ব্যয় যোগ করুন</h3>
+<label>Type</label><select id="acc_type"><option value="income">আয় (Income)</option><option value="expense">ব্যয় (Expense)</option></select>
+<label>Date</label><input type="date" id="acc_date" value="${today()}">
+<label>Head / খাত *</label><input id="acc_head" placeholder="e.g. Fees, Rent, Salary">
+<label>Amount (₹) *</label><input type="number" id="acc_amount" min="0">
+<label>Note</label><input id="acc_note">
+<button class="btn" style="margin-top:12px" onclick="addAccount()">Add Entry</button></div>
+<div class="card"><label>Month</label><input type="month" value="${mon}" onchange="view.accMonth=this.value;render()">
+<p>মোট আয়: <b>${money(inc)}</b> · মোট ব্যয়: <b>${money(exp)}</b> · Balance (মাস): <b>${money(inc-exp)}</b> · সর্বমোট Balance: <b>${money(accBalance())}</b></p></div>`+
+list.sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="card"><span class="badge ${a.type==='income'?'badgeG':'badgeR'}">${a.type==='income'?'আয়':'ব্যয়'}</span>
+<b>${esc(a.head)}</b> · ${money(a.amount)}<br>${fmtDate(a.date)} ${esc(a.note||'')}
+<button class="btn btnSm btnRed" onclick="if(confirm('Delete entry?')){db.accounts=db.accounts.filter(x=>x.id!=='${a.id}');save();render()}">Delete</button></div>`).join('')}
+function addAccount(){const head=$('acc_head').value.trim(),amount=+$('acc_amount').value;
+if(!head||!amount)return alert('Head ও amount দিন');
+db.accounts.push({id:uid(),type:$('acc_type').value,date:$('acc_date').value||today(),head,amount,note:$('acc_note').value.trim()});save();render()}
+
+const TEACHER_MENU=[['dashboard','🏠 Dashboard'],['students','🎓 My Students'],['add','➕ Admission / Register'],['attendance','✅ Attendance IN/OUT'],['fees','💰 Fees Collection'],['idcards','🪪 ID Cards'],['feescards','💳 Fees Cards'],['notice','📢 Notice পাঠান'],['routine','🗓️ My Routine'],['password','🔑 Change Password']];
+function myStudents(t){const ys=teacherYears(t);return db.students.filter(s=>s.teacherId?s.teacherId===t.id:ys.includes(s.year))}
+function teacherMenu(t){normTeacher(t);return TEACHER_MENU.filter(m=>m[0]==='dashboard'||m[0]==='routine'||m[0]==='password'||(m[0]==='attendance'&&t.access.attendance)||((m[0]==='fees'||m[0]==='feescards')&&t.access.fees)||(m[0]==='notice'&&t.access.notices)||((m[0]==='students'||m[0]==='add'||m[0]==='idcards')&&t.access.students))}
+function renderTeacher(){const t=teacherById(session.id);normTeacher(t);const MENU=teacherMenu(t);if(!MENU.some(m=>m[0]===view.section))view.section='dashboard';const sec=view.section;const mine=myStudents(t);let body='';
+if(sec==='dashboard'){const recs=mine.map(s=>attRecord(s.id,today()));const present=recs.filter(r=>r&&r.in).length;
+body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(t.name)}</h3>${esc(t.subject||'')}<br>My Class: ${yearsBadges(t)}${timingsHTML(t)}Students: <b>${mine.length}</b> · আজ Present: <b>${present}</b> · Absent: <b>${mine.length-present}</b></div>
+<div class="grid">${MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
+else if(sec==='students'){body=mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span><br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}${studentTimingLabel(s)?`<br>🕐 ${esc(studentTimingLabel(s))}`:''}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><div class="actBtns"><button class="btn2 btnSm" onclick="viewStudent('${s.id}')">Profile</button><button class="btn2 btnSm" onclick="editStudent('${s.id}')">✏️ Edit / Form Fill</button><button class="btn2 btnSm" onclick="showAdmissionForm('${s.id}')">📄 Admission Form</button><button class="btn2 btnSm" onclick="showIdCard('${s.id}')">🪪 ID Card</button>${t.access.fees?`<button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">💳 Fees Card</button><button class="btn btnSm" onclick="collectFee('${s.id}')">💰 Collect Fee</button>${dueFor(s)>0?`<button class="btn btnSm btnGold" onclick="showFeeReminder('${s.id}')">🔔 Fees Reminder (${money(dueFor(s))})</button>`:''}`:''}</div></div>`).join(''):'<div class="card">আপনার class-এ এখনো student নেই। Admission / Register থেকে যোগ করুন।</div>'}
+else if(sec==='add'){body=`<div class="card"><p><span class="badge badgeG">My Class: ${esc(teacherYears(t).join(', '))}</span> এই class-গুলোর student-ই register হবে।</p>${studentFormHTML({year:teacherYears(t)[0],teacherId:t.id},'tadm')}
+<label>Monthly Fee (₹) *</label><input id="tadm_fee" type="number" min="0">
+<label>Date of Admission</label><input id="tadm_date" type="date" value="${today()}">
+<button class="btn" style="width:100%;margin-top:14px" onclick="submitTeacherAdmission()">Register Student</button></div>`}
+else if(sec==='attendance'){body=attendanceHTML(true,teacherYears(t),mine)}
+else if(sec==='fees'){const td=mine.reduce((a,s)=>a+dueFor(s),0);body=`<div class="card"><h3>💰 Fees Collection — My Students</h3>মোট বকেয়া: <b>${money(td)}</b> · Student: <b>${mine.length}</b></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''})<br>Fee ${money(s.monthlyFee)}/month · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b><div class="actBtns"><button class="btn btnSm" onclick="collectFee('${s.id}')">💰 Collect Fee</button><button class="btn2 btnSm" onclick="feeHistory('${s.id}')">History</button><button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">💳 Fees Card</button>${dueFor(s)>0?`<button class="btn btnSm btnGold" onclick="showFeeReminder('${s.id}')">🔔 Reminder (${money(dueFor(s))})</button>`:'<span class="badge badgeG">✅ বকেয়া নেই</span>'}</div></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='idcards'){body=`<div class="card"><h3>🪪 ID Card Issue — My Students</h3><button class="btn" onclick="printMyIdCards()">🖨️ সব ID Card Print করুন</button></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span><br>${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''}<div class="actBtns"><button class="btn2 btnSm" onclick="showIdCard('${s.id}')">View ID Card</button><button class="btn btnSm" onclick="printIdCard('${s.id}')">🖨️ Print ID Card</button></div></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='feescards'){body=`<div class="card"><h3>💳 Fees Cards — My Students</h3><button class="btn" onclick="printMyFeesCards()">🖨️ সব Fees Card Print করুন</button></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}) · Due <b>${money(dueFor(s))}</b><div class="actBtns"><button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">View</button><button class="btn btnSm" onclick="printFeesCard('${s.id}')">🖨️ Print</button></div></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='notice'){body=`<div class="card"><h3>📢 Notice পাঠান (WhatsApp)</h3><label>Notice-এর লেখা লিখুন *</label><textarea id="notice_text" rows="4" placeholder="e.g. আগামীকাল মক্তব বন্ধ থাকবে। পরশু থেকে নিয়মিত ক্লাস হবে, ইনশাআল্লাহ।">${esc(view.noticeText||'')}</textarea><p style="font-size:13px">নিচে প্রত্যেক student-এর পাশে WhatsApp button চাপলেই ওই অভিভাবকের কাছে notice যাবে (একে একে পাঠাতে হবে)।</p></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''})<br>অভিভাবক: ${esc(s.guardian||'')} · ${esc(guardianPhone(s))}<div class="actBtns"><button class="btn btnSm" onclick="sendNotice('${s.id}')">💬 WhatsApp-এ Notice পাঠান</button>${t.access.fees&&dueFor(s)>0?`<button class="btn btnSm btnGold" onclick="showFeeReminder('${s.id}')">🔔 Fees Reminder (${money(dueFor(s))})</button>`:''}</div></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='password'){body=`<div class="card"><h3>🔑 Change Password</h3><label>Old Password *</label><input id="cp_old" type="password"><label>New Password *</label><input id="cp_pw" type="password"><label>Confirm New Password *</label><input id="cp_pw2" type="password"><button class="btn" style="width:100%;margin-top:14px" onclick="submitChangePassword()">Save New Password</button></div>`}
+else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine (সোম–শনি · রবিবার ছুটি)</h3><p>আপনার দেওয়া timing-ই আপনার routine।</p>${yearsBadges(t)}${timingsHTML(t)}${teacherRoutineHTML(t)}<button class="btn2" onclick="printRoutine()">Download / Print My Routine</button></div>`}
+$('app').innerHTML=shell(MENU,MENU.find(m=>m[0]===sec)[1],body);
+if(sec==='add')initTeacherAssign('tadm',{year:teacherYears(t)[0],teacherId:t.id})}
+function submitTeacherAdmission(){const t=teacherById(session.id);if(!t)return;normTeacher(t);if(t.enabled===false||!t.access.students)return alert('Student register access বন্ধ আছে — জিম্মাদারের সাথে যোগাযোগ করুন');const st=readStudentForm('tadm');if(!validAssign(st))return;const _at=teacherById(st.teacherId);if(_at&&!teacherYears(_at).includes(st.year))st.year=teacherYears(_at)[0];const fee=$('tadm_fee').value;
+if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
+if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
+shrinkPhoto($('tadm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('tadm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();go('students');openModal(`<h3>✅ Admission হয়েছে: ${esc(st.name)}</h3><p>Admission No: <b>${esc(st.admissionNo)}</b> · ${esc(st.year)} · 🕐 ${esc(st.timingLabel)}</p><button class="btn" style="width:100%;margin:6px 0" onclick="showAdmissionForm('${st.id}')">📄 Admission Form Print করুন</button><button class="btn" style="width:100%;margin:6px 0" onclick="showIdCard('${st.id}')">🪪 ID Card Issue করুন</button><button class="btn2" style="width:100%;margin:6px 0" onclick="closeModal()">Close</button>`)})}
+const STUDENT_MENU=[['dashboard','🏠 Dashboard'],['profile','👤 My Profile'],['fees','💰 My Fees'],['feescards','💳 My Fees Card'],['idcards','🪪 My ID Card'],['attendance','✅ My Attendance'],['routine','🗓️ My Routine'],['pdfs','📕 PDF Notes'],['edit','✏️ Request an Edit']];
+function renderStudent(){const s=studentById(session.id);const sec=view.section;let body='';
+if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b>${studentTimingLabel(s)?`<br>🗓️ Routine: সোমবার–শনিবার · 🕐 ${esc(studentTimingLabel(s))} · রবিবার ছুটি`:''}</div>
+<div class="grid">${STUDENT_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
+else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
+else if(sec==='fees'){body=`<div class="card">Monthly Fee ${money(s.monthlyFee)} · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b></div>`+
+db.payments.filter(p=>p.studentId===s.id).map(p=>`<div class="card">${fmtDate(p.date)} · ${esc(p.monthKey)} · ${money(p.amount)}</div>`).join('')}
+else if(sec==='feescards'){body=`<div class="card"><div style="overflow:auto">${feesCardHTML(s)}</div>
+<button class="btn" onclick="printFeesCard('${s.id}')">Print / Download My Fees Card</button></div>`}
+else if(sec==='idcards'){body=`<div class="card">${idCardHTML(s)}</div>`;}
+else if(sec==='attendance'){const list=db.attendance.filter(a=>a.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date));
+body=list.length?list.map(r=>`<div class="card">${fmtDate(r.date)} · ${r.in?('IN '+fmtTime(r.in)+(r.late?' <span class="badge badgeR">Late</span>':'')+(r.out?' · OUT '+fmtTime(r.out):'')):'<span class="badge badgeR">Absent</span>'}</div>`).join(''):'<div class="card">Attendance record নেই।</div>'}
+else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine (সোম–শনি · রবিবার ছুটি)</h3><p>${esc(s.year)}${studentTeacherName(s)?' · 👨‍🏫 '+esc(studentTeacherName(s)):''}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''}</p>${studentRoutineHTML(s)}<button class="btn2" onclick="printRoutine()">Download / Print</button></div>`}
+else if(sec==='pdfs'){body=pdfHTML(false)}
+else if(sec==='edit'){body=`<div class="card"><p>নিজের তথ্য বদলাতে প্রতিষ্ঠানকে WhatsApp-এ জানান।</p>
+<label>কোন অংশ বদলাতে চান?</label><input id="edit_what" placeholder="e.g. Mobile number">
+<button class="btn" style="margin-top:12px" onclick="requestEdit()">WhatsApp-এ পাঠান</button></div>`}
+$('app').innerHTML=shell(STUDENT_MENU,STUDENT_MENU.find(m=>m[0]===sec)[1],body)}
+function requestEdit(){const s=studentById(session.id);const what=$('edit_what').value.trim();
+window.open('https://wa.me/91'+db.settings.headPhone+'?text='+encodeURIComponent(`আমি ${s.name} (${s.admissionNo})। আমার ${what||'তথ্য'} বদলাতে চাই।`),'_blank')}
+(function(){const inp=e=>/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'');
+['contextmenu','dragstart','selectstart','copy','cut','beforecopy','beforecut'].forEach(ev=>document.addEventListener(ev,e=>{if(!inp(e))e.preventDefault()}));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();
+if(k==='f12')e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c','k'].includes(k))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&['s','u','p','o','g','h','j'].includes(k))e.preventDefault();
+if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['s','p','n'].includes(k))e.preventDefault();
+if(k==='printscreen'){e.preventDefault();try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(x){}}
+if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(k)&&!inp(e))e.preventDefault()});
+const warn=document.createElement('div');warn.id='dtWarn';warn.textContent='⚠️ এই অ্যাপের code copy করা নিষেধ। App Developer: Mahamudul Hasan Asif · 9062340275';document.body.appendChild(warn);
+setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();try{autoMarkAbsent()}catch(e){}setInterval(()=>{try{const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(autoMarkAbsent()&&!typing&&!document.getElementById('modal').classList.contains('open'))render()}catch(e){}},60000);render();CloudSync.pull();
+
+/* v10 PWA install */
+let _deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferredInstall=e;document.querySelectorAll('.installBtn').forEach(b=>b.style.display='inline-flex')});
+window.addEventListener('appinstalled',()=>{_deferredInstall=null;document.querySelectorAll('.installWrap').forEach(w=>w.style.display='none')});
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+function installBtnHTML(dark){if(isStandalone())return '';return `<div class="installWrap"><button class="installBtn" onclick="installApp()">📲 অ্যাপ ইনস্টল করুন</button><div class="installNote" ${dark?'style="color:#065f46"':''}>মোবাইলে ইনস্টল করে হোম স্ক্রিন থেকে সরাসরি খুলুন</div></div>`}
+async function installApp(){
+ if(isStandalone()){alert('অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে।');return}
+ if(_deferredInstall){_deferredInstall.prompt();try{const r=await _deferredInstall.userChoice;if(r&&r.outcome==='accepted'){_deferredInstall=null;document.querySelectorAll('.installWrap').forEach(w=>w.style.display='none')}}catch(e){}return}
+ openModal(`<h2 style="text-align:center">📲 অ্যাপ ইনস্টল করুন</h2>
+ <p style="font-size:16px;line-height:1.7">মোবাইলে ইনস্টল করতে নিচের ধাপগুলো করুন:</p>
+ <ol style="font-size:16px;line-height:1.9;text-align:left">
+ <li>Chrome ব্রাউজারে এই পেজটি খুলুন</li>
+ <li>উপরে ডানদিকে <b>⋮ (তিনটি বিন্দু)</b> চাপুন</li>
+ <li><b>Install app</b> অথবা <b>Add to Home screen</b> চাপুন</li>
+ <li><b>Install / Add</b> চাপলেই মোবাইলে ইনস্টল হয়ে যাবে</li>
+ <li>হোম স্ক্রিনের আইকন থেকে অ্যাপটি খুলুন</li></ol>
+ <p style="font-size:14px;color:#555">iPhone হলে: Safari-তে Share (⬆️) চাপুন → <b>Add to Home Screen</b> চাপুন।</p>
+ <button class="btn" style="width:100%" onclick="closeModal()">ঠিক আছে</button>`);
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script></body></html>
