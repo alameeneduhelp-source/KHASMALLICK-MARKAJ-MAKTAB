@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v11</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v12</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -218,6 +218,17 @@ function teacherYears(t){if(!t)return[];if(Array.isArray(t.years)&&t.years.lengt
 function teacherTimings(t){return t&&Array.isArray(t.timings)?t.timings.filter(x=>x&&(x.from||x.to)):[]}
 function timingsText(t){return teacherTimings(t).map(x=>`${x.session||''} ${fmtTime(x.from)} – ${fmtTime(x.to)}`.trim()).join(' · ')}
 function timingsHTML(t){const l=teacherTimings(t);return l.length?l.map(x=>`<span class="timingLine">🕐 ${esc(x.session||'')} ${fmtTime(x.from)} – ${fmtTime(x.to)}</span>`).join(''):''}
+function timingLabel(x){return x?`${x.session||''} ${fmtTime(x.from)} – ${fmtTime(x.to)}`.trim():''}
+function assignTeachers(){return db.teachers.filter(t=>t.approved!==false)}
+function studentTeacherName(st){const t=st&&st.teacherId?teacherById(st.teacherId):null;return t?t.name:(st&&st.teacherName||'')}
+function studentTimingLabel(st){return st?(st.timingLabel||timingLabel(st.timing)||''):''}
+function teacherAssignHTML(prefix,st){st=st||{};const list=assignTeachers();const sel=st.teacherId||(list[0]&&list[0].id)||'';
+return `<label>Teacher (শিক্ষক) *</label><select id="${prefix}_teacher" onchange="updateTeacherAssign('${prefix}')">${list.length?list.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)} — ${esc(teacherYears(t).join(', '))}</option>`).join(''):'<option value="">কোনো teacher নেই</option>'}</select>
+<label>Timing (সময়) *</label><select id="${prefix}_timing"></select>`}
+function updateTeacherAssign(prefix,keepYear,keepTiming){const te=$(prefix+'_teacher');if(!te)return;const t=teacherById(te.value);const tm=$(prefix+'_timing');const yr=$(prefix+'_year');
+if(tm){const list=t?teacherTimings(t):[];tm.innerHTML=list.length?list.map(x=>`<option value="${esc(JSON.stringify(x))}" ${keepTiming&&timingLabel(x)===keepTiming?'selected':''}>${esc(timingLabel(x))}</option>`).join(''):'<option value="">Timing সেট করা নেই</option>'}
+if(yr&&t){const ys=teacherYears(t);const cur=keepYear||yr.value;yr.innerHTML=ys.map(y=>`<option ${y===cur?'selected':''}>${esc(y)}</option>`).join('');if(!ys.includes(yr.value))yr.value=ys[0]}}
+function initTeacherAssign(prefix,st){st=st||{};updateTeacherAssign(prefix,st.year,studentTimingLabel(st))}
 function yearsBadges(t){return teacherYears(t).map(y=>`<span class="badge badgeG">${esc(y)}</span>`).join(' ')}
 function normTeacher(t){if(!t)return t;if(t.enabled===undefined)t.enabled=true;if(!t.access)t.access={students:true,attendance:true,fees:true};['students','attendance','fees'].forEach(k=>{if(t.access[k]===undefined)t.access[k]=true});t.years=teacherYears(t);if(!t.years.length)t.years=[YEARS[0]];t.year=t.years[0];if(!Array.isArray(t.timings))t.timings=[];return t}
 db.teachers.forEach(normTeacher);db.teachersPending.forEach(normTeacher);
@@ -276,6 +287,8 @@ alert('Teacher registration জমা হয়েছে। Admin approve কর
 function approveTeacher(id){const i=db.teachersPending.findIndex(t=>t.id===id);if(i<0)return;const t=db.teachersPending.splice(i,1)[0];t.approved=true;normTeacher(t);db.teachers.push(t);save();render()}
 function rejectTeacher(id){if(confirm('Reject this teacher registration?')){db.teachersPending=db.teachersPending.filter(t=>t.id!==id);save();render()}}
 function saveTeacherYearsTimings(id){const t=teacherById(id);if(!t)return;const prefix='et_'+id;const years=readTeacherYears(prefix);if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings(prefix);if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');t.years=years;t.year=years[0];t.timings=timings;normTeacher(t);save();alert('শিক্ষকের Year ও Timing save হয়েছে');render()}
+function resetTeacherPassword(id){const t=teacherById(id);if(!t)return;openModal(`<h3>🔑 Reset Password: ${esc(t.name)}</h3><p>Teacher login: Phone ${esc(t.phone)} + নতুন password</p><label>New Password *</label><input id="rtp_pw" type="password"><label>Confirm New Password *</label><input id="rtp_pw2" type="password"><button class="btn" style="width:100%;margin-top:12px" onclick="confirmResetTeacherPassword('${id}')">Save New Password</button><button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`)}
+function confirmResetTeacherPassword(id){const t=teacherById(id);if(!t)return;const pw=$('rtp_pw').value;if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('rtp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();closeModal();alert('Password reset হয়েছে — teacher এখন phone + নতুন password দিয়ে login করবেন');render()}
 function setTeacherEnabled(id,on){const t=teacherById(id);if(t){normTeacher(t);t.enabled=!!on;save();render()}}
 function setTeacherAccess(id,k,on){const t=teacherById(id);if(t){normTeacher(t);t.access[k]=!!on;save();render()}}
 function logout(){session=null;saveSession();render()}
@@ -291,6 +304,7 @@ return `<label>Student Name *</label><input id="${prefix}_name" value="${esc(st.
 <label>School Class *</label><select id="${prefix}_school" onchange="document.getElementById('${prefix}_manualWrap').style.display=this.value==='__manual'?'block':'none'">${classOptions(st.schoolClass)}</select>
 <div id="${prefix}_manualWrap" style="display:${manual?'block':'none'}"><label>Manual School Class (শিশু শ্রেণী ইত্যাদি)</label><input id="${prefix}_manual" value="${manual?esc(st.schoolClass):''}"></div>
 <label>Year *</label><select id="${prefix}_year">${yearOptions(st.year)}</select>
+${teacherAssignHTML(prefix,st)}
 <label>Father Name</label><input id="${prefix}_father" value="${esc(st.father||'')}">
 <label>Mother Name</label><input id="${prefix}_mother" value="${esc(st.mother||'')}">
 <label>Guardian Name</label><input id="${prefix}_guardian" value="${esc(st.guardian||'')}">
@@ -301,7 +315,8 @@ return `<label>Student Name *</label><input id="${prefix}_name" value="${esc(st.
 <label>District</label><input id="${prefix}_district" value="${esc(st.district||db.settings.district)}">
 <label>State</label><input id="${prefix}_state" value="${esc(st.state||db.settings.state)}">`}
 function readStudentForm(prefix,old){const g=k=>$(prefix+'_'+k).value.trim();const school=g('school')==='__manual'?g('manual'):g('school');
-return Object.assign({},old||{},{name:g('name'),dob:g('dob'),gender:g('gender'),blood:g('blood'),religion:g('religion'),schoolClass:school,year:g('year'),
+const _tid=$(prefix+'_teacher')?$(prefix+'_teacher').value:'';const _tt=_tid?teacherById(_tid):null;let _tm=null;try{_tm=$(prefix+'_timing')&&$(prefix+'_timing').value?JSON.parse($(prefix+'_timing').value):null}catch(e){}
+return Object.assign({},old||{},{name:g('name'),dob:g('dob'),gender:g('gender'),blood:g('blood'),religion:g('religion'),schoolClass:school,year:g('year'),teacherId:_tid,teacherName:_tt?_tt.name:'',timing:_tm,timingLabel:timingLabel(_tm),
 father:g('father'),mother:g('mother'),guardian:g('guardian'),guardianMobile:g('gmobile'),mobile:g('mobile'),email:g('email'),address:g('address'),district:g('district'),state:g('state')})}
 function shrinkPhoto(file,cb){if(!file)return cb('');const img=new Image();const url=URL.createObjectURL(file);
 img.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(1,600/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;
@@ -309,8 +324,9 @@ c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
 img.onerror=()=>cb('');img.src=url}
 function openRegister(){openModal(`<h2>Register as a Student</h2>${studentFormHTML(null,'reg')}
 <button class="btn" style="width:100%;margin-top:14px" onclick="submitRegister()">Submit Registration</button>
-<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
-function submitRegister(){const st=readStudentForm('reg');if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);initTeacherAssign('reg',null)}
+function validAssign(st){if(!st.teacherId||!teacherById(st.teacherId)){alert('Teacher বাছুন');return false}if(!st.timingLabel){alert('ওই teacher-এর Timing বাছুন — timing সেট না থাকলে admin-কে বলুন');return false}return true}
+function submitRegister(){const st=readStudentForm('reg');if(!validAssign(st))return;if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
 shrinkPhoto($('reg_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='pending';st.appliedOn=today();db.pending.push(st);save();closeModal();
 alert('Registration জমা হয়েছে। অনুমোদনের পর login করতে পারবেন।')})}
 </script>
@@ -339,9 +355,9 @@ body=`<div class="grid">
 <div class="tile"><span>🏦</span>Total Collected<br>${money(collected)}</div>
 <div class="tile" onclick="go('accounts')"><span>📒</span>আয়-ব্যয় Balance<br>${money(accBalance())}</div></div>
 <div class="grid" style="margin-top:12px">${ADMIN_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
-else if(sec==='pending'){body=db.pending.length?db.pending.map(p=>`<div class="card"><b>${esc(p.name)}</b> · ${esc(p.year)} · School ${esc(p.schoolClass)}<br>Mobile ${esc(p.mobile)} · Guardian ${esc(p.guardian)} ${esc(p.guardianMobile)}<br>
+else if(sec==='pending'){body=db.pending.length?db.pending.map(p=>`<div class="card"><b>${esc(p.name)}</b> · ${esc(p.year)} · School ${esc(p.schoolClass)}<br>Mobile ${esc(p.mobile)} · Guardian ${esc(p.guardian)} ${esc(p.guardianMobile)}${studentTeacherName(p)?`<br>👨‍🏫 ${esc(studentTeacherName(p))} · 🕐 ${esc(studentTimingLabel(p))}`:''}<br>
 <button class="btn btnSm" onclick="approvePending('${p.id}')">Approve</button> <button class="btn2 btnSm" onclick="editPending('${p.id}')">Edit</button> <button class="btn btnSm btnRed" onclick="rejectPending('${p.id}')">Reject</button></div>`).join(''):'<div class="card">কোনো pending registration নেই।</div>'}
-else if(sec==='students'){body=filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span>${s.demo?' <span class="badge badgeR">DEMO — delete করা যাবে</span>':''}<br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><br>
+else if(sec==='students'){body=filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span>${s.demo?' <span class="badge badgeR">DEMO — delete করা যাবে</span>':''}<br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}${studentTeacherName(s)?`<br>👨‍🏫 ${esc(studentTeacherName(s))} · 🕐 ${esc(studentTimingLabel(s))}`:''}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><br>
 <button class="btn2 btnSm" onclick="viewStudent('${s.id}')">Profile</button> <button class="btn2 btnSm" onclick="editStudent('${s.id}')">Edit</button>
 <button class="btn2 btnSm" onclick="showIdCard('${s.id}')">ID Card</button> <button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">Fees Card</button>
 <button class="btn btnSm btnRed" onclick="deleteStudent('${s.id}')">Delete</button></div>`).join('')}
@@ -364,7 +380,7 @@ else if(sec==='teachers'){body=(db.teachersPending.length?`<div class="card"><h3
 ${teacherFormExtraHTML('t')}
 <button class="btn" style="margin-top:12px" onclick="addTeacher()">Add Teacher</button></div>`+
 db.teachers.map(t=>{normTeacher(t);return `<div class="card teacherCard">${t.photo?`<img src="${t.photo}">`:`<div class="avatar">${esc((t.name||'?')[0])}</div>`}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>📞 ${esc(t.phone)}<br>${waBtn(t.phone,'WhatsApp')}
-${teacherFormExtraHTML('et_'+t.id,t)}<button class="btn btnSm" style="margin:8px 0" onclick="saveTeacherYearsTimings('${t.id}')">💾 Year ও Timing Save</button>
+${teacherFormExtraHTML('et_'+t.id,t)}<button class="btn btnSm" style="margin:8px 0" onclick="saveTeacherYearsTimings('${t.id}')">💾 Year ও Timing Save</button> <button class="btn2 btnSm" style="margin:8px 0" onclick="resetTeacherPassword('${t.id}')">🔑 Reset Password</button>
 <div class="accessRow"><label><input type="checkbox" ${t.enabled!==false?'checked':''} onchange="setTeacherEnabled('${t.id}',this.checked)"> Login Access</label>
 <label><input type="checkbox" ${t.access.students?'checked':''} onchange="setTeacherAccess('${t.id}','students',this.checked)"> Students</label>
 <label><input type="checkbox" ${t.access.attendance?'checked':''} onchange="setTeacherAccess('${t.id}','attendance',this.checked)"> Attendance</label>
@@ -409,32 +425,35 @@ else if(sec==='backup'){body=`<div class="card"><h3>💾 Data Export / Backup</h
 <button class="btn2" style="width:100%;margin:6px 0" onclick="printTeacherList()">🖨️ Teacher List Print</button>
 <label>Restore Backup</label><input type="file" accept=".json" onchange="restoreBackup(this)"></div>`}
 const menu=ADMIN_MENU.map(m=>m[0]==='teachers'&&db.teachersPending.length?[m[0],m[1]+' 🔔'+db.teachersPending.length]:m);
-$('app').innerHTML=shell(menu,ADMIN_MENU.find(m=>m[0]===sec)[1],pendingTeacherPopupHTML()+body)}
+$('app').innerHTML=shell(menu,ADMIN_MENU.find(m=>m[0]===sec)[1],pendingTeacherPopupHTML()+body);if(sec==='add')initTeacherAssign('adm',null)}
 function approvePending(id){const p=db.pending.find(x=>x.id===id);if(!p)return;
-openModal(`<h3>Approve: ${esc(p.name)}</h3><label>Monthly Fee (₹) *</label><input id="ap_fee" type="number" min="0">
+openModal(`<h3>Approve: ${esc(p.name)}</h3><label>Year *</label><select id="ap_year">${yearOptions(p.year)}</select>${teacherAssignHTML('ap',p)}<label>Monthly Fee (₹) *</label><input id="ap_fee" type="number" min="0">
 <label>Date of Admission</label><input id="ap_date" type="date" value="${today()}">
 <button class="btn" style="width:100%;margin-top:12px" onclick="confirmApprove('${id}')">Approve</button>
-<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`)}
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`);initTeacherAssign('ap',p)}
 function confirmApprove(id){const fee=$('ap_fee').value;if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
-const p=db.pending.find(x=>x.id===id);db.pending=db.pending.filter(x=>x.id!==id);
+const p=db.pending.find(x=>x.id===id);const _tid=$('ap_teacher').value;const _tt=teacherById(_tid);let _tm=null;try{_tm=$('ap_timing').value?JSON.parse($('ap_timing').value):null}catch(e){}
+if(!_tt)return alert('Teacher বাছুন');if(!_tm)return alert('Timing বাছুন');
+p.teacherId=_tid;p.teacherName=_tt.name;p.timing=_tm;p.timingLabel=timingLabel(_tm);p.year=$('ap_year').value;
+db.pending=db.pending.filter(x=>x.id!==id);
 p.status='active';p.monthlyFee=+fee;p.admDate=$('ap_date').value||today();p.admissionNo=nextAdmissionNo();db.students.push(p);save();closeModal();render()}
 function nextAdmissionNo(){return 'MKZ-'+new Date().getFullYear()+'-'+String(db.seq++).padStart(4,'0')}
 function rejectPending(id){if(confirm('Reject this registration?')){db.pending=db.pending.filter(x=>x.id!==id);save();render()}}
 function editPending(id){const p=db.pending.find(x=>x.id===id);openModal(`<h3>Edit Registration</h3>${studentFormHTML(p,'ep')}
-<button class="btn" style="width:100%;margin-top:12px" onclick="savePendingEdit('${id}')">Save</button>`)}
+<button class="btn" style="width:100%;margin-top:12px" onclick="savePendingEdit('${id}')">Save</button>`);initTeacherAssign('ep',p)}
 function savePendingEdit(id){const i=db.pending.findIndex(x=>x.id===id);const st=readStudentForm('ep',db.pending[i]);
 shrinkPhoto($('ep_photo').files[0],photo=>{if(photo)st.photo=photo;db.pending[i]=st;save();closeModal();render()})}
-function submitAdmission(){const st=readStudentForm('adm');const fee=$('adm_fee').value;
+function submitAdmission(){const st=readStudentForm('adm');if(!validAssign(st))return;const fee=$('adm_fee').value;
 if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
 if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
 shrinkPhoto($('adm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('adm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();alert('Student যোগ হয়েছে: '+st.admissionNo);go('students')})}
 function viewStudent(id){const s=studentById(id);openModal(`<h3>${esc(s.name)}</h3>${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
-<table>${[['Admission No',s.admissionNo],['Year',s.year],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Gender',s.gender],['Blood',s.blood],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Guardian Mobile',s.guardianMobile],['Mobile',s.mobile],['Email',s.email],['Address',s.address],['Monthly Fee',money(s.monthlyFee)],['Due',money(dueFor(s))],['Admission Date',fmtDate(s.admDate)]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table>
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Gender',s.gender],['Blood',s.blood],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Guardian Mobile',s.guardianMobile],['Mobile',s.mobile],['Email',s.email],['Address',s.address],['Monthly Fee',money(s.monthlyFee)],['Due',money(dueFor(s))],['Admission Date',fmtDate(s.admDate)]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table>
 <button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
 function editStudent(id){const s=studentById(id);openModal(`<h3>Edit Student</h3>${studentFormHTML(s,'es')}
 <label>Monthly Fee (₹)</label><input id="es_fee" type="number" value="${s.monthlyFee}">
 <label>Date of Admission</label><input id="es_date" type="date" value="${s.admDate||''}">
-<button class="btn" style="width:100%;margin-top:12px" onclick="saveStudentEdit('${id}')">Save</button>`)}
+<button class="btn" style="width:100%;margin-top:12px" onclick="saveStudentEdit('${id}')">Save</button>`);initTeacherAssign('es',s)}
 function saveStudentEdit(id){const i=db.students.findIndex(x=>x.id===id);const st=readStudentForm('es',db.students[i]);st.monthlyFee=+$('es_fee').value||0;st.admDate=$('es_date').value;
 shrinkPhoto($('es_photo').files[0],photo=>{if(photo)st.photo=photo;db.students[i]=st;save();closeModal();render()})}
 function deleteStudent(id){if(confirm('Delete this student?')){db.students=db.students.filter(s=>s.id!==id);save();render()}}
@@ -529,11 +548,11 @@ ${admin?`<label>Manual: Admission No / Mobile</label><input id="att_code"><butto
 list.map(s=>{const r=attRecord(s.id,view.attDate);return `<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)} · School ${esc(s.schoolClass)})
 ${r&&r.in?`<span class="badge badgeG">IN ${fmtTime(r.in)}</span>${r.late?' <span class="badge badgeR">Late</span>':''}${r.out?` <span class="badge">OUT ${fmtTime(r.out)}</span> <span class="badge badgeG">${duration(r)}</span>`:''}`:r?`<span class="badge badgeR">Absent${r.autoAbsent?' (Auto)':''}</span>`:'<span class="badge">Not Marked</span>'}
 ${admin?`<div class="attBtns"><button class="btn btnSm" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','in')">✅ IN</button><button class="btn btnSm btnGold" ${!r||!r.in||r.out?'disabled':''} onclick="markAtt('${s.id}','out')">🚪 OUT</button><button class="btn btnSm btnRed" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','absent')">❌ Absent</button></div>`:''}</div>`}).join('')}
-function manualAtt(){const code=$('att_code').value.trim();let pool=db.students;if(session&&session.role==='teacher'){const _t=teacherById(session.id);pool=db.students.filter(x=>_t&&teacherYears(_t).includes(x.year))}const s=pool.find(x=>x.admissionNo===code||x.mobile===code||(x.admissionNo+'|'+x.id)===code);
+function manualAtt(){const code=$('att_code').value.trim();let pool=db.students;if(session&&session.role==='teacher'){const _t=teacherById(session.id);pool=_t?myStudents(_t):[]}const s=pool.find(x=>x.admissionNo===code||x.mobile===code||(x.admissionNo+'|'+x.id)===code);
 if(!s)return alert('Student পাওয়া যায়নি');markAtt(s.id)}
 function allAtt(action){if(action===true)action='in';if(action===false)action='out';
 if(!confirm(action==='in'?'সবার IN করবেন?':action==='out'?'সবার OUT করবেন?':'যারা IN করেনি সবার Absent করবেন?'))return;
-const time=nowTime();const pool=db.students.filter(s=>session&&session.role==='teacher'?(teacherById(session.id)&&teacherYears(teacherById(session.id)).includes(s.year)):(view.attYear==='All'||s.year===view.attYear));
+const time=nowTime();const pool=db.students.filter(s=>session&&session.role==='teacher'?(teacherById(session.id)&&myStudents(teacherById(session.id)).some(x=>x.id===s.id)):(view.attYear==='All'||s.year===view.attYear));
 if(session&&session.role==='teacher'&&pool.length&&!attGuard(pool[0].id))return;
 pool.forEach(s=>{let r=attRecord(s.id,view.attDate);
 if(action==='in'&&(!r||!r.in)){if(!r)db.attendance.push({id:uid(),studentId:s.id,date:view.attDate,in:time,out:'',status:'present',late:time>db.settings.lateAfter});else{r.in=time;r.status='present';r.absent=false;r.autoAbsent=false;r.late=time>db.settings.lateAfter}}
@@ -612,14 +631,14 @@ if(!head||!amount)return alert('Head ও amount দিন');
 db.accounts.push({id:uid(),type:$('acc_type').value,date:$('acc_date').value||today(),head,amount,note:$('acc_note').value.trim()});save();render()}
 
 const TEACHER_MENU=[['dashboard','🏠 Dashboard'],['students','🎓 My Students'],['add','➕ Register Student'],['attendance','✅ Attendance IN/OUT'],['fees','💰 Fees Status'],['routine','🗓️ My Routine']];
-function myStudents(t){const ys=teacherYears(t);return db.students.filter(s=>ys.includes(s.year))}
+function myStudents(t){const ys=teacherYears(t);return db.students.filter(s=>s.teacherId?s.teacherId===t.id:ys.includes(s.year))}
 function teacherMenu(t){normTeacher(t);return TEACHER_MENU.filter(m=>m[0]==='dashboard'||m[0]==='routine'||(m[0]==='attendance'&&t.access.attendance)||(m[0]==='fees'&&t.access.fees)||((m[0]==='students'||m[0]==='add')&&t.access.students))}
 function renderTeacher(){const t=teacherById(session.id);normTeacher(t);const MENU=teacherMenu(t);if(!MENU.some(m=>m[0]===view.section))view.section='dashboard';const sec=view.section;const mine=myStudents(t);let body='';
 if(sec==='dashboard'){const recs=mine.map(s=>attRecord(s.id,today()));const present=recs.filter(r=>r&&r.in).length;
 body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(t.name)}</h3>${esc(t.subject||'')}<br>My Class: ${yearsBadges(t)}${timingsHTML(t)}Students: <b>${mine.length}</b> · আজ Present: <b>${present}</b> · Absent: <b>${mine.length-present}</b></div>
 <div class="grid">${MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
-else if(sec==='students'){body=mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span><br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><br><button class="btn2 btnSm" onclick="viewStudent('${s.id}')">Profile</button></div>`).join(''):'<div class="card">আপনার class-এ এখনো student নেই। Register Student থেকে যোগ করুন।</div>'}
-else if(sec==='add'){body=`<div class="card"><p><span class="badge badgeG">My Class: ${esc(teacherYears(t).join(', '))}</span> এই class-গুলোর student-ই register হবে।</p>${studentFormHTML({year:teacherYears(t)[0]},'tadm')}
+else if(sec==='students'){body=mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span><br>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.mobile)}${studentTimingLabel(s)?`<br>🕐 ${esc(studentTimingLabel(s))}`:''}<br>Monthly Fee ${money(s.monthlyFee)} · Due <b>${money(dueFor(s))}</b><br><button class="btn2 btnSm" onclick="viewStudent('${s.id}')">Profile</button></div>`).join(''):'<div class="card">আপনার class-এ এখনো student নেই। Register Student থেকে যোগ করুন।</div>'}
+else if(sec==='add'){body=`<div class="card"><p><span class="badge badgeG">My Class: ${esc(teacherYears(t).join(', '))}</span> এই class-গুলোর student-ই register হবে।</p>${studentFormHTML({year:teacherYears(t)[0],teacherId:t.id},'tadm')}
 <label>Monthly Fee (₹) *</label><input id="tadm_fee" type="number" min="0">
 <label>Date of Admission</label><input id="tadm_date" type="date" value="${today()}">
 <button class="btn" style="width:100%;margin-top:14px" onclick="submitTeacherAdmission()">Register Student</button></div>`}
@@ -627,8 +646,8 @@ else if(sec==='attendance'){body=attendanceHTML(true,teacherYears(t))}
 else if(sec==='fees'){body=mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)})<br>Fee ${money(s.monthlyFee)}/month · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b></div>`).join(''):'<div class="card">Student নেই।</div>'}
 else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine</h3>${yearsBadges(t)}${timingsHTML(t)}${routineHTML(teacherYears(t))}</div>`}
 $('app').innerHTML=shell(MENU,MENU.find(m=>m[0]===sec)[1],body);
-if(sec==='add'){const y=$('tadm_year');if(y){const ys=teacherYears(t);y.innerHTML=ys.map(v=>`<option>${esc(v)}</option>`).join('');y.value=ys[0];y.disabled=ys.length<2}}}
-function submitTeacherAdmission(){const t=teacherById(session.id);if(!t)return;normTeacher(t);if(t.enabled===false||!t.access.students)return alert('Student register access বন্ধ আছে — জিম্মাদারের সাথে যোগাযোগ করুন');const st=readStudentForm('tadm');if(!teacherYears(t).includes(st.year))st.year=teacherYears(t)[0];st.teacherId=t.id;const fee=$('tadm_fee').value;
+if(sec==='add')initTeacherAssign('tadm',{year:teacherYears(t)[0],teacherId:t.id})}
+function submitTeacherAdmission(){const t=teacherById(session.id);if(!t)return;normTeacher(t);if(t.enabled===false||!t.access.students)return alert('Student register access বন্ধ আছে — জিম্মাদারের সাথে যোগাযোগ করুন');const st=readStudentForm('tadm');if(!validAssign(st))return;const _at=teacherById(st.teacherId);if(_at&&!teacherYears(_at).includes(st.year))st.year=teacherYears(_at)[0];const fee=$('tadm_fee').value;
 if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
 if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
 shrinkPhoto($('tadm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('tadm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();alert('Student register হয়েছে: '+st.admissionNo);go('students')})}
@@ -637,7 +656,7 @@ function renderStudent(){const s=studentById(session.id);const sec=view.section;
 if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b></div>
 <div class="grid">${STUDENT_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
 else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
-<table>${[['Admission No',s.admissionNo],['Year',s.year],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
 else if(sec==='fees'){body=`<div class="card">Monthly Fee ${money(s.monthlyFee)} · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b></div>`+
 db.payments.filter(p=>p.studentId===s.id).map(p=>`<div class="card">${fmtDate(p.date)} · ${esc(p.monthKey)} · ${money(p.amount)}</div>`).join('')}
 else if(sec==='feescards'){body=`<div class="card"><div style="overflow:auto">${feesCardHTML(s)}</div>
