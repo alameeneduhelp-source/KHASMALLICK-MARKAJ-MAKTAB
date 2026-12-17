@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v18 (Attendance by Teacher Timing)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v19 (Manual Attendance Box)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -199,6 +199,16 @@ button:disabled{opacity:.45;filter:grayscale(.4);pointer-events:none}
 .attGroupHead h3{margin:4px 0;font-size:18px}
 .attTime{font-size:15px;font-weight:900;color:#065f46}
 .attBtns button{min-height:46px}
+
+.attCardTop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.attCardInfo{flex:1 1 180px;min-width:0}
+.manualBox{flex:1 1 230px;max-width:100%;border:2px dashed #0ea5e9;border-radius:14px;padding:8px;background:#f0f9ff}
+.manualBox h4{margin:0 0 6px;font-size:14px;color:#075985}
+.manualBox label{font-size:12px;font-weight:800;color:#075985}
+.manualBox input[type=time]{width:100%;min-height:48px;font-size:17px;font-weight:800;border:2px solid #7dd3fc;border-radius:10px;padding:6px 8px;background:#fff;box-sizing:border-box}
+.manualBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.manualBtns button{min-height:46px;margin:0}
+@media(max-width:430px){.manualBox{flex-basis:100%}}
 </style></head><body>
 <div id="app"></div>
 <div id="printArea"></div>
@@ -683,7 +693,7 @@ if(!action)action=!r||!r.in?'in':!r.out?'out':'done';
 if(action==='present'||action==='in'){if(r&&r.in)return alert('আজ Present/IN আগেই হয়ে গেছে — IN '+fmtTimeSec(r.in));
 if(!r){r={id:uid(),studentId:sid,date:d,in:time,out:'',status:'present',presentAt:time,late:isLateFor(st,time)};db.attendance.push(r)}
 else{r.in=time;r.out='';r.status='present';r.presentAt=time;r.absent=false;r.autoAbsent=false;r.finalAbsent=false;r.absentAt='';r.late=isLateFor(st,time)}}
-else if(action==='out'){if(!r||!r.in)return alert('আগে Present/IN করতে হবে');if(r.out)return alert('আজ OUT আগেই হয়ে গেছে — OUT '+fmtTimeSec(r.out));r.out=time;r.outAt=time}
+else if(action==='out'){if(!r||!r.in)return alert('আগে Present/IN করতে হবে');if(r.out)return alert('আজ OUT আগেই হয়ে গেছে — OUT '+fmtTimeSec(r.out));r.out=time;r.outAt=time;r.status='present';r.absent=false}
 else if(action==='absent'){if(r&&r.in)return alert('Student আজ Present/IN করেছে — Absent করা যাবে না');
 if(!r){r={id:uid(),studentId:sid,date:d,in:'',out:'',status:'absent',absent:true,absentAt:time,finalAbsent:false,late:false};db.attendance.push(r)}
 else{r.status='absent';r.absent=true;r.absentAt=time;r.finalAbsent=false}}
@@ -700,15 +710,46 @@ r.status='absent';r.absent=true;r.absentAt=time;r.finalAbsent=true;r.autoAbsent=
 save();render()}
 function autoMarkAbsent(dateStr,nowT){dateStr=dateStr||today();nowT=nowT||nowTime();
 if(dateStr>today())return 0;const dow=new Date(dateStr+'T00:00:00').getDay();if(dow===0)return 0;let n=0;
-db.students.forEach(st=>{if(attRecord(st.id,dateStr))return;const tm=studentTimingObj(st);const cutoff=tm&&tm.to?tm.to:(db.settings.absentAfter||'13:00');
+db.students.forEach(st=>{const ex=attRecord(st.id,dateStr);if(ex&&(ex.in||ex.out||ex.absent))return;const tm=studentTimingObj(st);const cutoff=tm&&tm.to?tm.to:(db.settings.absentAfter||'13:00');
 if(dateStr===today()&&nowT<=cutoff)return;
-db.attendance.push({id:uid(),studentId:st.id,date:dateStr,in:'',out:'',status:'absent',absent:true,autoAbsent:true,finalAbsent:true,absentAt:cutoff+':00',late:false});n++});
+if(ex){ex.in='';ex.out='';ex.status='absent';ex.absent=true;ex.autoAbsent=true;ex.finalAbsent=true;ex.absentAt=cutoff+':00';ex.late=false}
+else db.attendance.push({id:uid(),studentId:st.id,date:dateStr,in:'',out:'',status:'absent',absent:true,autoAbsent:true,finalAbsent:true,absentAt:cutoff+':00',late:false});n++});
 if(n)save();return n}
+
+function normManualTime(v){if(!v)return'';const m=String(v).match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);if(!m)return'';const h=+m[1],mi=+m[2],se=+(m[3]||0);if(h>23||mi>59||se>59)return'';return m[1]+':'+m[2]+':'+String(se).padStart(2,'0')}
+function markAttManual(sid,action){if(!attGuard(sid))return;const st=studentById(sid);const inp=document.getElementById('mt_'+sid);
+const time=normManualTime(inp?inp.value:'');if(!time)return alert('Manual time ঠিকমতো বেছে দিন (ঘণ্টা : মিনিট)');
+let r=attRecord(sid,view.attDate);
+if(action==='in'||action==='present'){
+if(r&&r.out&&r.out<=time&&!confirm('আগের OUT time ('+fmtTimeSec(r.out)+') এই IN time-এর আগে/সমান — OUT মুছে Manual '+(action==='present'?'Present':'IN')+' করবেন?'))return;
+if(!r){r={id:uid(),studentId:sid,date:view.attDate,in:time,out:'',status:'present',presentAt:time,late:isLateFor(st,time)};db.attendance.push(r)}
+else{r.in=time;if(r.out&&r.out<=time){r.out='';r.outAt=''}r.status='present';r.presentAt=time;r.absent=false;r.autoAbsent=false;r.finalAbsent=false;r.absentAt='';r.late=isLateFor(st,time)}
+r.manual=true}
+else if(action==='out'){if(!r||!r.in)return alert('আগে Manual IN / Present করুন, তারপর Manual OUT হবে');
+if(time<=r.in)return alert('OUT time IN time ('+fmtTimeSec(r.in)+')-এর পরে হতে হবে');
+r.out=time;r.outAt=time;r.status='present';r.absent=false;r.manual=true}
+else if(action==='absent'){
+if(r&&(r.in||r.out)&&!confirm(st.name+'-এর IN/OUT আছে। Manual Absent করলে IN/OUT মুছে যাবে। করবেন?'))return;
+if(!r){r={id:uid(),studentId:sid,date:view.attDate,in:'',out:'',status:'absent',absent:true,late:false};db.attendance.push(r)}
+r.in='';r.out='';r.outAt='';r.status='absent';r.absent=true;r.absentAt=time;r.autoAbsent=false;r.finalAbsent=false;r.manual=true;r.late=false}
+else return;
+save();render()}
+function attAutoAbsentDue(st,date){if(!date||date>today())return false;if(new Date(date+'T00:00:00').getDay()===0)return false;
+const tm=studentTimingObj(st);const cutoff=tm&&tm.to?tm.to:(db.settings.absentAfter||'13:00');
+return date<today()||nowTime()>cutoff}
 function attStudentCard(s,admin){const r=attRecord(s.id,view.attDate);
-const status=r&&r.in?`<span class="badge badgeG">✅ Present</span> <span class="badge badgeG">IN ${fmtTimeSec(r.in)}</span>${r.late?' <span class="badge badgeR">Late</span>':''}${r.out?` <span class="badge">OUT ${fmtTimeSec(r.out)}</span> <span class="badge badgeG">${duration(r)}</span>`:' <span class="badge">OUT হয়নি</span>'}`
-:r?`<span class="badge badgeR">❌ Absent${r.finalAbsent?' (Final)':''}${r.autoAbsent?' (Auto)':''}${r.absentAt?' · '+fmtTimeSec(r.absentAt):''}</span>`:'<span class="badge">Not Marked</span>';
-return `<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)} · School ${esc(s.schoolClass)})<br>${status}
-${admin?`<div class="attBtns"><button class="btn btnSm" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','present')">✅ Present</button><button class="btn btnSm" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','in')">➡️ IN</button><button class="btn btnSm btnGold" ${!r||!r.in||r.out?'disabled':''} onclick="markAtt('${s.id}','out')">🚪 OUT</button><button class="btn btnSm btnRed" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','absent')">❌ Absent</button></div>`:''}</div>`}
+const both=r&&r.in&&r.out;
+const status=r&&r.in?`<span class="badge badgeG">✅ Present${both?' (IN+OUT)':''}</span> <span class="badge badgeG">IN ${fmtTimeSec(r.in)}</span>${r.late?' <span class="badge badgeR">Late</span>':''}${r.out?` <span class="badge">OUT ${fmtTimeSec(r.out)}</span> <span class="badge badgeG">${duration(r)}</span>`:' <span class="badge">OUT হয়নি</span>'}${r.manual?' <span class="badge">✋ Manual</span>':''}`
+:r&&r.absent?`<span class="badge badgeR">❌ Absent${r.finalAbsent?' (Final)':''}${r.autoAbsent?' (Auto)':''}${r.absentAt?' · '+fmtTimeSec(r.absentAt):''}</span>${r.manual?' <span class="badge">✋ Manual</span>':''}`
+:attAutoAbsentDue(s,view.attDate)?`<span class="badge badgeR">❌ Absent (Auto) · timing শেষ</span>`
+:'<span class="badge">Not Marked</span>';
+const mtVal=(r&&r.in)?r.in:nowTimeSec();
+return `<div class="card"><div class="attCardTop"><div class="attCardInfo"><b>${esc(s.name)}</b> (${esc(s.year)} · School ${esc(s.schoolClass)})<br>${status}
+${admin?`<div class="attBtns"><button class="btn btnSm" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','present')">✅ Present</button><button class="btn btnSm" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','in')">➡️ IN</button><button class="btn btnSm btnGold" ${!r||!r.in||r.out?'disabled':''} onclick="markAtt('${s.id}','out')">🚪 OUT</button><button class="btn btnSm btnRed" ${r&&r.in?'disabled':''} onclick="markAtt('${s.id}','absent')">❌ Absent</button></div>`:''}</div>
+${admin?`<div class="manualBox"><h4>✋ Manual Box — ${esc(s.name)}</h4><label>Manual Time (নিজে বেছে দিন)</label><input type="time" step="1" id="mt_${s.id}" value="${mtVal}">
+<div class="manualBtns"><button class="btn btnSm" onclick="markAttManual('${s.id}','in')">✋ Manual IN</button><button class="btn btnSm btnGold" onclick="markAttManual('${s.id}','out')">✋ Manual OUT</button><button class="btn btnSm" onclick="markAttManual('${s.id}','present')">✋ Manual Present</button><button class="btn btnSm btnRed" onclick="markAttManual('${s.id}','absent')">✋ Manual Absent</button></div>
+<p style="font-size:12px;margin:6px 0 0">IN + OUT হলে auto <b>Present</b>। IN/OUT কোনোটাই না থাকলে timing শেষে auto <b>Absent</b>।</p></div>`:''}
+</div></div>`}
 function attendanceHTML(admin,scopeYear,scopeList){const scopeYears=Array.isArray(scopeYear)?scopeYear:(scopeYear?[scopeYear]:null);
 const baseList=scopeList||db.students.filter(s=>scopeYears?scopeYears.includes(s.year):(view.attYear==='All'||s.year===view.attYear));
 const groups=attGroups(baseList);const list=view.attTiming&&view.attTiming!=='All'?baseList.filter(s=>attGroupKey(s)===view.attTiming):baseList;
@@ -719,7 +760,7 @@ return `<div class="card"><label>Date</label><input type="date" value="${view.at
 ${scopeYears?`<p><span class="badge badgeG">My Class: ${esc(scopeYears.join(', '))}</span></p>`:`<label>Year</label><select onchange="view.attYear=this.value;view.attTiming='All';render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.attYear?'selected':''}>${y}</option>`).join('')}</select>`}
 <label>Teacher Timing (সময় অনুযায়ী)</label><select onchange="view.attTiming=this.value;render()"><option value="All" ${view.attTiming==='All'?'selected':''}>সব Timing</option>${groups.map(g=>`<option value="${esc(g.key)}" ${view.attTiming===g.key?'selected':''}>${esc(g.teacher)} · ${esc(g.timingLabel)} (${g.students.length} জন)</option>`).join('')}</select>
 <p><span class="badge badgeG">Present ${present}</span> <span class="badge">Late ${late}</span> <span class="badge badgeR">Absent ${absent}</span> <span class="badge">Not Marked ${list.length-present-absent}</span> <span class="badge">Out ${out}</span> <span class="badge">Total ${list.length}</span></p>
-<p style="font-size:13px">🕐 প্রত্যেক teacher-এর timing অনুযায়ী আলাদা list। Present/IN চাপলেই exact time বসবে, OUT চাপলে OUT time বসবে। ক্লাসের একেবারে শেষে <b>Final Absent (বাকি সবাই)</b> চাপলে যারা আসেনি তারা Absent হবে। Timing শেষ হলে auto Absent হবে।${isSun?'<br><b>রবিবার — মক্তব ছুটি, auto Absent হবে না।</b>':''}</p>
+<p style="font-size:13px">🕐 প্রত্যেক teacher-এর timing অনুযায়ী আলাদা list। Present/IN চাপলেই exact time বসবে, OUT চাপলে OUT time বসবে। ক্লাসের একেবারে শেষে <b>Final Absent (বাকি সবাই)</b> চাপলে যারা আসেনি তারা Absent হবে। নামের পাশের <b>✋ Manual Box</b>-এ time বেছে Manual IN/OUT/Present/Absent করা যাবে। IN+OUT হলে auto Present, IN/OUT কোনোটাই না থাকলে timing শেষ হলে auto Absent হবে।${isSun?'<br><b>রবিবার — মক্তব ছুটি, auto Absent হবে না।</b>':''}</p>
 ${admin?`<label>Manual: Admission No / Mobile</label><input id="att_code"><button class="btn2" style="margin-top:6px" onclick="manualAtt()">Mark IN/OUT</button>
 <button class="btn2" onclick="allAtt('present')">সব Present</button> <button class="btn2" onclick="allAtt('out')">সব OUT</button> <button class="btn2" onclick="allAtt('absent')">Final Absent (বাকি সবাই)</button>`:''}</div>`+
 (shownGroups.length?shownGroups.map(g=>{const gr=g.students.map(s=>attRecord(s.id,view.attDate));const gp=gr.filter(r=>r&&r.in).length,ga=gr.filter(r=>r&&!r.in).length,go=gr.filter(r=>r&&r.out).length;const state=timingState(g.timing,view.attDate);
@@ -735,7 +776,7 @@ if(session&&session.role==='teacher'){const t=teacherById(session.id);pool=t?myS
 if(view.attTiming&&view.attTiming!=='All')pool=pool.filter(s=>attGroupKey(s)===view.attTiming);return pool}
 function applyAtt(pool,action){const time=nowTimeSec();pool.forEach(st=>{let r=attRecord(st.id,view.attDate);
 if((action==='present'||action==='in')&&(!r||!r.in)){if(!r)db.attendance.push({id:uid(),studentId:st.id,date:view.attDate,in:time,out:'',status:'present',presentAt:time,late:isLateFor(st,time)});else{r.in=time;r.out='';r.status='present';r.presentAt=time;r.absent=false;r.autoAbsent=false;r.finalAbsent=false;r.absentAt='';r.late=isLateFor(st,time)}}
-if(action==='out'&&r&&r.in&&!r.out){r.out=time;r.outAt=time}
+if(action==='out'&&r&&r.in&&!r.out){r.out=time;r.outAt=time;r.status='present';r.absent=false}
 if(action==='absent'&&(!r||!r.in)){if(!r)db.attendance.push({id:uid(),studentId:st.id,date:view.attDate,in:'',out:'',status:'absent',absent:true,absentAt:time,finalAbsent:true,late:false});else{r.status='absent';r.absent=true;r.absentAt=time;r.finalAbsent=true}}});
 save();render()}
 function groupAtt(encKey,action){const key=decodeURIComponent(encKey);let pool=db.students.filter(st=>attGroupKey(st)===key);
