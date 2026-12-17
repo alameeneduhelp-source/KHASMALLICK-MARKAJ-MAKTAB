@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v15</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v16</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -145,6 +145,13 @@ button:disabled{opacity:.45;filter:grayscale(.4);pointer-events:none}
 .menuBtn{flex:0 0 auto;min-height:44px}
 .tblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
 .routineTable{min-width:540px}
+.autoRoutineNote{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;color:#065f46}
+.autoRoutineCard{border:1.5px solid #cbd5d1;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.autoRoutineCard h4{margin:0 0 6px;font-size:17px}
+.dayChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dayChip{border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.dayChip.holiday{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.routineTime{font-size:17px;font-weight:800;color:#065f46}
 @media(max-width:640px){
  .wrap{padding:10px}.main{padding:10px 10px calc(18px + env(safe-area-inset-bottom))}
  .card{padding:13px;margin:10px 0;border-radius:15px}
@@ -242,9 +249,24 @@ if(sum>=(+st.monthlyFee||0)&&sum>0)return p[p.length-1].date;return ''}
 let _searchTimer=null;
 function searchInput(el){view.search=el.value;clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{const v=view.search,pos=el.selectionStart;render();const n=document.getElementById('searchInput');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(e){}n.scrollIntoView({block:'center'})}},280)}
 function render(){document.body.classList.remove('side-open');db.teachers.forEach(normTeacher);db.teachersPending.forEach(normTeacher);if(session&&session.role==='teacher'&&teacherById(session.id))renderTeacher();else if(session&&(session.role==='admin'||session.role==='developer'))renderAdmin();else if(session&&session.role==='student'&&studentById(session.id))renderStudent();else{session=null;saveSession();renderFront()}}
-function routineHTML(yearFilter){const rows=db.routine.filter(r=>!yearFilter||yearFilter==='All'||(Array.isArray(yearFilter)?yearFilter.includes(r.year):r.year===yearFilter)).sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.from.localeCompare(b.from));
-if(!rows.length)return '<p>এখনো routine যোগ করা হয়নি।</p>';
-return `<div class="tblWrap"><table class="routineTable"><tr><th>Day</th><th>Year</th><th>Time</th><th>Subject</th><th>Teacher</th></tr>${rows.map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.year)}</td><td>${fmtTime(r.from)} – ${fmtTime(r.to)}</td><td>${esc(r.subject)}</td><td>${esc(r.teacher)}</td></tr>`).join('')}</table></div>`}
+const ROUTINE_DAYS=[['Monday','সোমবার'],['Tuesday','মঙ্গলবার'],['Wednesday','বুধবার'],['Thursday','বৃহস্পতিবার'],['Friday','শুক্রবার'],['Saturday','শনিবার']];
+function autoRoutineEntries(filter){filter=filter||{};const out=[],seen=new Set();
+(db.teachers||[]).forEach(t=>{normTeacher(t);if(t.enabled===false)return;if(filter.teacherId&&t.id!==filter.teacherId)return;
+teacherYears(t).forEach(year=>{if(filter.year&&filter.year!=='All'&&!(Array.isArray(filter.year)?filter.year.includes(year):year===filter.year))return;
+teacherTimings(t).forEach(tm=>{if(filter.timingLabel&&timingLabel(tm)!==filter.timingLabel)return;
+const key=[t.id,year,tm.session,tm.from,tm.to].join('|');if(seen.has(key))return;seen.add(key);
+out.push({teacherId:t.id,teacher:t.name,subject:t.subject||'',year,session:tm.session||'',from:tm.from,to:tm.to})})})});
+return out.sort((a,b)=>YEARS.indexOf(a.year)-YEARS.indexOf(b.year)||String(a.from).localeCompare(String(b.from))||a.teacher.localeCompare(b.teacher))}
+function autoRoutineHTML(entries,emptyMsg){if(!entries.length)return `<div class="autoRoutineNote">🗓️ সোমবার–শনিবার ক্লাস · রবিবার মক্তব ছুটি</div><p>${emptyMsg||'এখনো teacher timing যোগ করা হয়নি — teacher-এর timing যোগ করলেই routine auto তৈরি হবে।'}</p>`;
+return `<div class="autoRoutineNote">🗓️ সোমবার–শনিবার প্রতিদিন এই timing-এই ক্লাস হবে · <span style="color:#991b1b">রবিবার মক্তব ছুটি</span></div>`+
+entries.map(e=>`<div class="autoRoutineCard"><h4><span class="badge badgeG">${esc(e.year)}</span> 👨‍🏫 ${esc(e.teacher)}${e.subject?' · '+esc(e.subject):''}</h4><div class="routineTime">🕐 ${esc(e.session)} ${fmtTime(e.from)} – ${fmtTime(e.to)}</div><div class="dayChips">${ROUTINE_DAYS.map(d=>`<span class="dayChip">✓ ${d[1]}</span>`).join('')}<span class="dayChip holiday">রবিবার — ছুটি</span></div></div>`).join('')}
+function manualRoutineRows(filter){filter=filter||{};return (db.routine||[]).filter(r=>r.day!=='Sunday'&&(!filter.year||filter.year==='All'||(Array.isArray(filter.year)?filter.year.includes(r.year):r.year===filter.year))&&(!filter.teacherName||r.teacher===filter.teacherName)).sort((a,b)=>ROUTINE_DAYS.findIndex(d=>d[0]===a.day)-ROUTINE_DAYS.findIndex(d=>d[0]===b.day)||String(a.from).localeCompare(String(b.from)))}
+function manualRoutineHTML(filter){const rows=manualRoutineRows(filter);if(!rows.length)return '';
+return `<h3>আগের Manual Period (সংরক্ষিত আছে)</h3><div class="tblWrap"><table class="routineTable"><tr><th>Day</th><th>Year</th><th>Time</th><th>Subject</th><th>Teacher</th></tr>${rows.map(r=>{const dn=(ROUTINE_DAYS.find(d=>d[0]===r.day)||[r.day,r.day])[1];return `<tr><td>${esc(dn)} (${esc(r.day)})</td><td>${esc(r.year)}</td><td>${fmtTime(r.from)} – ${fmtTime(r.to)}</td><td>${esc(r.subject)}</td><td>${esc(r.teacher)}</td></tr>`}).join('')}</table></div>`}
+function routineHTML(yearFilter){return autoRoutineHTML(autoRoutineEntries({year:yearFilter}))+manualRoutineHTML({year:yearFilter})}
+function teacherRoutineHTML(t){return autoRoutineHTML(autoRoutineEntries({teacherId:t.id}),'আপনার timing এখনো যোগ করা হয়নি — admin-কে বলুন timing যোগ করতে, তাহলেই routine auto তৈরি হবে।')+manualRoutineHTML({teacherName:t.name})}
+function studentRoutineEntries(st){if(st&&st.teacherId){let e=autoRoutineEntries({teacherId:st.teacherId,year:st.year,timingLabel:studentTimingLabel(st)});if(e.length)return e;e=autoRoutineEntries({teacherId:st.teacherId,year:st.year});if(e.length)return e;return autoRoutineEntries({teacherId:st.teacherId})}return autoRoutineEntries({year:st?st.year:'All'})}
+function studentRoutineHTML(st){const t=st&&st.teacherId?teacherById(st.teacherId):null;return autoRoutineHTML(studentRoutineEntries(st),'আপনার teacher-এর timing এখনো যোগ করা হয়নি।')+manualRoutineHTML({year:st?st.year:'All',teacherName:t?t.name:undefined})}
 function renderFront(){const s=db.settings;view.mode='front';
 $('app').innerHTML=`
 <header class="top"><div class="row">${logoHTML(64)}<div><div class="instName">${esc(s.name)}</div><div>${esc(s.tagline||'')}</div></div></div></header>
@@ -266,7 +288,7 @@ ${installBtnHTML()}
 <h2>👨‍🏫 আমাদের শিক্ষকগণ (Our Teachers)</h2>
 ${db.teachers.filter(t=>t.approved!==false).length?`<div class="grid">${db.teachers.filter(t=>t.approved!==false).map(t=>`<div class="card teacherCard">${t.photo?`<img src="${t.photo}">`:`<div class="avatar">${esc((t.name||'?')[0])}</div>`}
 <b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}<a href="tel:${esc(t.phone)}">📞 ${esc(t.phone)}</a><br>${waBtn(t.phone,'শিক্ষককে WhatsApp')}</div>`).join('')}</div>`:'<div class="card">শিক্ষকদের তথ্য শীঘ্রই যোগ করা হবে।</div>'}
-<h2 id="frontRoutine">🗓️ Class Routine</h2><div class="card">${routineHTML('All')}</div>
+<h2 id="frontRoutine">🗓️ Class Routine (সোম–শনি · রবিবার ছুটি)</h2><div class="card">${routineHTML('All')}</div>
 <div class="card" style="text-align:center"><b>যোগাযোগ:</b> জিম্মাদার: ${esc(s.head)} · <a href="tel:${esc(s.headPhone)}">${esc(s.headPhone)}</a> ${waBtn(s.headPhone,'WhatsApp')}${s.phone?` · <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}<br>${esc(s.address||'')}</div>
 </div><div class="wrap" style="padding-top:0"><div class="devAd">📱 এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন <a href="tel:9062340275">📞 9062340275</a><a class="wa" href="https://wa.me/919062340275" target="_blank" rel="noopener">💬 WhatsApp</a></div></div>${devCredit()}`}
 function teacherById(id){return db.teachers.find(t=>t.id===id)}
@@ -297,7 +319,7 @@ function timingsEditorHTML(prefix,timings){timings=timings&&timings.length?timin
 function addTimingRow(prefix){const w=$(prefix+'_timings');if(w)w.insertAdjacentHTML('beforeend',timingRowHTML(prefix))}
 function readTeacherYears(prefix){return [...document.querySelectorAll('.'+prefix+'_yearChk:checked')].map(x=>x.value)}
 function readTeacherTimings(prefix){const rows=[...document.querySelectorAll('.'+prefix+'_timingRow')];const out=[];for(const r of rows){const session=r.querySelector('.tmSession').value,from=r.querySelector('.tmFrom').value,to=r.querySelector('.tmTo').value;if(!from&&!to)continue;if(!from||!to)return null;if(from>=to)return null;out.push({session,from,to})}return out}
-function teacherFormExtraHTML(prefix,t){t=t||{};return `<label>দায়িত্ব (Responsible Year/Class) — একাধিক বাছুন *</label>${yearsCheckHTML(prefix,teacherYears(t))}<label>Class Timing — একাধিক হতে পারে (সকাল/বিকাল/সন্ধ্যা)</label>${timingsEditorHTML(prefix,teacherTimings(t))}`}
+function teacherFormExtraHTML(prefix,t){t=t||{};return `<label>দায়িত্ব (Responsible Year/Class) — একাধিক বাছুন *</label>${yearsCheckHTML(prefix,teacherYears(t))}<label>Class Timing — একাধিক হতে পারে (সকাল/বিকাল/সন্ধ্যা) · এই timing-ই routine হবে: সোমবার–শনিবার, রবিবার ছুটি</label>${timingsEditorHTML(prefix,teacherTimings(t))}`}
 function openLogin(tab){tab=tab||'student';window._loginTab=tab;
 openModal(`<div style="display:flex;justify-content:center">${logoHTML(84)}</div><h2 style="text-align:center;margin:6px 0">Login</h2>
 <div class="loginTabs">
@@ -456,18 +478,18 @@ ${teacherFormExtraHTML('et_'+t.id,t)}<button class="btn btnSm" style="margin:8px
 <label><input type="checkbox" ${t.access.notices?'checked':''} onchange="setTeacherAccess('${t.id}','notices',this.checked)"> Notice</label></div>
 <span class="badge ${t.enabled!==false?'badgeG':'badgeR'}">${t.enabled!==false?'Access চালু':'Access বন্ধ'}</span><br>
 <button class="btn btnSm btnRed" style="margin-top:8px" onclick="if(confirm('Delete teacher?')){db.teachers=db.teachers.filter(x=>x.id!=='${t.id}');save();render()}">Delete</button></div>`}).join('')}
-else if(sec==='routine'){body=`<div class="card"><h3>Add Period</h3>
+else if(sec==='routine'){body=`<div class="card"><h3>🗓️ Routine — Teacher Timing থেকেই Auto</h3><p>আলাদা করে routine বানাতে হবে না। প্রত্যেক teacher যে Year-এর জন্য যে timing দিয়েছেন, সেটাই <b>সোমবার–শনিবার</b> routine; <b>রবিবার মক্তব ছুটি</b>। Teacher timing বদলালেই routine নিজে বদলে যাবে।</p><button class="btn2" onclick="printRoutine()">Download / Print Routine</button>${routineHTML('All')}</div>
+<div class="card"><details><summary style="font-weight:800;cursor:pointer">আগের Manual Period (থাকলে সংরক্ষিত আছে — নতুন করে দরকার নেই)</summary>
+${db.routine.length?db.routine.map(r=>`<div class="card">${esc(r.day)} · ${esc(r.year)} · ${fmtTime(r.from)}–${fmtTime(r.to)} · ${esc(r.subject)} · ${esc(r.teacher)} ${r.day==='Sunday'?'<span class="badge badgeR">রবিবার ছুটি — routine-এ দেখাবে না</span>':''}
+<button class="btn btnSm btnRed" onclick="if(confirm('Delete period?')){db.routine=db.routine.filter(x=>x.id!=='${r.id}');save();render()}">Delete</button></div>`).join(''):'<p>Manual period নেই।</p>'}
+<h3>Optional: Manual Period যোগ করুন</h3>
 <label>Year</label><select id="r_year">${yearOptions()}</select>
-<label>Day</label><select id="r_day">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select>
+<label>Day (সোম–শনি)</label><select id="r_day">${ROUTINE_DAYS.map(d=>`<option value="${d[0]}">${d[1]} (${d[0]})</option>`).join('')}</select>
 <label>From</label><input type="time" id="r_from"><label>To</label><input type="time" id="r_to">
 <label>Subject</label><input id="r_subject">
 <label>Teacher</label><select id="r_teacher">${db.teachers.map(t=>`<option>${esc(t.name)}</option>`).join('')}<option value="__manual">Manual</option></select>
 <input id="r_teacherManual" placeholder="Manual teacher name" style="margin-top:6px">
-<button class="btn" style="margin-top:12px" onclick="addRoutine()">Add Period</button>
-<button class="btn2" onclick="printRoutine()">Download / Print Routine</button></div>
-<div class="card">${routineHTML('All')}</div>`+
-db.routine.map(r=>`<div class="card">${esc(r.day)} · ${esc(r.year)} · ${fmtTime(r.from)}–${fmtTime(r.to)} · ${esc(r.subject)} · ${esc(r.teacher)}
-<button class="btn btnSm btnRed" onclick="if(confirm('Delete period?')){db.routine=db.routine.filter(x=>x.id!=='${r.id}');save();render()}">Delete</button></div>`).join('')}
+<button class="btn" style="margin-top:12px" onclick="addRoutine()">Add Period</button></details></div>`}
 else if(sec==='pdfs'){body=pdfHTML(true)}
 else if(sec==='accounts'){body=accountsHTML()}
 else if(sec==='settings'){const s=db.settings;body=`<div class="card">
@@ -586,12 +608,17 @@ const years=readTeacherYears('t');if(!years.length)return alert('কমপক্
 shrinkPhoto($('t_photo').files[0],photo=>{db.teachers.push(normTeacher({id:uid(),name,phone,photo,subject:$('t_subject').value.trim(),years,year:years[0],timings,approved:true,password:''}));save();render()})}
 function addRoutine(){const r={id:uid(),year:$('r_year').value,day:$('r_day').value,from:$('r_from').value,to:$('r_to').value,subject:$('r_subject').value.trim(),
 teacher:$('r_teacher').value==='__manual'?$('r_teacherManual').value.trim():$('r_teacher').value};
+if(r.day==='Sunday')return alert('রবিবার মক্তব ছুটি — সোমবার–শনিবার বাছুন');
 if(!r.from||!r.to||!r.subject||!r.teacher)return alert('সব তথ্য দিন');
 const overlap=(a,b)=>a.from<b.to&&b.from<a.to;
 const clash=db.routine.find(x=>x.day===r.day&&overlap(x,r)&&x.teacher===r.teacher&&x.year!==r.year);
 if(clash)return alert('এই teacher ওই সময়ে অন্য class-এ আছেন। একই class-এ আলাদা timing হলে চলবে।');
 db.routine.push(r);save();render()}
-function printRoutine(){printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Class Routine</h2>${routineHTML('All')}`)}
+function printRoutine(){let inner,sub='সোমবার–শনিবার · রবিবার মক্তব ছুটি';
+if(session&&session.role==='teacher'&&teacherById(session.id)){const t=teacherById(session.id);inner=teacherRoutineHTML(t);sub+=' · Teacher: '+t.name}
+else if(session&&session.role==='student'&&studentById(session.id)){const st=studentById(session.id);inner=studentRoutineHTML(st);sub+=' · '+st.name+' ('+st.year+')'}
+else inner=routineHTML('All');
+printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Class Routine</h2><p style="text-align:center;font-weight:700">${esc(sub)}</p>${inner}`)}
 async function saveSettings(){const s=db.settings;const _np=$('set_adminPhonePassword').value;if(_np)s.adminPhonePasswordHash=await sha256Hex(_np);['name','tagline','head','headPhone','phone','address','adminEmail','adminPassword','adminPhone','lateAfter','absentAfter'].forEach(k=>s[k]=$('set_'+k).value.trim());
 shrinkPhoto($('set_logo').files[0],photo=>{if(photo)s.logo=photo;save();alert('Settings save হয়েছে');render()})}
 function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='markaz-backup-'+today()+'.json';a.click()}
@@ -761,7 +788,7 @@ else if(sec==='idcards'){body=`<div class="card"><h3>🪪 ID Card Issue — My S
 else if(sec==='feescards'){body=`<div class="card"><h3>💳 Fees Cards — My Students</h3><button class="btn" onclick="printMyFeesCards()">🖨️ সব Fees Card Print করুন</button></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}) · Due <b>${money(dueFor(s))}</b><div class="actBtns"><button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">View</button><button class="btn btnSm" onclick="printFeesCard('${s.id}')">🖨️ Print</button></div></div>`).join(''):'<div class="card">Student নেই।</div>')}
 else if(sec==='notice'){body=`<div class="card"><h3>📢 Notice পাঠান (WhatsApp)</h3><label>Notice-এর লেখা লিখুন *</label><textarea id="notice_text" rows="4" placeholder="e.g. আগামীকাল মক্তব বন্ধ থাকবে। পরশু থেকে নিয়মিত ক্লাস হবে, ইনশাআল্লাহ।">${esc(view.noticeText||'')}</textarea><p style="font-size:13px">নিচে প্রত্যেক student-এর পাশে WhatsApp button চাপলেই ওই অভিভাবকের কাছে notice যাবে (একে একে পাঠাতে হবে)।</p></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''})<br>অভিভাবক: ${esc(s.guardian||'')} · ${esc(guardianPhone(s))}<div class="actBtns"><button class="btn btnSm" onclick="sendNotice('${s.id}')">💬 WhatsApp-এ Notice পাঠান</button>${t.access.fees&&dueFor(s)>0?`<button class="btn btnSm btnGold" onclick="showFeeReminder('${s.id}')">🔔 Fees Reminder (${money(dueFor(s))})</button>`:''}</div></div>`).join(''):'<div class="card">Student নেই।</div>')}
 else if(sec==='password'){body=`<div class="card"><h3>🔑 Change Password</h3><label>Old Password *</label><input id="cp_old" type="password"><label>New Password *</label><input id="cp_pw" type="password"><label>Confirm New Password *</label><input id="cp_pw2" type="password"><button class="btn" style="width:100%;margin-top:14px" onclick="submitChangePassword()">Save New Password</button></div>`}
-else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine</h3>${yearsBadges(t)}${timingsHTML(t)}${routineHTML(teacherYears(t))}</div>`}
+else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine (সোম–শনি · রবিবার ছুটি)</h3><p>আপনার দেওয়া timing-ই আপনার routine।</p>${yearsBadges(t)}${timingsHTML(t)}${teacherRoutineHTML(t)}<button class="btn2" onclick="printRoutine()">Download / Print My Routine</button></div>`}
 $('app').innerHTML=shell(MENU,MENU.find(m=>m[0]===sec)[1],body);
 if(sec==='add')initTeacherAssign('tadm',{year:teacherYears(t)[0],teacherId:t.id})}
 function submitTeacherAdmission(){const t=teacherById(session.id);if(!t)return;normTeacher(t);if(t.enabled===false||!t.access.students)return alert('Student register access বন্ধ আছে — জিম্মাদারের সাথে যোগাযোগ করুন');const st=readStudentForm('tadm');if(!validAssign(st))return;const _at=teacherById(st.teacherId);if(_at&&!teacherYears(_at).includes(st.year))st.year=teacherYears(_at)[0];const fee=$('tadm_fee').value;
@@ -770,7 +797,7 @@ if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
 shrinkPhoto($('tadm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('tadm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();go('students');openModal(`<h3>✅ Admission হয়েছে: ${esc(st.name)}</h3><p>Admission No: <b>${esc(st.admissionNo)}</b> · ${esc(st.year)} · 🕐 ${esc(st.timingLabel)}</p><button class="btn" style="width:100%;margin:6px 0" onclick="showAdmissionForm('${st.id}')">📄 Admission Form Print করুন</button><button class="btn" style="width:100%;margin:6px 0" onclick="showIdCard('${st.id}')">🪪 ID Card Issue করুন</button><button class="btn2" style="width:100%;margin:6px 0" onclick="closeModal()">Close</button>`)})}
 const STUDENT_MENU=[['dashboard','🏠 Dashboard'],['profile','👤 My Profile'],['fees','💰 My Fees'],['feescards','💳 My Fees Card'],['idcards','🪪 My ID Card'],['attendance','✅ My Attendance'],['routine','🗓️ My Routine'],['pdfs','📕 PDF Notes'],['edit','✏️ Request an Edit']];
 function renderStudent(){const s=studentById(session.id);const sec=view.section;let body='';
-if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b></div>
+if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b>${studentTimingLabel(s)?`<br>🗓️ Routine: সোমবার–শনিবার · 🕐 ${esc(studentTimingLabel(s))} · রবিবার ছুটি`:''}</div>
 <div class="grid">${STUDENT_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
 else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
 <table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
@@ -781,7 +808,7 @@ else if(sec==='feescards'){body=`<div class="card"><div style="overflow:auto">${
 else if(sec==='idcards'){body=`<div class="card">${idCardHTML(s)}</div>`;}
 else if(sec==='attendance'){const list=db.attendance.filter(a=>a.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date));
 body=list.length?list.map(r=>`<div class="card">${fmtDate(r.date)} · ${r.in?('IN '+fmtTime(r.in)+(r.late?' <span class="badge badgeR">Late</span>':'')+(r.out?' · OUT '+fmtTime(r.out):'')):'<span class="badge badgeR">Absent</span>'}</div>`).join(''):'<div class="card">Attendance record নেই।</div>'}
-else if(sec==='routine'){body=`<div class="card">${routineHTML(s.year)}<button class="btn2" onclick="printRoutine()">Download / Print</button></div>`}
+else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine (সোম–শনি · রবিবার ছুটি)</h3><p>${esc(s.year)}${studentTeacherName(s)?' · 👨‍🏫 '+esc(studentTeacherName(s)):''}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''}</p>${studentRoutineHTML(s)}<button class="btn2" onclick="printRoutine()">Download / Print</button></div>`}
 else if(sec==='pdfs'){body=pdfHTML(false)}
 else if(sec==='edit'){body=`<div class="card"><p>নিজের তথ্য বদলাতে প্রতিষ্ঠানকে WhatsApp-এ জানান।</p>
 <label>কোন অংশ বদলাতে চান?</label><input id="edit_what" placeholder="e.g. Mobile number">
