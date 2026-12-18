@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v30 (Short Fees Reminder — অল্প লাইনে সুন্দর বাংলা)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v31 (Direct Install — এক চাপেই ইনস্টল)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -9,6 +9,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Markaz Maktab">
+<script>
+/* v31: capture install prompt at the very start so it is never missed */
+window.__markazInstallPrompt=null;window.__markazInstalled=false;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__markazInstallPrompt=e;try{window.dispatchEvent(new Event('markaz-install-ready'))}catch(_){}});
+window.addEventListener('appinstalled',function(){window.__markazInstallPrompt=null;window.__markazInstalled=true;try{window.dispatchEvent(new Event('markaz-installed'))}catch(_){}});
+</script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:none;pointer-events:none}html,body{margin:0;padding:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#f3f6f4;color:#12312a;overflow-x:hidden}
 a{color:#047857}button{font-family:inherit;cursor:pointer}
@@ -351,7 +357,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=30;
+const APP_VERSION=31;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -1302,25 +1308,42 @@ if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(k)&&!inp(e))e.preventDefault()
 const warn=document.createElement('div');warn.id='dtWarn';warn.textContent='⚠️ এই অ্যাপের code copy করা নিষেধ। App Developer: Mahamudul Hasan Asif · 9062340275';document.body.appendChild(warn);
 setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();try{autoMarkAbsent()}catch(e){}setInterval(()=>{try{const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(autoMarkAbsent()&&!typing&&!document.getElementById('modal').classList.contains('open'))render()}catch(e){}},60000);render();try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
 
-/* v10 PWA install */
-let _deferredInstall=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferredInstall=e;document.querySelectorAll('.installBtn').forEach(b=>b.style.display='inline-flex')});
-window.addEventListener('appinstalled',()=>{_deferredInstall=null;document.querySelectorAll('.installWrap').forEach(w=>w.style.display='none')});
+/* v31 direct install — one tap, no instructions */
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
-function installBtnHTML(dark){if(isStandalone())return '';return `<div class="installWrap"><button class="installBtn" onclick="installApp()">📲 অ্যাপ ইনস্টল করুন</button><div class="installNote" ${dark?'style="color:#065f46"':''}>মোবাইলে ইনস্টল করে হোম স্ক্রিন থেকে সরাসরি খুলুন</div></div>`}
-async function installApp(){
- if(isStandalone()){alert('অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে।');return}
- if(_deferredInstall){_deferredInstall.prompt();try{const r=await _deferredInstall.userChoice;if(r&&r.outcome==='accepted'){_deferredInstall=null;document.querySelectorAll('.installWrap').forEach(w=>w.style.display='none')}}catch(e){}return}
- openModal(`<h2 style="text-align:center">📲 অ্যাপ ইনস্টল করুন</h2>
- <p style="font-size:16px;line-height:1.7">মোবাইলে ইনস্টল করতে নিচের ধাপগুলো করুন:</p>
- <ol style="font-size:16px;line-height:1.9;text-align:left">
- <li>Chrome ব্রাউজারে এই পেজটি খুলুন</li>
- <li>উপরে ডানদিকে <b>⋮ (তিনটি বিন্দু)</b> চাপুন</li>
- <li><b>Install app</b> অথবা <b>Add to Home screen</b> চাপুন</li>
- <li><b>Install / Add</b> চাপলেই মোবাইলে ইনস্টল হয়ে যাবে</li>
- <li>হোম স্ক্রিনের আইকন থেকে অ্যাপটি খুলুন</li></ol>
- <p style="font-size:14px;color:#555">iPhone হলে: Safari-তে Share (⬆️) চাপুন → <b>Add to Home Screen</b> চাপুন।</p>
- <button class="btn" style="width:100%" onclick="closeModal()">ঠিক আছে</button>`);
+function installBtnHTML(dark){
+ if(isStandalone()||window.__markazInstalled)return `<div class="installWrap"><button class="installBtn" disabled style="opacity:.85;cursor:default">✅ অ্যাপ ইনস্টল করা আছে</button></div>`;
+ return `<div class="installWrap"><button class="installBtn" onclick="installApp(this)">📲 সরাসরি ইনস্টল করুন</button><div class="installNote" ${dark?'style="color:#065f46"':''}>এক চাপেই ফোনে ইনস্টল হয়ে যাবে</div></div>`}
+function refreshInstallBtns(){
+ document.querySelectorAll('.installWrap').forEach(w=>{
+  if(isStandalone()||window.__markazInstalled){w.innerHTML='<button class="installBtn" disabled style="opacity:.85;cursor:default">✅ অ্যাপ ইনস্টল করা আছে</button>'}
+  else{const b=w.querySelector('.installBtn');if(b&&!b.disabled)b.innerHTML='📲 সরাসরি ইনস্টল করুন'}})}
+window.addEventListener('markaz-install-ready',refreshInstallBtns);
+window.addEventListener('markaz-installed',refreshInstallBtns);
+async function runInstallPrompt(){
+ const p=window.__markazInstallPrompt;if(!p)return false;
+ window.__markazInstallPrompt=null;
+ try{p.prompt();const r=await p.userChoice;
+  if(r&&r.outcome==='accepted'){window.__markazInstalled=true;refreshInstallBtns()}
+  return true}catch(e){return false}}
+async function installApp(btn){
+ if(isStandalone()||window.__markazInstalled){refreshInstallBtns();return}
+ if(await runInstallPrompt())return;
+ /* prompt may arrive a moment after load — wait briefly, still one tap for the user */
+ const old=btn?btn.innerHTML:'';
+ if(btn){btn.disabled=true;btn.innerHTML='⏳ ইনস্টল তৈরি হচ্ছে…'}
+ const t0=Date.now();
+ while(Date.now()-t0<3000){
+  await new Promise(r=>setTimeout(r,200));
+  if(window.__markazInstallPrompt){if(btn){btn.disabled=false;btn.innerHTML=old}await runInstallPrompt();return}}
+ if(btn){btn.disabled=false;btn.innerHTML=old||'📲 সরাসরি ইনস্টল করুন'}
+ /* No prompt in this browser (e.g. WhatsApp/Facebook in-app browser):
+    open the same page directly in Chrome on Android, where one tap installs. No instruction screen. */
+ const ua=navigator.userAgent||'';
+ if(/Android/i.test(ua)&&!/CriOS/i.test(ua)){
+  const url=location.href.split('#')[0];
+  location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+  return}
+ alert('এই ব্রাউজারে সরাসরি ইনস্টল হচ্ছে না। Chrome ব্রাউজারে এই পেজটি খুলে আবার “সরাসরি ইনস্টল করুন” চাপলেই এক চাপে ইনস্টল হবে।');
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script></body></html>
