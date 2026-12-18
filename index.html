@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v28 (Fees Reminder + Receipt WhatsApp Share)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v30 (Short Fees Reminder — অল্প লাইনে সুন্দর বাংলা)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -351,129 +351,225 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,
-ensureUI(){let el=document.getElementById('syncBadge');
- if(!el){el=document.createElement('div');el.id='syncBadge';
-  el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9998;max-width:52vw;background:rgba(6,60,40,.94);color:#fff;font-size:12px;line-height:1.35;padding:7px 10px;border-radius:14px;pointer-events:none;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.35)';
-  document.body.appendChild(el)}
- let btn=document.getElementById('forceSyncBtn');
- if(!btn){btn=document.createElement('button');btn.id='forceSyncBtn';btn.type='button';
-  btn.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;background:linear-gradient(135deg,#0a7a4b,#065f46);color:#fff;border:2px solid #fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:16px;cursor:pointer;font-family:inherit;box-shadow:0 3px 14px rgba(0,0,0,.4);touch-action:manipulation';
-  btn.textContent='☁️ এখনই Sync করুন';
-  btn.onclick=()=>{try{CloudSync.forceSync()}catch(e){}};
-  document.body.appendChild(btn)}
- try{document.body.style.paddingBottom='96px'}catch(e){}
- return{el,btn}},
-setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';
- try{const{el,btn}=this.ensureUI();
-  const cnt=(typeof db!=='undefined'&&db&&db.students)?db.students.length:0;
-  const tm=this.lastOk?new Date(this.lastOk).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
-  el.textContent=st==='saving'?'⏳ Sync হচ্ছে… অপেক্ষা করুন, app বন্ধ করবেন না'
-   :st==='saved'?'✅ Sync হয়েছে — মোট '+cnt+' student cloud-এ safe'+(tm?' ('+tm+')':'')+'. Admin এখন দেখতে পাবেন'
-   :st==='offline'?'⚠️ Sync হয়নি — internet check করে ডানদিকের Sync বোতাম আবার চাপুন। Data এই phone-এ safe আছে, data clear করবেন না'
-   :'☁️ ডানদিকের Sync বোতাম চাপলেই এই phone-এর সব data cloud-এ যাবে';
-  el.style.background=st==='offline'?'rgba(150,55,0,.96)':'rgba(6,60,40,.94)';
-  btn.disabled=(st==='saving');
-  btn.textContent=st==='saving'?'⏳ Sync হচ্ছে…':'☁️ এখনই Sync করুন';
-  btn.style.opacity=st==='saving'?'.75':'1'}catch(e){}},
-async forceSync(){if(!this.enabled){alert('⚠️ Cloud sync চালু নেই — জিম্মাদারকে জানান');return false}
- if(this.busy)return false;
- this.dirty=true;
- const ok=await this.pushNow();
- const cnt=(db&&db.students)?db.students.length:0;
- if(ok||this.state==='saved'){alert('✅ Sync হয়েছে!\n\nমোট '+cnt+' student এখন cloud-এ safe।\nAdmin (জিম্মাদার) এখন সব student দেখতে পাবেন।');try{render()}catch(e){}return true}
- alert('⚠️ Sync হয়নি।\n\nInternet চালু আছে কিনা check করে আবার “☁️ এখনই Sync করুন” বোতাম চাপুন।\nData এই phone-এই safe আছে — app-এর data clear করবেন না, phone বদলাবেন না।'+(this.lastErr?'\n\nকারণ: '+this.lastErr:''));
- return false},
-async auth(force){if(this.token&&!force)return this.token;
- const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
- const j=await r.json().catch(()=>({}));if(!j.idToken)throw new Error('auth '+r.status);this.token=j.idToken;return this.token},
-async req(url,opts){opts=opts||{};let t=await this.auth();
- const go=()=>fetch(url,Object.assign({},opts,{headers:Object.assign({},opts.headers||{},{Authorization:'Bearer '+t})}));
- let r=await go();if(r.status===401){t=await this.auth(true);r=await go()}return r},
-docUrl(i){return `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_${i}`},
-async fetchRemote(){ // returns {db,gen,n} | null (cloud empty) ; THROWS on any doubt — caller must never overwrite then
- const r0=await this.req(this.docUrl(0));
- if(r0.status===404)return null;
- if(!r0.ok)throw new Error('fetch '+r0.status);
- const j0=await r0.json();const f0=j0.fields||{};
- const n=+((f0.n||{}).integerValue||0);if(!n||n>60)throw new Error('bad chunk count');
- const gen=(f0.gen||{}).stringValue||null,sum=(f0.sum||{}).stringValue||null;
- const parts=[(f0.d||{}).stringValue];
- for(let i=1;i<n;i++){const r=await this.req(this.docUrl(i));
-  if(!r.ok)throw new Error('chunk '+i+' missing');
-  const f=(await r.json()).fields||{};
-  if(+((f.n||{}).integerValue||0)!==n)throw new Error('mixed chunks');
-  const g=(f.gen||{}).stringValue||null;
-  if(gen&&g!==gen)throw new Error('mixed generation');
-  if(!gen&&g)throw new Error('mixed generation');
-  parts[i]=(f.d||{}).stringValue;if(typeof parts[i]!=='string')throw new Error('chunk '+i+' empty')}
- const str=parts.join('');
- if(sum&&syncHash(str)!==sum)throw new Error('checksum mismatch');
- const remote=JSON.parse(str);
- if(!remote||!remote.settings||!Array.isArray(remote.students))throw new Error('bad remote shape');
- return{db:remote,gen,n}},
-push(){if(!this.enabled)return;this.dirty=true;clearTimeout(this.timer);
- this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
-async cleanupStale(n,gen){let misses=0;
- for(let i=n;i<n+20&&misses<3;i++){try{const r=await this.req(this.docUrl(i));
-  if(r.status===404){misses++;continue}if(!r.ok){misses++;continue}misses=0;
-  const f=(await r.json()).fields||{};const g=(f.gen||{}).stringValue||null;
-  if(g!==gen)await this.req(this.docUrl(i),{method:'DELETE'})}catch(e){misses++}}},
-async pushNow(){this._lastPushOk=false;if(!this.enabled)return false;
- if(this.busy){this.dirty=true;return false}
- this.busy=true;this.setState('saving');
- try{let attempt=0;
-  while(true){attempt++;
-   let remote=null;
-   try{remote=await this.fetchRemote()}
-   catch(e){ // NEVER overwrite cloud when we could not read it
-     this.setState('offline',e.message);this.dirty=true;
-     clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000);return false}
-   if(remote)db=mergeDB(remote.db);
-   db.updatedAt=Math.max(Date.now(),+db.updatedAt||0);
-   const str=JSON.stringify(db);const gen=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-   const sum=syncHash(str);const chunks=[];
-   for(let i=0;i<str.length;i+=180000)chunks.push(str.slice(i,i+180000));
-   let writeOk=true;
-   for(let i=0;i<chunks.length;i++){
-     const r=await this.req(this.docUrl(i),{method:'PATCH',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({fields:{n:{integerValue:String(chunks.length)},i:{integerValue:String(i)},
-         gen:{stringValue:gen},sum:{stringValue:sum},d:{stringValue:chunks[i]}}})});
-     if(!r.ok){writeOk=false;break}}
-   if(!writeOk){if(attempt>=3)throw new Error('write failed');
+const APP_VERSION=30;
+const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
+ addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
+ loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
+ counts(){const c={students:0,teachers:0,pending:0,payments:0};try{c.students=db.students.length;c.teachers=db.teachers.length;c.pending=db.pending.length;c.payments=db.payments.length}catch(e){}return c},
+ diagReport(){const c=this.counts();const lc=this.lastCloud;
+  const lines=['KHASMALLICK MARKAJ — Sync Report',
+   'App version: v'+APP_VERSION,
+   'সময়: '+new Date().toLocaleString('en-GB'),
+   'Internet (browser): '+(navigator.onLine?'online':'offline'),
+   'ঠিকানা: '+location.origin+location.pathname,
+   'এই phone-এ: Student '+c.students+', Teacher '+c.teachers+', Pending '+c.pending+', Payment '+c.payments,
+   'Cloud-এ (শেষ জানা): '+(lc?('Student '+lc.students+', Teacher '+lc.teachers+' ('+new Date(lc.at).toLocaleTimeString('en-GB')+')'):'এখনো জানা যায়নি'),
+   'শেষ সফল Sync: '+(this.lastOk?new Date(this.lastOk).toLocaleString('en-GB'):'এই session-এ হয়নি'),
+   'অবস্থা: '+this.state+(this.lastErr?' | শেষ error: '+this.lastErr:''),
+   '--- Sync log (শেষ '+Math.min(this.log.length,12)+'টা) ---'];
+  this.log.slice(-12).forEach(x=>lines.push(new Date(x.t).toLocaleTimeString('en-GB')+' '+(x.ok?'✅':'⚠️')+' '+x.step+(x.detail?' — '+x.detail:'')));
+  return lines.join('\n')},
+ showDiag(){const rep=this.diagReport();
+  if(typeof openModal==='function'){openModal(`<h3>☁️ Sync অবস্থা ও Report</h3>
+   <p style="font-size:14px">Sync না হলে নিচের <b>WhatsApp-এ Report পাঠান</b> বোতাম চাপুন — আসল কারণটা আমরা দেখতে পাব। Data এই phone-এ safe আছে, <b>data clear করবেন না</b>।</p>
+   <pre style="white-space:pre-wrap;word-break:break-word;background:#f3f7f4;border:1px solid #cfe3d6;border-radius:10px;padding:10px;font-size:12.5px;max-height:46vh;overflow:auto">${esc(rep)}</pre>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="CloudSync.forceSync()">☁️ আবার Sync করুন</button>
+   <button class="btn" style="width:100%;margin-top:8px;background:#128C7E" onclick="CloudSync.waDiag()">💬 WhatsApp-এ Report পাঠান</button>
+   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.copyDiag()">📋 Report Copy করুন</button>
+   <button class="btn2" style="width:100%;margin-top:8px" onclick="downloadBackup()">⬇️ এই Phone-এর Full Backup Download করুন</button>
+   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.checkUpdate(true)">🔄 নতুন Version আছে কিনা Check করুন</button>`)}
+  else alert(rep)},
+ copyDiag(){const txt=this.diagReport();const done=()=>alert('✅ Sync Report copy হয়েছে — WhatsApp-এ paste করে পাঠান');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>this._copyFallback(txt,done));
+  else this._copyFallback(txt,done)},
+ _copyFallback(txt,done){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alert(txt)}ta.remove()},
+ waDiag(){window.open('https://wa.me/919062340275?text='+encodeURIComponent(this.diagReport()),'_blank')},
+ ensureUI(){let el=document.getElementById('syncBadge');
+  if(!el){el=document.createElement('div');el.id='syncBadge';
+   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9998;max-width:52vw;background:rgba(6,60,40,.94);color:#fff;font-size:12px;line-height:1.35;padding:7px 10px;border-radius:14px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.35)';
+   el.title='Sync অবস্থা দেখুন';el.onclick=()=>{try{CloudSync.showDiag()}catch(e){}};
+   document.body.appendChild(el)}
+  let btn=document.getElementById('forceSyncBtn');
+  if(!btn){btn=document.createElement('button');btn.id='forceSyncBtn';btn.type='button';
+   btn.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;background:linear-gradient(135deg,#0a7a4b,#065f46);color:#fff;border:2px solid #fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:16px;cursor:pointer;font-family:inherit;box-shadow:0 3px 14px rgba(0,0,0,.4);touch-action:manipulation';
+   btn.textContent='☁️ এখনই Sync করুন';
+   btn.onclick=()=>{try{CloudSync.forceSync()}catch(e){}};
+   document.body.appendChild(btn)}
+  try{document.body.style.paddingBottom='96px'}catch(e){}
+  return{el,btn}},
+ setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';
+  try{const{el,btn}=this.ensureUI();
+   const cnt=this.counts().students;
+   const tm=this.lastOk?new Date(this.lastOk).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+   el.textContent=st==='saving'?'⏳ Sync হচ্ছে… অপেক্ষা করুন, app বন্ধ করবেন না'
+    :st==='saved'?'✅ Sync হয়েছে (v'+APP_VERSION+') — মোট '+cnt+' student cloud-এ safe'+(tm?' ('+tm+')':'')+'. Admin এখন দেখতে পাবেন'
+    :st==='offline'?'⚠️ Sync হয়নি (v'+APP_VERSION+') — এখানে চাপ দিয়ে কারণ দেখুন / Report পাঠান। Data এই phone-এ safe, data clear করবেন না'
+    :'☁️ v'+APP_VERSION+' · ডানদিকের Sync বোতাম চাপলেই এই phone-এর সব data cloud-এ যাবে';
+   el.style.background=st==='offline'?'rgba(150,55,0,.96)':'rgba(6,60,40,.94)';
+   btn.disabled=(st==='saving');
+   btn.textContent=st==='saving'?'⏳ Sync হচ্ছে…':'☁️ এখনই Sync করুন';
+   btn.style.opacity=st==='saving'?'.75':'1'}catch(e){}},
+ async forceSync(){if(!this.enabled){alert('⚠️ Cloud sync চালু নেই — জিম্মাদারকে জানান');return false}
+  let waited=0;while(this.busy&&waited<45000){await new Promise(r=>setTimeout(r,500));waited+=500}
+  this.dirty=true;this.addLog('forceSync শুরু',true,'local student '+this.counts().students);
+  const ok=await this.pushNow();
+  const cnt=this.counts().students;
+  if(ok||this.state==='saved'){alert('✅ Sync হয়েছে!\n\nমোট '+cnt+' student এখন cloud-এ safe।\nAdmin (জিম্মাদার) এখন সব student দেখতে পাবেন।');try{render()}catch(e){}return true}
+  this.checkUpdate(false);
+  this.showDiag();
+  return false},
+ async fetchT(url,opts,ms){const ctl=('AbortController' in window)?new AbortController():null;
+  const to=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},ms||25000):null;
+  try{return await fetch(url,Object.assign({},opts||{},ctl?{signal:ctl.signal}:{}))}
+  catch(e){throw new Error((e&&e.name==='AbortError')?'সময় শেষ (timeout) — internet ধীর/বন্ধ':('network: '+((e&&e.message)||e)))}
+  finally{if(to)clearTimeout(to)}},
+ async errDetail(r){try{const j=await r.clone().json();const m=(j.error&&(j.error.message||j.error.status))||j.message||'';return m?(' — '+String(m).slice(0,180)):''}catch(e){return ''}},
+ async auth(force){if(this.token&&!force)return this.token;
+  const r=await this.fetchT('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+  const j=await r.json().catch(()=>({}));
+  if(!j.idToken){const d=(j.error&&j.error.message)?(' — '+String(j.error.message).slice(0,180)):(await this.errDetail(r));
+   const hint=(r.status===403)?' (এই ঠিকানা থেকে cloud অনুমতি নেই — official link থেকে app খুলুন: alameeneduhelp-source.github.io/KHASMALLICK-MARKAJ-MAKTAB)':'';
+   throw new Error('auth '+r.status+d+hint)}
+  this.token=j.idToken;return this.token},
+ async req(url,opts){opts=opts||{};let t=await this.auth();let refreshed=false;
+  for(let attempt=1;attempt<=4;attempt++){
+   const go=()=>this.fetchT(url,Object.assign({},opts,{headers:Object.assign({},opts.headers||{},{Authorization:'Bearer '+t})}));
+   let r;try{r=await go()}catch(e){if(attempt>=3)throw e;await new Promise(x=>setTimeout(x,1200*attempt));continue}
+   if(r.status===401&&!refreshed){refreshed=true;t=await this.auth(true);continue}
+   if((r.status===429||r.status>=500)&&attempt<4){this.addLog('cloud ব্যস্ত, আবার চেষ্টা',false,'HTTP '+r.status);await new Promise(x=>setTimeout(x,2000*attempt));continue}
+   return r}},
+ docUrl(i){return `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_${i}`},
+ integrityErr(msg){const e=new Error(msg);e.integrity=true;return e},
+ async fetchRemoteOnce(){ // {db,gen,n} | null ; THROWS on any doubt — caller must never blind-overwrite
+  const r0=await this.req(this.docUrl(0));
+  if(r0.status===404)return null;
+  if(!r0.ok)throw new Error('fetch '+r0.status+(await this.errDetail(r0)));
+  const j0=await r0.json();const f0=j0.fields||{};
+  const n=+((f0.n||{}).integerValue||0);if(!n||n>60)throw this.integrityErr('bad chunk count');
+  const gen=(f0.gen||{}).stringValue||null,sum=(f0.sum||{}).stringValue||null;
+  const parts=[(f0.d||{}).stringValue];
+  if(typeof parts[0]!=='string')throw this.integrityErr('chunk 0 empty');
+  for(let i=1;i<n;i++){const r=await this.req(this.docUrl(i));
+   if(!r.ok)throw this.integrityErr('chunk '+i+' missing (HTTP '+r.status+')');
+   const f=(await r.json()).fields||{};
+   if(+((f.n||{}).integerValue||0)!==n)throw this.integrityErr('mixed chunks');
+   const g=(f.gen||{}).stringValue||null;
+   if(gen&&g!==gen)throw this.integrityErr('mixed generation');
+   if(!gen&&g)throw this.integrityErr('mixed generation');
+   parts[i]=(f.d||{}).stringValue;if(typeof parts[i]!=='string')throw this.integrityErr('chunk '+i+' empty')}
+  const str=parts.join('');
+  if(sum&&syncHash(str)!==sum)throw this.integrityErr('checksum mismatch');
+  let remote;try{remote=JSON.parse(str)}catch(e){throw this.integrityErr('cloud data parse হয়নি')}
+  if(!remote||!remote.settings||!Array.isArray(remote.students))throw this.integrityErr('bad remote shape');
+  this.lastCloud={students:remote.students.length,teachers:(remote.teachers||[]).length,gen:gen,at:Date.now()};
+  return{db:remote,gen,n}},
+ async fetchRemote(){let lastErr=null;
+  for(let a=1;a<=3;a++){try{return await this.fetchRemoteOnce()}
+   catch(e){lastErr=e;if(!e.integrity)throw e;
+    if(a<3){this.addLog('cloud অর্ধেক-লেখা মনে হচ্ছে, অপেক্ষা করে আবার পড়ছি',false,e.message);await new Promise(x=>setTimeout(x,1800*a))}}}
+  throw lastErr},
+ async quarantine(reason){ // preserve unreadable cloud fragments before unblocking sync — nothing is destroyed
+  const ts=Date.now();let saved=0;
+  for(let i=0;i<12;i++){const r=await this.req(this.docUrl(i));
+   if(r.status===404){if(i===0)return false;break}
+   if(!r.ok)throw new Error('quarantine read '+r.status);
+   const f=(await r.json()).fields||{};
+   const body={fields:{at:{integerValue:String(ts)},reason:{stringValue:String(reason).slice(0,200)},
+     idx:{integerValue:String(i)},n:{integerValue:String(+((f.n||{}).integerValue||0))},
+     gen:{stringValue:(f.gen||{}).stringValue||''},d:{stringValue:(f.d||{}).stringValue||''}}};
+   const url=`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/appdata/markaz_quarantine_${ts}_${i}`;
+   const w=await this.req(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   if(!w.ok)throw new Error('quarantine write '+w.status+(await this.errDetail(w)));
+   saved++}
+  this.addLog('নষ্ট/অর্ধেক cloud data quarantine-এ সংরক্ষণ',true,saved+' chunk, কারণ: '+reason);
+  return saved>0},
+ push(){if(!this.enabled)return;this.dirty=true;clearTimeout(this.timer);
+  this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
+ async cleanupStale(n,gen){let misses=0;
+  for(let i=n;i<n+20&&misses<3;i++){try{const r=await this.req(this.docUrl(i));
+   if(r.status===404){misses++;continue}if(!r.ok){misses++;continue}misses=0;
+   const f=(await r.json()).fields||{};const g=(f.gen||{}).stringValue||null;
+   if(g!==gen)await this.req(this.docUrl(i),{method:'DELETE'})}catch(e){misses++}}},
+ async pushNow(){this._lastPushOk=false;if(!this.enabled)return false;
+  if(this.busy){this.dirty=true;return false}
+  this.busy=true;this.setState('saving');
+  try{let attempt=0;
+   while(true){attempt++;
+    let remote=null;
+    try{remote=await this.fetchRemote()}
+    catch(e){
+     if(e.integrity){ // unreadable cloud must not deadlock sync forever: quarantine fragments, then push merged local
+      try{await this.quarantine(e.message);remote=null}
+      catch(qe){this.setState('offline',e.message+' | quarantine হয়নি: '+qe.message);this.addLog('sync আটকে গেছে',false,this.lastErr);this.dirty=true;
+       clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),30000);return false}}
+     else{this.setState('offline',e.message);this.addLog('cloud পড়া যায়নি, overwrite করা হয়নি',false,e.message);this.dirty=true;
+      clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000);return false}}
+    if(remote){const before=db.students.length;db=mergeDB(remote.db);
+     this.addLog('cloud পড়া হয়েছে',true,'cloud student '+remote.db.students.length+', এই phone '+before+', merge-এর পর '+db.students.length)}
+    db.updatedAt=Math.max(Date.now(),+db.updatedAt||0);
+    const str=JSON.stringify(db);const gen=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const sum=syncHash(str);const chunks=[];
+    for(let i=0;i<str.length;i+=120000)chunks.push(str.slice(i,i+120000));
+    let writeErr='';
+    for(let i=0;i<chunks.length;i++){
+      const r=await this.req(this.docUrl(i),{method:'PATCH',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({fields:{n:{integerValue:String(chunks.length)},i:{integerValue:String(i)},
+          gen:{stringValue:gen},sum:{stringValue:sum},d:{stringValue:chunks[i]}}})});
+      if(!r.ok){writeErr='write chunk '+i+' HTTP '+r.status+(await this.errDetail(r));break}}
+    if(writeErr){this.addLog('cloud-এ লেখা যায়নি',false,writeErr);
+     if(attempt>=3)throw new Error(writeErr);
      await new Promise(r=>setTimeout(r,1500*attempt));continue}
-   // read-back verify: our generation must be what cloud now holds
-   let back=null;try{back=await this.fetchRemote()}catch(e){back=null}
-   if(back&&back.gen===gen){
-     if(remote&&chunks.length<remote.n||!this._cleaned){await this.cleanupStale(chunks.length,gen);this._cleaned=true}
-     try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
-     this.dirty=false;this.lastOk=Date.now();this.setState('saved');this._lastPushOk=true;break}
-   if(attempt>=3){ // someone else wrote meanwhile: merge theirs in, keep dirty, retry soon
-     if(back)db=mergeDB(back.db);
-     try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
-     this.dirty=true;clearTimeout(this.timer);
-     this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),5000);break}
-   await new Promise(r=>setTimeout(r,800*attempt))}
- }catch(e){this.setState('offline',e.message);this.dirty=true;
-   clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000)}
- finally{this.busy=false;
-   if(this.pullQueued){this.pullQueued=false;this.pull().catch(()=>{})}
-   else if(this.dirty&&this.state==='saved')this.push()}
-  return this._lastPushOk},
-async pull(){if(!this.enabled)return;
- if(this.busy){this.pullQueued=true;return}
- try{const remote=await this.fetchRemote();if(!remote){if(this.dirty)this.push();return}
-  const merged=mergeDB(remote.db);
-  const recovered=merged.students.length>remote.db.students.length||merged.teachers.length>remote.db.teachers.length||merged.pending.length>remote.db.pending.length||merged.payments.length>remote.db.payments.length;
-  db=merged;try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
-  const _ae=document.activeElement;
-  if(!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
-  if(recovered||this.dirty)this.push();else this.setState('saved');
- }catch(e){this.setState('offline',e.message)}}};
-setInterval(()=>{try{CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},30000);
+    let back=null;try{back=await this.fetchRemote()}catch(e){back=null;this.addLog('read-back পড়া যায়নি',false,e.message)}
+    if(back&&back.gen===gen){
+      if((remote&&chunks.length<remote.n)||!this._cleaned){await this.cleanupStale(chunks.length,gen);this._cleaned=true}
+      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+      this.dirty=false;this.lastOk=Date.now();this.setState('saved');this._lastPushOk=true;
+      this.addLog('sync সফল',true,'মোট student '+db.students.length);break}
+    if(attempt>=3){
+      if(back)db=mergeDB(back.db);
+      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+      this.dirty=true;this.addLog('অন্য device একসাথে লিখেছে, merge করে আবার পাঠাব',false,'');
+      clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),5000);break}
+    await new Promise(r=>setTimeout(r,800*attempt))}
+  }catch(e){this.setState('offline',e.message);this.addLog('sync fail',false,e.message);this.dirty=true;
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000)}
+  finally{this.busy=false;
+    if(this.pullQueued){this.pullQueued=false;this.pull().catch(()=>{})}
+    else if(this.dirty&&this.state==='saved')this.push()}
+   return this._lastPushOk},
+ async pull(){if(!this.enabled)return;
+  if(this.busy){this.pullQueued=true;return}
+  try{const remote=await this.fetchRemote();if(!remote){if(this.dirty)this.push();return}
+   const remoteIds=new Set(remote.db.students.map(x=>x.id));
+   const localExtra=db.students.some(x=>!remoteIds.has(x.id));
+   const merged=mergeDB(remote.db);
+   const recovered=localExtra||merged.students.length>remote.db.students.length||merged.teachers.length>remote.db.teachers.length||merged.pending.length>remote.db.pending.length||merged.payments.length>remote.db.payments.length;
+   db=merged;try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+   const _ae=document.activeElement;
+   if(!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
+   if(recovered||this.dirty)this.push();else this.setState('saved');
+  }catch(e){this.setState('offline',e.message);this.addLog('pull fail',false,e.message)}},
+ async checkUpdate(manual){try{
+   if(!/^https?:$/.test(location.protocol)&&!window.__allowVersionCheck){if(manual)alert('Version check শুধু online link-এ হয়');return false}
+   if('serviceWorker' in navigator){try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}}
+   const r=await this.fetchT(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'},15000);
+   const txt=await r.text();const m=txt.match(/— v(\d+) \(/);const latest=m?+m[1]:0;
+   this.addLog('version check',true,'এই phone v'+APP_VERSION+', live v'+(latest||'?'));
+   if(latest>APP_VERSION){this.showUpdateBanner(latest);return true}
+   if(manual)alert('✅ আপনি সবচেয়ে নতুন version-এই আছেন (v'+APP_VERSION+')');
+   return false}catch(e){this.addLog('version check হয়নি',false,e.message);if(manual)alert('Version check হয়নি: '+e.message);return false}},
+ showUpdateBanner(latest){let b=document.getElementById('updateBanner');
+  if(!b){b=document.createElement('div');b.id='updateBanner';
+   b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:10000;background:#7c2d12;color:#fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-align:center;font-family:inherit';
+   document.body.appendChild(b)}
+  b.innerHTML='🔄 নতুন version v'+latest+' এসেছে — পুরনো version-এ Sync আটকাতে পারে।<br><button type="button" style="margin-top:8px;background:#fff;color:#7c2d12;border:0;font-size:16px;font-weight:800;padding:10px 18px;border-radius:12px;cursor:pointer" onclick="location.replace(location.pathname+\'?v='+latest+'\')">এখনই Update করুন (data মুছবে না)</button>'}};
+CloudSync.loadLog();
+setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('online',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('pagehide',()=>{if(CloudSync.dirty)try{CloudSync.pushNow()}catch(e){}});
+setTimeout(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},4000);
+setInterval(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},600000);
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -811,6 +907,7 @@ else if(sec==='settings'){const s=db.settings;body=`<div class="card">
 <button class="btn" style="margin-top:14px;width:100%" onclick="saveSettings()">Save Settings</button></div>`}
 else if(sec==='backup'){body=`<div class="card"><h3>💾 Data Export / Backup</h3>
 <p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p><p>☁️ Cloud sync: <b>${CloudSync.state==='saved'?'Data cloud-এ safe ✅':CloudSync.state==='offline'?'Internet নেই — data এই phone-এ safe, internet এলেই auto save হবে ⚠️':'চালু আছে'}</b>${CloudSync.lastOk?' · শেষ save: '+new Date(CloudSync.lastOk).toLocaleTimeString('en-GB'):''}</p><p>🛡️ Data protection: প্রতিদিন auto backup হয়, সব device-এর data merge হয় — কোনো student হারাবে না। Restore করলেও merge হয়, কিছু মুছে না।</p><button class="btn" style="width:100%;margin:6px 0" onclick="CloudSync.forceSync()">☁️ এখনই Sync করুন — সব Data Cloud-এ পাঠান</button>
+<button class="btn2" style="width:100%;margin:6px 0" onclick="CloudSync.showDiag()">🩺 Sync অবস্থা / Report (Sync না হলে এখানে চাপুন)</button>
 <button class="btn" style="width:100%;margin:6px 0" onclick="downloadBackup()">⬇ Full Data Backup (JSON)</button>
 <button class="btn2" style="width:100%;margin:6px 0" onclick="exportStudentsCSV()">⬇ Student List (CSV)</button>
 <button class="btn2" style="width:100%;margin:6px 0" onclick="exportTeachersCSV()">⬇ Teacher List (CSV)</button>
@@ -858,8 +955,8 @@ if(!t||t.enabled===false)return alert('Access বন্ধ আছে — জি�
 if(kind&&t.access[kind]===false)return alert('এই access admin বন্ধ রেখেছেন — জিম্মাদারের সাথে যোগাযোগ করুন'),false;
 if(sid&&!teacherOwns(t,sid))return alert('শুধু নিজের (teacher+timing) student-এর জন্যই এটা করা যাবে'),false;return true}
 function guardianPhone(s){return s.guardianMobile||s.mobile||''}
-function feeReminderText(s){const t=studentTeacherName(s),due=dueFor(s),u=unpaidCharges(s),yt=yearFeeTotals(s);
-return `আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ।\nসম্মানিত অভিভাবক,\n\nআশা করি আপনি ও আপনার পরিবার ভালো আছেন। বিনীতভাবে জানাচ্ছি যে, আপনার সন্তান ${s.name} (${s.year}${studentTimingLabel(s)?', '+studentTimingLabel(s):''})-এর মক্তবের মাসিক ফি কিছুটা বকেয়া রয়েছে।\n\n📌 বকেয়া মাস: ${bnNum(u.length)} মাস — ${dueMonthsLabel(s)}\n📌 মাসিক ফি: ${money(s.monthlyFee)}\n📌 মোট বকেয়া: ${money(due)}\n📌 ${bnNum(yt.year)} সালে মোট ধার্য ফি: ${money(yt.charge)} · জমা হয়েছে: ${money(yt.paid)}\n\nআপনার সুবিধামতো সময়ে বকেয়া ফি পরিশোধ করলে আমরা কৃতজ্ঞ থাকব। এতে আপনার সন্তানের পড়াশোনা নির্বিঘ্নে ও নিয়মিতভাবে চলতে সহায়তা হবে, ইনশাআল্লাহ। ফি জমা দেওয়ার পর অনুগ্রহ করে রসিদটি সংগ্রহ করে ফি কার্ডের সঙ্গে মিলিয়ে নেবেন।\n\nকোনো কারণে এই মুহূর্তে ফি পরিশোধে অসুবিধা থাকলে সংকোচ না করে আমাদের জানাবেন। আমরা যথাসাধ্য সহযোগিতা করার চেষ্টা করব, ইনশাআল্লাহ।\n\nআপনার সহযোগিতার জন্য আন্তরিক ধন্যবাদ। জাযাকাল্লাহু খাইরান।\n\nবিনীত,\n${t?'শিক্ষক: '+t+(studentTeacherPhone(s)?' · 📞 '+studentTeacherPhone(s):'')+'\n':''}${db.settings.name}\n${MARKAZ_ADDRESS}\n📞 জিম্মাদার: ${JIMMADAR_PHONE}`}
+function feeReminderText(s){const t=studentTeacherName(s),due=dueFor(s),u=unpaidCharges(s);
+return `আসসালামু আলাইকুম। সম্মানিত অভিভাবক,\nআপনার সন্তান ${s.name} (${s.year})-এর মক্তবের ফি বাবদ মোট ${money(due)} বকেয়া আছে (${bnNum(u.length)} মাস — ${dueMonthsLabel(s)})।\nদয়া করে সুবিধামতো সময়ে বকেয়া ফিটি পরিশোধ করবেন। তাহলে আমাদের প্রতিষ্ঠানটি সুন্দরভাবে চালাতে সুবিধা হবে, ইনশাআল্লাহ।\nআপনার সহযোগিতার জন্য আন্তরিক ধন্যবাদ। জাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+(studentTeacherPhone(s)?' · 📞 '+studentTeacherPhone(s):'')+'\n':''}${db.settings.name}`}
 function showFeeReminder(id){if(!teacherGuard('fees',id))return;const s=studentById(id);if(!s)return;
 if(dueFor(s)<=0)return alert('এই student-এর কোনো বকেয়া নেই — reminder পাঠানোর দরকার নেই');
 openModal(`<h3>💰 Fees Reminder: ${esc(s.name)}</h3><p>বকেয়া: <b>${money(dueFor(s))}</b> · পাঠানো হবে: ${esc(guardianPhone(s))}</p><div class="card" style="white-space:pre-line;text-align:left">${esc(feeReminderText(s))}</div>
