@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v21 (ID Card Fix + Fees Filter & Bengali Reminder)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v22 (No Extra Zoom + Single Page + Back Everywhere)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -222,6 +222,59 @@ button:disabled{opacity:.45;filter:grayscale(.4);pointer-events:none}
 .feescard{padding:3.5mm;border:2.5px solid #07332f;background:linear-gradient(180deg,#fff,#fffaf0)}
 .feescard th,.feescard td{padding:.5px 6px;font-size:9.5px;line-height:1.3}
 .idcard{font-size:10px}
+
+/* v22 no extra zoom + single-page fit + back everywhere */
+html,body{width:100%;max-width:100vw;overflow-x:hidden}
+body{touch-action:manipulation}
+button,a,input,select,textarea,label{touch-action:manipulation}
+input,select,textarea{font-size:16px!important;max-width:100%}
+input[type=file]{font-size:16px!important}
+img,table{max-width:100%}
+.wrap,.main,.layout{max-width:100vw}
+.modal{padding:8px;align-items:center}
+.modalBox{width:min(640px,100%);max-height:calc(100dvh - 16px);overflow-y:auto;overflow-x:hidden;margin:auto;padding:16px}
+.modalBack{position:sticky;top:-16px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(180deg,#fff,#fffaf0);padding:10px 0 8px;margin:-6px 0 6px;border-bottom:1px solid #e3d9b8}
+.backBtn{min-height:42px;padding:8px 14px;font-size:15px}
+.topBar{position:sticky;top:0;z-index:50;background:rgba(243,246,244,.96);backdrop-filter:blur(4px);padding:6px 0}
+.topBar h2{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{padding:22px 14px}
+.hero h1{font-size:29px;margin:4px 0}
+.headBox{padding:10px;margin:10px auto}
+.installWrap{margin:8px 0 2px}
+.loginTabs button{padding:10px 4px}
+#loginInstall .installBtn{padding:10px 16px;font-size:15px;border-radius:13px}
+#loginInstall .installNote{font-size:12px;margin-top:5px}
+@media(max-width:640px){
+ .hero{padding:16px 12px;border-radius:0 0 24px 24px}
+ .hero h1{font-size:23px;line-height:1.25}
+ .hero p{margin:4px 0;font-size:14px}
+ .archRow{margin:0 0 6px}.archRow i{width:26px;height:34px}
+ .headBox{margin:8px auto;padding:9px}
+ .installBtn{padding:11px 18px;font-size:16px}
+ .modal{padding:6px}.modalBox{padding:13px;max-height:calc(100dvh - 12px);border-radius:16px}
+ .modalBack{top:-13px}
+ .modalBox label{margin:8px 0 3px}
+ .loginTabs{margin:8px 0 2px}.loginTabs button{font-size:14px;padding:9px 2px}
+ .main{padding:8px 10px calc(14px + env(safe-area-inset-bottom))}
+ .card{padding:12px;margin:9px 0}
+ .tile{padding:12px 5px;font-size:13.5px}.tile span{font-size:24px;margin-bottom:4px}
+ .grid,.frontTiles{gap:9px}
+ .topBar{gap:7px}.topBar h2{font-size:19px}
+ .backBtn,.menuBtn{min-height:42px;padding:8px 10px}
+ .side{width:min(230px,84vw)}
+ header.top{padding:8px}.instName{font-size:18px}
+}
+@media(max-height:700px) and (max-width:640px){
+ .hero{padding:10px}.archRow{display:none}
+ .modalBox{padding:10px}.modalBox h2{font-size:20px;margin:2px 0!important}
+ .modalBack{padding:6px 0 6px;margin:-4px 0 4px}.backBtn{min-height:38px}
+ #loginInstall .installNote{display:none}
+ #loginInstall .installBtn{padding:8px 14px;font-size:14px}
+ .loginTabs button{padding:8px 2px}
+ header.top{padding:6px 8px}header.top .logo{width:44px!important;height:44px!important}
+ .headBox{padding:7px;margin:6px auto}
+ .installWrap{margin:5px 0 0}.installBtn{padding:9px 16px;font-size:15px}
+}
 </style></head><body>
 <div id="app"></div>
 <div id="printArea"></div>
@@ -267,8 +320,23 @@ if(n&&parts.filter(Boolean).length>=n){const remote=JSON.parse(parts.join(''));i
 </script>
 <script>
 const $=id=>document.getElementById(id);
-function openModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0}
-function closeModal(){$('modal').classList.remove('open');document.body.classList.remove('modal-open')}
+let navStack=[],modalStack=[],histDepth=0,modalHist=0,ignorePop=0;
+function histPush(){try{history.pushState({mkz:Date.now()},'');histDepth++}catch(e){}}
+function modalBackBar(){return `<div class="modalBack"><button class="btn2 btnSm backBtn" onclick="goBack()">← ফিরে যান (Back)</button><button class="btn2 btnSm backBtn" onclick="closeModal()" aria-label="Close">✕</button></div>`}
+function setModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0;$('modalBox').scrollTop=0}
+function openModal(html){const wasOpen=$('modal').classList.contains('open');const cur=wasOpen?$('modalBox').innerHTML:'';
+const tabSwitch=wasOpen&&cur.includes('loginTabs')&&html.includes('loginTabs');
+if(wasOpen&&!tabSwitch){modalStack.push(cur);histPush();modalHist++}
+else if(!wasOpen){histPush();modalHist++}
+setModal(modalBackBar()+html)}
+function closeModalInternal(){$('modal').classList.remove('open');document.body.classList.remove('modal-open');modalStack=[]}
+function closeModal(){if(!$('modal').classList.contains('open'))return;closeModalInternal();const n=modalHist;modalHist=0;if(n>0){ignorePop=n;try{history.go(-n)}catch(e){ignorePop=0}}}
+function internalBack(){
+if($('modal').classList.contains('open')){modalHist=Math.max(0,modalHist-1);if(modalStack.length){setModal(modalStack.pop())}else{closeModalInternal()}return}
+if(navStack.length){view.section=navStack.pop();render();window.scrollTo(0,0);return}
+if(session&&view.section!=='dashboard'){view.section='dashboard';render();window.scrollTo(0,0)}}
+function goBack(){if(histDepth>0){history.back()}else{internalBack()}}
+window.addEventListener('popstate',()=>{if(ignorePop>0){histDepth=Math.max(0,histDepth-ignorePop);ignorePop=0;return}histDepth=Math.max(0,histDepth-1);internalBack()});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function logoHTML(sz){const s=db.settings;const lg=s.logo||DEFAULT_LOGO;return lg?`<div class="logo" style="width:${sz}px;height:${sz}px"><img src="${lg}" alt="Logo"></div>`:`<div class="logo" style="width:${sz}px;height:${sz}px">M</div>`}
 function devCredit(){return `<div class="devCredit" onclick="devTap()"><img src="${db.settings.logo||DEFAULT_LOGO}" alt="Logo" style="width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px">এই অ্যাপটি তৈরি করেছেন <b>Mahamudul Hasan Asif</b> · <a href="tel:9062340275">9062340275</a><br>আপনার প্রতিষ্ঠানের জন্য অ্যাপ বানাতে যোগাযোগ করুন · <a href="https://wa.me/919062340275" target="_blank" rel="noopener">WhatsApp</a></div>`}
@@ -341,7 +409,7 @@ function studentRoutineHTML(st){const t=st&&st.teacherId?teacherById(st.teacherI
 function renderFront(){const s=db.settings;view.mode='front';
 $('app').innerHTML=`
 <header class="top"><div class="row">${logoHTML(64)}<div><div class="instName">${esc(s.name)}</div><div>${esc(s.tagline||'')}</div></div></div></header>
-<div class="geoBand"></div><section class="hero"><div class="archRow"><i></i><i></i><i></i><i></i><i></i></div><div style="display:flex;justify-content:center;margin-bottom:10px">${logoHTML(120)}</div><h1>${esc(s.name)}</h1><p>${esc(s.address||'')}</p>
+<div class="geoBand"></div><section class="hero"><div class="archRow"><i></i><i></i><i></i><i></i><i></i></div><div style="display:flex;justify-content:center;margin-bottom:10px">${logoHTML(72)}</div><h1>${esc(s.name)}</h1><p>${esc(s.address||'')}</p>
 <div class="headBox"><div style="font-size:13px;letter-spacing:2px">জিম্মাদার (Jimmadar)</div>
 <div style="font-size:26px;font-weight:900">${esc(s.head)}</div>
 <div><a href="tel:${esc(s.headPhone)}" style="color:#fde68a;font-weight:700">📞 ${esc(s.headPhone)}</a></div><div>${waBtn(s.headPhone,'জিম্মাদারকে WhatsApp')}</div></div>
@@ -392,7 +460,7 @@ function readTeacherYears(prefix){return [...document.querySelectorAll('.'+prefi
 function readTeacherTimings(prefix){const rows=[...document.querySelectorAll('.'+prefix+'_timingRow')];const out=[];for(const r of rows){const session=r.querySelector('.tmSession').value,from=r.querySelector('.tmFrom').value,to=r.querySelector('.tmTo').value;if(!from&&!to)continue;if(!from||!to)return null;if(from>=to)return null;out.push({session,from,to})}return out}
 function teacherFormExtraHTML(prefix,t){t=t||{};return `<label>দায়িত্ব (Responsible Year/Class) — একাধিক বাছুন *</label>${yearsCheckHTML(prefix,teacherYears(t))}<label>Class Timing — একাধিক হতে পারে (সকাল/বিকাল/সন্ধ্যা) · এই timing-ই routine হবে: সোমবার–শনিবার, রবিবার ছুটি</label>${timingsEditorHTML(prefix,teacherTimings(t))}`}
 function openLogin(tab){tab=tab||'student';window._loginTab=tab;
-openModal(`<div style="display:flex;justify-content:center">${logoHTML(84)}</div><h2 style="text-align:center;margin:6px 0">Login</h2>
+openModal(`<div style="display:flex;justify-content:center">${logoHTML(48)}</div><h2 style="text-align:center;margin:6px 0">Login</h2>
 <div class="loginTabs">
 <button class="${tab==='student'?'on':''}" onclick="openLogin('student')">🎓 Student</button>
 <button class="${tab==='teacher'?'on':''}" onclick="openLogin('teacher')">👨‍🏫 Teacher</button>
@@ -452,7 +520,7 @@ function pwResetPopupHTML(){const list=pwResets();if(!list.length)return '';retu
 function submitChangePassword(){const t=teacherById(session.id);if(!t)return;const old=$('cp_old').value,pw=$('cp_pw').value;if(old!==t.password)return alert('পুরনো password ভুল');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('cp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();alert('Password change হয়েছে — পরের login থেকে নতুন password ব্যবহার করুন');go('dashboard')}
 function setTeacherEnabled(id,on){const t=teacherById(id);if(t){normTeacher(t);t.enabled=!!on;save();render()}}
 function setTeacherAccess(id,k,on){const t=teacherById(id);if(t){normTeacher(t);t.access[k]=!!on;save();render()}}
-function logout(){session=null;saveSession();render()}
+function logout(){session=null;navStack=[];modalStack=[];saveSession();render()}
 function classOptions(sel){return SCHOOL.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')+`<option value="__manual" ${sel&&!SCHOOL.includes(sel)?'selected':''}>Manual / অন্য</option>`}
 function yearOptions(sel){return YEARS.map(y=>`<option ${y===sel?'selected':''}>${y}</option>`).join('')}
 function studentFormHTML(st,prefix){st=st||{};const manual=st.schoolClass&&!SCHOOL.includes(st.schoolClass);
@@ -498,9 +566,9 @@ function shell(menu,title,body){return `<div class="layout"><div class="scrim" i
 <div style="text-align:center">${logoHTML(56)}<div class="instName" style="font-size:20px">${esc(db.settings.name)}</div></div>
 ${menu.map(m=>`<button class="${view.section===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]}</button>`).join('')}
 <button onclick="logout()">🚪 Logout</button>${devCredit()}</aside>
-<main class="main"><div class="topBar"><button class="btn2 btnSm menuBtn" onclick="toggleSide()">☰ Menu</button>
+<main class="main"><div class="topBar"><button class="btn2 btnSm backBtn" onclick="goBack()">← Back</button><button class="btn2 btnSm menuBtn" onclick="toggleSide()">☰ Menu</button>
 <h2>${title}</h2></div>${body}${devCredit()}</main></div>`}
-function go(sec){view.section=sec;render();window.scrollTo(0,0)}
+function go(sec){if(sec!==view.section){navStack.push(view.section);histPush()}view.section=sec;render();window.scrollTo(0,0)}
 function filteredStudents(){return db.students.filter(s=>(view.filterYear==='All'||s.year===view.filterYear)&&(view.filterSchool==='All'||s.schoolClass===view.filterSchool)&&(!view.search||(s.name+s.mobile+s.admissionNo).toLowerCase().includes(view.search.toLowerCase())))}
 function filterBar(){return `<div class="card"><label>Year</label><select onchange="view.filterYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.filterYear?'selected':''}>${y}</option>`).join('')}</select>
 <label>School Class</label><select onchange="view.filterSchool=this.value;render()"><option>All</option>${[...new Set([...SCHOOL,...db.students.map(s=>s.schoolClass)])].map(c=>`<option ${c===view.filterSchool?'selected':''}>${esc(c)}</option>`).join('')}</select>
