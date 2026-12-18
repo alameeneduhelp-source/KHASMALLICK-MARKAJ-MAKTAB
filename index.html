@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v20 (Fees/ID Card + Teacher Fees Summary)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v21 (ID Card Fix + Fees Filter & Bengali Reminder)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -213,7 +213,12 @@ button:disabled{opacity:.45;filter:grayscale(.4);pointer-events:none}
 .feeStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
 .feeStat{background:linear-gradient(160deg,#07332f,#0b4f4a);color:#fff;border:1.5px solid #c9a227;border-radius:14px;padding:10px;text-align:center}
 .feeStat b{display:block;font-size:19px;color:#f2d06b}.feeStat span{font-size:12px}
-.idcard{border:2px solid #c9a227}
+.idcard{border:2px solid #c9a227;display:flex;flex-direction:column}
+.idHead{flex:0 0 auto}.idPhotoBox{flex:0 0 auto}.idRows{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 3.2mm 1mm;line-height:1.12;font-size:6.7px}
+.idRow{display:flex;gap:1.2mm;align-items:flex-start}.idRow b{flex:0 0 25mm}.idRow span{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.idFoot{flex:0 0 auto;margin-top:auto;background:#07332f;color:#fff;text-align:center;font-size:7.5px;line-height:1.25;padding:1.1mm 1.5mm}
+.feeFilter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.feeFilter label{margin-top:0}
+.feeStatusPaid{background:#d1fae5;color:#065f46}.feeStatusDue{background:#fee2e2;color:#991b1b}
 .feescard{padding:3.5mm;border:2.5px solid #07332f;background:linear-gradient(180deg,#fff,#fffaf0)}
 .feescard th,.feescard td{padding:.5px 6px;font-size:9.5px;line-height:1.3}
 .idcard{font-size:10px}
@@ -229,6 +234,9 @@ const YEARS=['Beginner','1st Year','2nd Year','3rd Year','4th Year','5th Year'];
 const SCHOOL=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const DAYS=['Saturday','Sunday','Monday','Tuesday','Wednesday','Thursday','Friday'];
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const BN_MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+function bnNum(n){return String(n).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[+d])}
+function bnMonthLabel(key){const a=String(key||'').split('-');const m=parseInt(a[1],10)-1;return (BN_MONTHS[m]||key)+' '+bnNum(a[0]||'')}
 const DB_KEY='markaz_db_v1',SES_KEY='markaz_session';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -244,7 +252,7 @@ if(db.settings&&db.settings.logo===DEFAULT_LOGO)db.settings.logo='';
 db=Object.assign(defaultDB(),db);db.settings=Object.assign(defaultDB().settings,db.settings||{});if(!db.settings.adminPhonePasswordHash){db.settings.adminPhonePasswordHash=defaultDB().settings.adminPhonePasswordHash;db.settings.adminRegistered=true;db.settings.adminPhone=db.settings.adminPhone||'9007554099'}delete db.settings.adminPhonePassword;
 ['students','pending','payments','attendance','teachers','teachersPending','pwResetRequests','routine','accounts','pdfs'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
 let session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
-let view={mode:'front',section:'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',attTiming:'All',accMonth:today().slice(0,7),routineYear:'All'};
+let view={mode:'front',section:'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',attTiming:'All',accMonth:today().slice(0,7),routineYear:'All',feeYear:'All',feeTiming:'All',feeTeacher:'All'};
 function save(){db.updatedAt=Date.now();try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){alert('Storage full — বড় file কমান / backup নিন')}CloudSync.push()}
 function saveSession(){if(session)localStorage.setItem(SES_KEY,JSON.stringify(session));else localStorage.removeItem(SES_KEY)}
 
@@ -273,7 +281,7 @@ function dueFor(st){const ch=chargesFor(st).reduce((a,c)=>a+c.amount,0);return M
 const MARKAZ_ADDRESS='Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal';
 const JIMMADAR_PHONE='9007554099';
 function unpaidCharges(st){let bal=paidFor(st.id);const out=[];chargesFor(st).forEach(c=>{const pay=Math.min(bal,c.amount);bal-=pay;const left=c.amount-pay;if(left>0)out.push({key:c.key,label:c.label,amount:left,full:c.amount})});return out}
-function dueMonthsLabel(st){const u=unpaidCharges(st);return u.length?u.map(c=>c.label+(c.amount<c.full?' (আংশিক '+money(c.amount)+')':'')).join(', '):'কোনো মাস বকেয়া নেই'}
+function dueMonthsLabel(st){const u=unpaidCharges(st);return u.length?u.map(c=>bnMonthLabel(c.key)+(c.amount<c.full?' (আংশিক '+money(c.amount)+')':'')).join(', '):'কোনো মাস বকেয়া নেই'}
 function yearFeeTotals(st){const y=new Date().getFullYear();const ch=chargesFor(st).filter(c=>c.key.startsWith(y+'-')).reduce((a,c)=>a+c.amount,0);const paid=db.payments.filter(p=>p.studentId===st.id&&String(p.date||'').startsWith(y+'-')).reduce((a,p)=>a+(+p.amount||0),0);return{year:y,charge:ch,paid:paid,due:dueFor(st)}}
 function feesSummaryHTML(list,title){const dueList=list.filter(x=>dueFor(x)>0).sort((a,b)=>dueFor(b)-dueFor(a));
 const ids=new Set(list.map(x=>x.id));const pays=db.payments.filter(p=>ids.has(p.studentId));
@@ -291,7 +299,20 @@ return `<div class="card"><h3>💰 ${title}</h3><div class="feeStats">
 <div class="feeStat"><b>${dueList.length}</b><span>বকেয়া আছে এমন Student</span></div>
 <div class="feeStat"><b>${dueMonths}</b><span>মোট বকেয়া মাস</span></div></div>
 ${dueList.length?`<h4>🔔 বকেয়া Student-দের তালিকা</h4>`+dueList.map(x=>`<div class="card" style="margin:8px 0"><b>${esc(x.name)}</b> (${esc(x.year)}${studentTimingLabel(x)?' · 🕐 '+esc(studentTimingLabel(x)):''})<br>বকেয়া: <b>${money(dueFor(x))}</b> · ${unpaidCharges(x).length} মাস — ${esc(dueMonthsLabel(x))}<div class="actBtns"><button class="btn btnSm" onclick="collectFee('${x.id}')">💰 Collect Fee</button><button class="btn btnSm btnGold" onclick="showFeeReminder('${x.id}')">🔔 WhatsApp Reminder</button><button class="btn2 btnSm" onclick="showFeesCard('${x.id}')">💳 Fees Card</button><button class="btn2 btnSm" onclick="feeHistory('${x.id}')">🧾 Receipt / History</button></div></div>`).join(''):'<p>✅ কারো বকেয়া নেই।</p>'}</div>`}
-function receiptText(st,p){const t=studentTeacherName(st);return `আসসালামু আলাইকুম।\nসম্মানিত অভিভাবক,\n\n🧾 ফি জমার রসিদ (Receipt)\nছাত্র/ছাত্রী: ${st.name} (${st.year}${studentTimingLabel(st)?', '+studentTimingLabel(st):''})\nAdmission No: ${st.admissionNo}\nজমা মাস: ${p.monthKey}\nজমা টাকা: ${money(p.amount)}\nজমার তারিখ: ${fmtDate(p.date)}\nবর্তমান বকেয়া: ${money(dueFor(st))}${dueFor(st)>0?' ('+unpaidCharges(st).length+' মাস: '+dueMonthsLabel(st)+')':' (বকেয়া নেই)'}\n\nজাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+'\n':''}${db.settings.name}\n${MARKAZ_ADDRESS}\n📞 জিম্মাদার: ${JIMMADAR_PHONE}`}
+
+function feeTimingOptions(base,teacher){const vals=new Set();if(teacher)teacherTimings(teacher).forEach(tm=>vals.add(timingLabel(tm)));else db.teachers.forEach(t=>teacherTimings(t).forEach(tm=>vals.add(timingLabel(tm))));base.forEach(st=>{const l=studentTimingLabel(st);if(l)vals.add(l)});return [...vals].filter(Boolean)}
+function filteredFeeStudents(base,teacher){return base.filter(st=>(view.feeYear==='All'||st.year===view.feeYear)&&(view.feeTiming==='All'||studentTimingLabel(st)===view.feeTiming)&&(teacher||view.feeTeacher==='All'||st.teacherId===view.feeTeacher||(!st.teacherId&&studentTeacherName(st)===(teacherById(view.feeTeacher)||{}).name)))}
+function feesFilterHTML(base,teacher){const years=teacher?teacherYears(teacher):YEARS;const timings=feeTimingOptions(base,teacher);
+return `<div class="card"><h3>💰 Fees Collection — Year, Timing${teacher?'':' ও Teacher'} বেছে দেখুন</h3><div class="feeFilter">
+<div><label>Year বেছে নিন</label><select id="feeYearSel" onchange="view.feeYear=this.value;render()"><option value="All" ${view.feeYear==='All'?'selected':''}>সব Year</option>${years.map(y=>`<option value="${esc(y)}" ${view.feeYear===y?'selected':''}>${esc(y)}</option>`).join('')}</select></div>
+<div><label>Timing বেছে নিন</label><select id="feeTimingSel" onchange="view.feeTiming=this.value;render()"><option value="All" ${view.feeTiming==='All'?'selected':''}>সব Timing</option>${timings.map(x=>`<option value="${esc(x)}" ${view.feeTiming===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+${teacher?'':`<div><label>Teacher বেছে নিন</label><select id="feeTeacherSel" onchange="view.feeTeacher=this.value;render()"><option value="All" ${view.feeTeacher==='All'?'selected':''}>সব Teacher</option>${db.teachers.map(t=>`<option value="${esc(t.id)}" ${view.feeTeacher===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`}
+</div></div>`}
+function feeStudentCardHTML(st){const due=dueFor(st),u=unpaidCharges(st);const paid=due<=0;
+return `<div class="card"><b>${esc(st.name)}</b> <span class="badge">${esc(st.admissionNo||'')}</span> <span class="badge ${paid?'feeStatusPaid':'feeStatusDue'}">${paid?'✅ ফি দেওয়া আছে':'🔴 ফি বাকি আছে'}</span><br>${esc(st.year)}${studentTimingLabel(st)?' · 🕐 '+esc(studentTimingLabel(st)):''}${studentTeacherName(st)?' · 👨‍🏫 '+esc(studentTeacherName(st)):''}<br>মাসিক ফি ${money(st.monthlyFee)} · জমা ${money(paidFor(st.id))} · বকেয়া <b>${money(due)}</b>${paid?'':`<br>বকেয়া মাস: <b>${bnNum(u.length)} মাস</b> — ${esc(dueMonthsLabel(st))}`}<div class="actBtns"><button class="btn btnSm" onclick="collectFee('${st.id}')">💰 Collect Fee</button>${paid?'':`<button class="btn btnSm btnGold" onclick="showFeeReminder('${st.id}')">🔔 ফি Reminder পাঠান</button>`}<button class="btn2 btnSm" onclick="feeHistory('${st.id}')">🧾 Receipt / History</button><button class="btn2 btnSm" onclick="showFeesCard('${st.id}')">💳 Fees Card</button></div></div>`}
+function feesListHTML(list){const paid=list.filter(st=>dueFor(st)<=0),due=list.filter(st=>dueFor(st)>0);
+return `<div class="card"><h3>ছাত্রছাত্রীদের ফি-এর অবস্থা</h3><p>মোট <b>${bnNum(list.length)} জন</b> · ✅ ফি দেওয়া আছে <b>${bnNum(paid.length)} জন</b> · 🔴 ফি বাকি আছে <b>${bnNum(due.length)} জন</b></p></div>`+(list.length?list.map(feeStudentCardHTML).join(''):'<div class="card">এই Year / Timing / Teacher-এ কোনো student নেই।</div>')}
+function receiptText(st,p){const t=studentTeacherName(st);return `আসসালামু আলাইকুম।\nসম্মানিত অভিভাবক,\n\n🧾 ফি জমার রসিদ (Receipt)\nছাত্র/ছাত্রী: ${st.name} (${st.year}${studentTimingLabel(st)?', '+studentTimingLabel(st):''})\nAdmission No: ${st.admissionNo}\nজমা মাস: ${bnMonthLabel(p.monthKey)}\nজমা টাকা: ${money(p.amount)}\nজমার তারিখ: ${fmtDate(p.date)}\nবর্তমান বকেয়া: ${money(dueFor(st))}${dueFor(st)>0?' ('+unpaidCharges(st).length+' মাস: '+dueMonthsLabel(st)+')':' (বকেয়া নেই)'}\n\nজাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+'\n':''}${db.settings.name}\n${MARKAZ_ADDRESS}\n📞 জিম্মাদার: ${JIMMADAR_PHONE}`}
 function sendReceipt(sid,pid){if(!teacherGuard('fees',sid))return;const st=studentById(sid),p=db.payments.find(x=>x.id===pid);if(!st||!p)return;const ph=guardianPhone(st);if(!ph)return alert('Guardian-এর mobile number নেই');window.open('https://wa.me/'+waNum(ph)+'?text='+encodeURIComponent(receiptText(st,p)),'_blank')}
 
 function monthPaidDate(st,year,mi){const key=year+'-'+String(mi+1).padStart(2,'0');const p=db.payments.filter(p=>p.studentId===st.id&&p.monthKey===key);const sum=p.reduce((a,x)=>a+(+x.amount||0),0);
@@ -507,8 +528,7 @@ else if(sec==='add'){body=`<div class="card">${studentFormHTML(null,'adm')}
 <label>Date of Admission</label><input id="adm_date" type="date" value="${today()}">
 <button class="btn" style="width:100%;margin-top:14px" onclick="submitAdmission()">Add Student</button></div>`}
 else if(sec==='attendance'){body=attendanceHTML(true)}
-else if(sec==='fees'){body=feesSummaryHTML(filteredStudents(),'Fees Collection — সব Student-এর হিসাব')+filterBar()+filteredStudents().map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)})<br>Fee ${money(s.monthlyFee)}/month · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b><br>
-<button class="btn btnSm" onclick="collectFee('${s.id}')">Collect Fee</button> <button class="btn2 btnSm" onclick="feeHistory('${s.id}')">History</button></div>`).join('')}
+else if(sec==='fees'){const feeList=filteredFeeStudents(db.students,null);body=feesFilterHTML(db.students,null)+feesSummaryHTML(feeList,'Fees Collection — সব Student-এর হিসাব')+feesListHTML(feeList)}
 else if(sec==='feescards'){const list=filteredStudents();body=filterBar()+(list.length?`<div class="card"><b>${esc(list[0].name)}</b>${feesCardHTML(list[0])}
 <button class="btn" onclick="printFeesCard('${list[0].id}')">Print / Download</button>
 <button class="btn2" onclick="printAllFeesCards()">Print All (4 per A4)</button></div>`+
@@ -607,8 +627,7 @@ if(kind&&t.access[kind]===false)return alert('এই access admin বন্ধ �
 if(sid&&!teacherOwns(t,sid))return alert('শুধু নিজের (teacher+timing) student-এর জন্যই এটা করা যাবে'),false;return true}
 function guardianPhone(s){return s.guardianMobile||s.mobile||''}
 function feeReminderText(s){const t=studentTeacherName(s),due=dueFor(s),u=unpaidCharges(s),yt=yearFeeTotals(s);
-return `আসসালামু আলাইকুম।\nসম্মানিত অভিভাবক,\n\nআপনার সন্তান ${s.name} (${s.year}${studentTimingLabel(s)?', '+studentTimingLabel(s):''})-এর মাসিক ফি বকেয়া রয়েছে।\n\n📌 বকেয়া মাস: ${u.length} মাস — ${dueMonthsLabel(s)}\n📌 মাসিক ফি: ${money(s.monthlyFee)}\n📌 মোট বকেয়া: ${money(due)}\n📌 ${yt.year} সালে মোট ধার্য ফি: ${money(yt.charge)} · জমা হয়েছে: ${money(yt.paid)}\n\nঅনুগ্রহ করে যত তাড়াতাড়ি সম্ভব বকেয়া ফি পরিশোধ করে সন্তানের পড়াশোনা নির্বিঘ্নে অব্যাহত রাখতে সহযোগিতা করুন। ফি পরিশোধের পর রসিদ ও ফি কার্ডে তারিখ মিলিয়ে নেবেন।\n\nকোনো অসুবিধা থাকলে অনুগ্রহ করে আমাদের জানাবেন, ইনশাআল্লাহ আমরা সহযোগিতা করব।\n\nজাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+'\n':''}${db.settings.name}\n${MARKAZ_ADDRESS}\n📞 জিম্মাদার: ${JIMMADAR_PHONE}`}
-
+return `আসসালামু আলাইকুম ওয়া রাহমাতুল্লাহ।\nসম্মানিত অভিভাবক,\n\nআশা করি আপনি ও আপনার পরিবার ভালো আছেন। বিনীতভাবে জানাচ্ছি যে, আপনার সন্তান ${s.name} (${s.year}${studentTimingLabel(s)?', '+studentTimingLabel(s):''})-এর মক্তবের মাসিক ফি কিছুটা বকেয়া রয়েছে।\n\n📌 বকেয়া মাস: ${bnNum(u.length)} মাস — ${dueMonthsLabel(s)}\n📌 মাসিক ফি: ${money(s.monthlyFee)}\n📌 মোট বকেয়া: ${money(due)}\n📌 ${bnNum(yt.year)} সালে মোট ধার্য ফি: ${money(yt.charge)} · জমা হয়েছে: ${money(yt.paid)}\n\nআপনার সুবিধামতো সময়ে বকেয়া ফি পরিশোধ করলে আমরা কৃতজ্ঞ থাকব। এতে আপনার সন্তানের পড়াশোনা নির্বিঘ্নে ও নিয়মিতভাবে চলতে সহায়তা হবে, ইনশাআল্লাহ। ফি জমা দেওয়ার পর অনুগ্রহ করে রসিদটি সংগ্রহ করে ফি কার্ডের সঙ্গে মিলিয়ে নেবেন।\n\nকোনো কারণে এই মুহূর্তে ফি পরিশোধে অসুবিধা থাকলে সংকোচ না করে আমাদের জানাবেন। আমরা যথাসাধ্য সহযোগিতা করার চেষ্টা করব, ইনশাআল্লাহ।\n\nআপনার সহযোগিতার জন্য আন্তরিক ধন্যবাদ। জাযাকাল্লাহু খাইরান।\n\nবিনীত,\n${t?'শিক্ষক: '+t+'\n':''}${db.settings.name}\n${MARKAZ_ADDRESS}\n📞 জিম্মাদার: ${JIMMADAR_PHONE}`}
 function showFeeReminder(id){if(!teacherGuard('fees',id))return;const s=studentById(id);if(!s)return;
 if(dueFor(s)<=0)return alert('এই student-এর কোনো বকেয়া নেই — reminder পাঠানোর দরকার নেই');
 openModal(`<h3>💰 Fees Reminder: ${esc(s.name)}</h3><p>বকেয়া: <b>${money(dueFor(s))}</b> · পাঠানো হবে: ${esc(guardianPhone(s))}</p><div class="card" style="white-space:pre-line;text-align:left">${esc(feeReminderText(s))}</div>
@@ -646,7 +665,7 @@ function printMyFeesCards(){const t=teacherById(session.id);if(!teacherGuard('fe
 function printMyIdCards(){const t=teacherById(session.id);if(!teacherGuard('students'))return;printHTML(myStudents(t).map(s=>idCardHTML(s)).join(''))}
 function collectFee(id){if(!teacherGuard('fees',id))return;const s=studentById(id);const ch=chargesFor(s);const due=dueFor(s);
 openModal(`<h3>Collect Fee: ${esc(s.name)}</h3><p>Monthly fee ${money(s.monthlyFee)} · Due now <b>${money(due)}</b>${due===0?' · সব paid / advance নেওয়া যাবে':''}</p>
-<label>Month</label><select id="cf_month">${ch.map(c=>`<option value="${c.key}">${c.label}</option>`).join('')}<option value="${today().slice(0,7)}">Advance (${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()})</option></select>
+<label>Month</label><select id="cf_month">${ch.map(c=>`<option value="${c.key}">${bnMonthLabel(c.key)}</option>`).join('')}<option value="${today().slice(0,7)}">Advance (${bnMonthLabel(today().slice(0,7))})</option></select>
 <label>Amount (₹)</label><input id="cf_amount" type="number" value="${due||s.monthlyFee}">
 <label>Date</label><input id="cf_date" type="date" value="${today()}">
 <button class="btn" style="width:100%;margin-top:12px" onclick="confirmCollect('${id}')">Collect</button>`)}
@@ -654,7 +673,7 @@ function confirmCollect(id){if(!teacherGuard('fees',id))return;const amt=+$('cf_
 const pay={id:uid(),studentId:id,amount:amt,monthKey:$('cf_month').value,date:$('cf_date').value||today()};db.payments.push(pay);save();render();
 const st=studentById(id);openModal(`<h3>✅ Fee Collection হয়েছে</h3><div class="card" style="white-space:pre-line;text-align:left">${esc(receiptText(st,pay))}</div><button class="btn" style="width:100%" onclick="sendReceipt('${id}','${pay.id}')">💬 WhatsApp-এ Receipt পাঠান</button><button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
 function feeHistory(id){if(!teacherGuard('fees',id))return;const s=studentById(id);const list=db.payments.filter(p=>p.studentId===id);
-openModal(`<h3>Fee History: ${esc(s.name)}</h3>${list.length?`<table><tr><th>Date</th><th>Month</th><th>Amount</th><th>Receipt</th></tr>${list.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(p.monthKey)}</td><td>${money(p.amount)}</td><td><button class="btn btnSm" onclick="sendReceipt('${id}','${p.id}')">💬 WhatsApp Receipt</button></td></tr>`).join('')}</table>`:'<p>কোনো payment নেই।</p>'}
+openModal(`<h3>Fee History: ${esc(s.name)}</h3>${list.length?`<table><tr><th>Date</th><th>Month</th><th>Amount</th><th>Receipt</th></tr>${list.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(bnMonthLabel(p.monthKey))}</td><td>${money(p.amount)}</td><td><button class="btn btnSm" onclick="sendReceipt('${id}','${p.id}')">💬 WhatsApp Receipt</button></td></tr>`).join('')}</table>`:'<p>কোনো payment নেই।</p>'}
 <button class="btn2" style="width:100%;margin-top:10px" onclick="closeModal()">Close</button>`)}
 function addTeacher(){const name=$('t_name').value.trim(),phone=$('t_phone').value.trim();if(!name||!phone)return alert('Name ও phone দিতেই হবে');
 const years=readTeacherYears('t');if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings('t');if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');
@@ -825,27 +844,26 @@ if(session&&session.role==='teacher'&&pool.length&&!attGuard(pool[0].id))return;
 applyAtt(pool,action)}
 
 const ID_DESIGNS=[['Emerald','linear-gradient(135deg,#064e3b,#059669)'],['Teal','linear-gradient(135deg,#134e4a,#0d9488)'],['Navy','linear-gradient(135deg,#1e3a8a,#2563eb)'],['Maroon','linear-gradient(135deg,#7f1d1d,#b91c1c)'],['Purple','linear-gradient(135deg,#581c87,#9333ea)'],['Gold','linear-gradient(135deg,#92400e,#d97706)'],['Rose','linear-gradient(135deg,#881337,#e11d48)'],['Slate','linear-gradient(135deg,#1e293b,#475569)'],['Indigo','linear-gradient(135deg,#312e81,#4f46e5)'],['Forest','linear-gradient(135deg,#14532d,#16a34a)']];
-function idCardHTML(s){const set=db.settings;const rows=[['Admission No',s.admissionNo],['Year / School Class',(s.year||'')+' / '+(s.schoolClass||'')],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['DOB / Gender / Blood',[fmtDate(s.dob),s.gender,s.blood].filter(Boolean).join(' · ')],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Mobile',s.mobile],['Guardian Mobile',s.guardianMobile],['Address',s.address]].filter(r=>r[1]);
-return `<div class="idcard"><div style="background:linear-gradient(135deg,#04211e,#07332f 45%,#0b4f4a 75%,#0e7a4f);color:#fff;text-align:center;padding:2mm 2mm 1.5mm;border-bottom:2.5px solid #c9a227">
-${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:8mm;height:8mm;border-radius:50%;object-fit:cover;background:#fff;border:1.5px solid #f2d06b">`:`<div style="width:8mm;height:8mm;border-radius:50%;background:#fff;color:#065f46;font-weight:900;font-size:18px;line-height:8mm;margin:0 auto">M</div>`}
-<div style="font-weight:900;font-size:11px;line-height:1.25">${esc(set.name)}</div><div style="font-size:7.5px;line-height:1.3">${MARKAZ_ADDRESS}</div><div style="font-size:8px;font-weight:800;color:#f2d06b">📞 জিম্মাদার: ${JIMMADAR_PHONE}</div></div>
-<div style="text-align:center;padding:1.5mm 2mm 0">${s.photo?`<img src="${s.photo}" style="width:12mm;height:13mm;object-fit:cover;border:2px solid #c9a227;border-radius:2mm">`:`<div style="width:12mm;height:13mm;border:2px solid #c9a227;border-radius:2mm;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:24px">🎓</div>`}
-<div style="font-weight:900;font-size:12px;background:linear-gradient(90deg,#07332f,#0e7a4f);color:#fff;border-radius:2mm;padding:1mm;margin:1.5mm 2mm">${esc(s.name)}</div></div>
-<div style="padding:0 3.5mm;line-height:1.18;font-size:7.3px">${rows.map(r=>`<b>${r[0]}:</b> ${esc(r[1])}`).join('<br>')}</div>
-<div style="position:absolute;left:0;right:0;bottom:0;background:#07332f;color:#fff;text-align:center;font-size:8px;padding:1.2mm"><b>${esc(set.head)}</b> · জিম্মাদার (Jimmadar) · 📞 ${JIMMADAR_PHONE}</div></div>`}
-
+function idCardHTML(s){const set=db.settings;const rows=[['Admission No',s.admissionNo],['Year / School Class',(s.year||'')+(s.schoolClass?' / '+s.schoolClass:'')],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['DOB / Gender / Blood',[fmtDate(s.dob),s.gender,s.blood].filter(Boolean).join(' · ')],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Mobile',s.mobile],['Guardian Mobile',s.guardianMobile],['Address',s.address]].filter(r=>r[1]);
+return `<div class="idcard"><div class="idHead" style="background:linear-gradient(135deg,#04211e,#07332f 45%,#0b4f4a 75%,#0e7a4f);color:#fff;text-align:center;padding:1.3mm 2mm 1mm;border-bottom:2.5px solid #c9a227">
+${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:6mm;height:6mm;border-radius:50%;object-fit:cover;background:#fff;border:1.5px solid #f2d06b">`:`<div style="width:6mm;height:6mm;border-radius:50%;background:#fff;color:#065f46;font-weight:900;font-size:16px;line-height:6mm;margin:0 auto">M</div>`}
+<div style="font-weight:900;font-size:10px;line-height:1.2;overflow-wrap:anywhere">${esc(set.name)}</div><div style="font-size:7px;line-height:1.25">${MARKAZ_ADDRESS}</div><div style="font-size:7.5px;font-weight:800;color:#f2d06b">📞 জিম্মাদার: ${JIMMADAR_PHONE}</div></div>
+<div class="idPhotoBox" style="text-align:center;padding:1mm 2mm 0">${s.photo?`<img src="${s.photo}" style="width:9.5mm;height:10.5mm;object-fit:cover;border:2px solid #c9a227;border-radius:2mm">`:`<div style="width:9.5mm;height:10.5mm;border:2px solid #c9a227;border-radius:2mm;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:20px">🎓</div>`}
+<div style="font-weight:900;font-size:11px;line-height:1.2;overflow-wrap:anywhere;background:linear-gradient(90deg,#07332f,#0e7a4f);color:#fff;border-radius:2mm;padding:.8mm;margin:1mm 1mm">${esc(s.name)}</div></div>
+<div class="idRows">${rows.map(r=>`<div class="idRow"><b>${r[0]}:</b><span>${esc(r[1])}</span></div>`).join('')}</div>
+<div class="idFoot"><b>${esc(set.head)}</b> · জিম্মাদার (Jimmadar) · 📞 ${JIMMADAR_PHONE}</div></div>`}
 function showIdCard(id){if(!teacherGuard('students',id))return;openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card (55×85mm)</button>
 <button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);}
 function printHTML(html){$('printArea').innerHTML=html;setTimeout(()=>window.print(),150)}
 function printIdCard(id){if(!teacherGuard('students',id))return;printHTML(idCardHTML(studentById(id)))}
 function feesCardHTML(s){const set=db.settings;const y=new Date().getFullYear();const yt=yearFeeTotals(s);
-const rows=MONTHS.map((m,i)=>{const d=monthPaidDate(s,y,i);return `<tr><td style="text-align:left">${m}</td><td>${d?fmtDate(d):''}</td><td>${d?'✓':''}</td></tr>`}).join('');
+const rows=BN_MONTHS.map((m,i)=>{const d=monthPaidDate(s,y,i);return `<tr><td style="text-align:left">${m}</td><td>${d?fmtDate(d):''}</td><td>${d?'✓':''}</td></tr>`}).join('');
 return `<div class="feescard"><div style="display:flex;gap:4mm;align-items:center;border-bottom:3px double #c9a227;padding-bottom:2mm">
 ${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:12mm;height:12mm;border-radius:50%;object-fit:cover;border:2px solid #c9a227">`:`<div style="width:16mm;height:16mm;border-radius:50%;background:#065f46;color:#fff;font-weight:900;font-size:24px;line-height:16mm;text-align:center">M</div>`}
 <div><div style="font-size:15px;font-weight:900;color:#064e3b;line-height:1.2">${esc(set.name)}</div><div style="font-size:11px">${MARKAZ_ADDRESS}</div><div style="font-size:11px">📞 জিম্মাদার: ${esc(set.head)} · ${JIMMADAR_PHONE}</div></div>
 ${s.photo?`<img src="${s.photo}" style="width:13mm;height:15mm;object-fit:cover;margin-left:auto;border:2px solid #c9a227;border-radius:2mm">`:''}</div>
 <div style="text-align:center;font-weight:900;margin:1.2mm 0;background:linear-gradient(90deg,#07332f,#0e7a4f);color:#fff;border-radius:2mm;padding:1.2mm">মাসিক ফি জমাদানের রেকর্ড (Fees Card) — ${y}</div>
-<div style="font-size:10.5px;line-height:1.3"><b>Name:</b> ${esc(s.name)} · <b>Admission No:</b> ${esc(s.admissionNo)} · <b>Year:</b> ${esc(s.year)} · <b>School Class:</b> ${esc(s.schoolClass)}<br><b>Teacher:</b> ${esc(studentTeacherName(s)||'-')} · <b>Timing:</b> ${esc(studentTimingLabel(s)||'-')} · <b>Monthly Fee:</b> ${money(s.monthlyFee)} · <b>Guardian Mobile:</b> ${esc(s.guardianMobile||s.mobile||'')}</div>
+<div style="font-size:10.5px;line-height:1.3"><b>Name:</b> ${esc(s.name)} · <b>Admission No:</b> ${esc(s.admissionNo)} · <b>Year:</b> ${esc(s.year)}<br><b>Teacher:</b> ${esc(studentTeacherName(s)||'-')} · <b>Timing:</b> ${esc(studentTimingLabel(s)||'-')} · <b>Monthly Fee:</b> ${money(s.monthlyFee)} · <b>Guardian Mobile:</b> ${esc(s.guardianMobile||s.mobile||'')}</div>
 <div style="display:flex;gap:4mm;margin-top:2mm"><table style="flex:1"><tr><th style="text-align:left">MONTH</th><th>DATE</th><th>SIGNATURE</th></tr>${rows}</table>
 <div style="width:48mm;font-size:10px;line-height:1.45"><b>গুরুত্বপূর্ণ নির্দেশাবলি</b><br>১. প্রতি মাসের ফি নির্দিষ্ট তারিখের মধ্যে জমা দিতে হবে।<br>২. ফি জমা দিয়ে রসিদ/কার্ডে তারিখ মিলিয়ে নেবেন।<br>৩. কার্ডটি যত্নে রাখবেন।<br><br><b>${y} সালে জমা:</b> ${money(yt.paid)}<br><b>মোট বকেয়া:</b> ${money(dueFor(s))}${dueFor(s)>0?` (${unpaidCharges(s).length} মাস)`:''}</div></div></div>`}
 
@@ -906,7 +924,7 @@ else if(sec==='add'){body=`<div class="card"><p><span class="badge badgeG">My Cl
 <label>Date of Admission</label><input id="tadm_date" type="date" value="${today()}">
 <button class="btn" style="width:100%;margin-top:14px" onclick="submitTeacherAdmission()">Register Student</button></div>`}
 else if(sec==='attendance'){body=attendanceHTML(true,teacherYears(t),mine)}
-else if(sec==='fees'){body=feesSummaryHTML(mine,'Fees Collection — আমার Class-এর হিসাব')+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''})<br>Fee ${money(s.monthlyFee)}/month · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b><div class="actBtns"><button class="btn btnSm" onclick="collectFee('${s.id}')">💰 Collect Fee</button><button class="btn2 btnSm" onclick="feeHistory('${s.id}')">History</button><button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">💳 Fees Card</button>${dueFor(s)>0?`<button class="btn btnSm btnGold" onclick="showFeeReminder('${s.id}')">🔔 Reminder (${money(dueFor(s))})</button>`:'<span class="badge badgeG">✅ বকেয়া নেই</span>'}</div></div>`).join(''):'<div class="card">Student নেই।</div>')}
+else if(sec==='fees'){const feeList=filteredFeeStudents(mine,t);body=feesFilterHTML(mine,t)+feesSummaryHTML(feeList,'Fees Collection — আমার Class-এর হিসাব')+feesListHTML(feeList)}
 else if(sec==='idcards'){body=`<div class="card"><h3>🪪 ID Card Issue — My Students</h3><button class="btn" onclick="printMyIdCards()">🖨️ সব ID Card Print করুন</button></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="badge">${esc(s.admissionNo)}</span><br>${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''}<div class="actBtns"><button class="btn2 btnSm" onclick="showIdCard('${s.id}')">View ID Card</button><button class="btn btnSm" onclick="printIdCard('${s.id}')">🖨️ Print ID Card</button></div></div>`).join(''):'<div class="card">Student নেই।</div>')}
 else if(sec==='feescards'){body=`<div class="card"><h3>💳 Fees Cards — My Students</h3><button class="btn" onclick="printMyFeesCards()">🖨️ সব Fees Card Print করুন</button></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}) · Due <b>${money(dueFor(s))}</b><div class="actBtns"><button class="btn2 btnSm" onclick="showFeesCard('${s.id}')">View</button><button class="btn btnSm" onclick="printFeesCard('${s.id}')">🖨️ Print</button></div></div>`).join(''):'<div class="card">Student নেই।</div>')}
 else if(sec==='notice'){body=`<div class="card"><h3>📢 Notice পাঠান (WhatsApp)</h3><label>Notice-এর লেখা লিখুন *</label><textarea id="notice_text" rows="4" placeholder="e.g. আগামীকাল মক্তব বন্ধ থাকবে। পরশু থেকে নিয়মিত ক্লাস হবে, ইনশাআল্লাহ।">${esc(view.noticeText||'')}</textarea><p style="font-size:13px">নিচে প্রত্যেক student-এর পাশে WhatsApp button চাপলেই ওই অভিভাবকের কাছে notice যাবে (একে একে পাঠাতে হবে)।</p></div>`+(mine.length?mine.map(s=>`<div class="card"><b>${esc(s.name)}</b> (${esc(s.year)}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''})<br>অভিভাবক: ${esc(s.guardian||'')} · ${esc(guardianPhone(s))}<div class="actBtns"><button class="btn btnSm" onclick="sendNotice('${s.id}')">💬 WhatsApp-এ Notice পাঠান</button>${t.access.fees&&dueFor(s)>0?`<button class="btn btnSm btnGold" onclick="showFeeReminder('${s.id}')">🔔 Fees Reminder (${money(dueFor(s))})</button>`:''}</div></div>`).join(''):'<div class="card">Student নেই।</div>')}
@@ -925,7 +943,7 @@ if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আ�
 else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
 <table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
 else if(sec==='fees'){body=`<div class="card">Monthly Fee ${money(s.monthlyFee)} · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b></div>`+
-db.payments.filter(p=>p.studentId===s.id).map(p=>`<div class="card">${fmtDate(p.date)} · ${esc(p.monthKey)} · ${money(p.amount)}</div>`).join('')}
+db.payments.filter(p=>p.studentId===s.id).map(p=>`<div class="card">${fmtDate(p.date)} · ${esc(bnMonthLabel(p.monthKey))} · ${money(p.amount)}</div>`).join('')}
 else if(sec==='feescards'){body=`<div class="card"><div style="overflow:auto">${feesCardHTML(s)}</div>
 <button class="btn" onclick="printFeesCard('${s.id}')">Print / Download My Fees Card</button></div>`}
 else if(sec==='idcards'){body=`<div class="card">${idCardHTML(s)}</div>`;}
