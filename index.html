@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v24 (Strong Data Protection — কখনো Data হারাবে না)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v25 (Force Sync Button + Auto Push — সব Data Cloud-এ যাবে)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -352,12 +352,38 @@ function mergeDB(remote,localDb){
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,
-setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';
- try{let el=document.getElementById('syncBadge');if(!el){el=document.createElement('div');el.id='syncBadge';
-  el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9999;background:rgba(6,60,40,.88);color:#fff;font-size:11px;padding:4px 9px;border-radius:20px;pointer-events:none;font-family:inherit';
+ensureUI(){let el=document.getElementById('syncBadge');
+ if(!el){el=document.createElement('div');el.id='syncBadge';
+  el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9998;max-width:52vw;background:rgba(6,60,40,.94);color:#fff;font-size:12px;line-height:1.35;padding:7px 10px;border-radius:14px;pointer-events:none;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.35)';
   document.body.appendChild(el)}
-  el.textContent=st==='saving'?'⏳ Cloud-এ save হচ্ছে…':st==='saved'?'☁️ Data cloud-এ safe':st==='offline'?'⚠️ Internet নেই — data এই phone-এ safe, পরে auto save হবে':'☁️ Data protection চালু';
-  el.style.background=st==='offline'?'rgba(140,60,0,.92)':'rgba(6,60,40,.88)'}catch(e){}},
+ let btn=document.getElementById('forceSyncBtn');
+ if(!btn){btn=document.createElement('button');btn.id='forceSyncBtn';btn.type='button';
+  btn.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;background:linear-gradient(135deg,#0a7a4b,#065f46);color:#fff;border:2px solid #fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:16px;cursor:pointer;font-family:inherit;box-shadow:0 3px 14px rgba(0,0,0,.4);touch-action:manipulation';
+  btn.textContent='☁️ এখনই Sync করুন';
+  btn.onclick=()=>{try{CloudSync.forceSync()}catch(e){}};
+  document.body.appendChild(btn)}
+ try{document.body.style.paddingBottom='96px'}catch(e){}
+ return{el,btn}},
+setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';
+ try{const{el,btn}=this.ensureUI();
+  const cnt=(typeof db!=='undefined'&&db&&db.students)?db.students.length:0;
+  const tm=this.lastOk?new Date(this.lastOk).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  el.textContent=st==='saving'?'⏳ Sync হচ্ছে… অপেক্ষা করুন, app বন্ধ করবেন না'
+   :st==='saved'?'✅ Sync হয়েছে — মোট '+cnt+' student cloud-এ safe'+(tm?' ('+tm+')':'')+'. Admin এখন দেখতে পাবেন'
+   :st==='offline'?'⚠️ Sync হয়নি — internet check করে ডানদিকের Sync বোতাম আবার চাপুন। Data এই phone-এ safe আছে, data clear করবেন না'
+   :'☁️ ডানদিকের Sync বোতাম চাপলেই এই phone-এর সব data cloud-এ যাবে';
+  el.style.background=st==='offline'?'rgba(150,55,0,.96)':'rgba(6,60,40,.94)';
+  btn.disabled=(st==='saving');
+  btn.textContent=st==='saving'?'⏳ Sync হচ্ছে…':'☁️ এখনই Sync করুন';
+  btn.style.opacity=st==='saving'?'.75':'1'}catch(e){}},
+async forceSync(){if(!this.enabled){alert('⚠️ Cloud sync চালু নেই — জিম্মাদারকে জানান');return false}
+ if(this.busy)return false;
+ this.dirty=true;
+ const ok=await this.pushNow();
+ const cnt=(db&&db.students)?db.students.length:0;
+ if(ok||this.state==='saved'){alert('✅ Sync হয়েছে!\n\nমোট '+cnt+' student এখন cloud-এ safe।\nAdmin (জিম্মাদার) এখন সব student দেখতে পাবেন।');try{render()}catch(e){}return true}
+ alert('⚠️ Sync হয়নি।\n\nInternet চালু আছে কিনা check করে আবার “☁️ এখনই Sync করুন” বোতাম চাপুন।\nData এই phone-এই safe আছে — app-এর data clear করবেন না, phone বদলাবেন না।'+(this.lastErr?'\n\nকারণ: '+this.lastErr:''));
+ return false},
 async auth(force){if(this.token&&!force)return this.token;
  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FIREBASE_CONFIG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
  const j=await r.json().catch(()=>({}));if(!j.idToken)throw new Error('auth '+r.status);this.token=j.idToken;return this.token},
@@ -393,8 +419,8 @@ async cleanupStale(n,gen){let misses=0;
   if(r.status===404){misses++;continue}if(!r.ok){misses++;continue}misses=0;
   const f=(await r.json()).fields||{};const g=(f.gen||{}).stringValue||null;
   if(g!==gen)await this.req(this.docUrl(i),{method:'DELETE'})}catch(e){misses++}}},
-async pushNow(){if(!this.enabled)return;
- if(this.busy){this.dirty=true;return}
+async pushNow(){this._lastPushOk=false;if(!this.enabled)return false;
+ if(this.busy){this.dirty=true;return false}
  this.busy=true;this.setState('saving');
  try{let attempt=0;
   while(true){attempt++;
@@ -402,7 +428,7 @@ async pushNow(){if(!this.enabled)return;
    try{remote=await this.fetchRemote()}
    catch(e){ // NEVER overwrite cloud when we could not read it
      this.setState('offline',e.message);this.dirty=true;
-     clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000);return}
+     clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000);return false}
    if(remote)db=mergeDB(remote.db);
    db.updatedAt=Math.max(Date.now(),+db.updatedAt||0);
    const str=JSON.stringify(db);const gen=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -421,7 +447,7 @@ async pushNow(){if(!this.enabled)return;
    if(back&&back.gen===gen){
      if(remote&&chunks.length<remote.n||!this._cleaned){await this.cleanupStale(chunks.length,gen);this._cleaned=true}
      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
-     this.dirty=false;this.lastOk=Date.now();this.setState('saved');break}
+     this.dirty=false;this.lastOk=Date.now();this.setState('saved');this._lastPushOk=true;break}
    if(attempt>=3){ // someone else wrote meanwhile: merge theirs in, keep dirty, retry soon
      if(back)db=mergeDB(back.db);
      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
@@ -432,7 +458,8 @@ async pushNow(){if(!this.enabled)return;
    clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000)}
  finally{this.busy=false;
    if(this.pullQueued){this.pullQueued=false;this.pull().catch(()=>{})}
-   else if(this.dirty&&this.state==='saved')this.push()}},
+   else if(this.dirty&&this.state==='saved')this.push()}
+  return this._lastPushOk},
 async pull(){if(!this.enabled)return;
  if(this.busy){this.pullQueued=true;return}
  try{const remote=await this.fetchRemote();if(!remote){if(this.dirty)this.push();return}
@@ -443,9 +470,9 @@ async pull(){if(!this.enabled)return;
   if(!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
   if(recovered||this.dirty)this.push();else this.setState('saved');
  }catch(e){this.setState('offline',e.message)}}};
-setInterval(()=>{try{CloudSync.pull()}catch(e){}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{CloudSync.pull()}catch(e){}});
-window.addEventListener('online',()=>{try{CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}});
+setInterval(()=>{try{CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{CloudSync.pushNow()}catch(e){}});
+window.addEventListener('online',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('pagehide',()=>{if(CloudSync.dirty)try{CloudSync.pushNow()}catch(e){}});
 </script>
 <script>
@@ -777,7 +804,7 @@ else if(sec==='settings'){const s=db.settings;body=`<div class="card">
 <label>Auto Absent After (class শেষের সময় — এর পর IN না হলে auto Absent)</label><input type="time" id="set_absentAfter" value="${esc(s.absentAfter||'13:00')}">
 <button class="btn" style="margin-top:14px;width:100%" onclick="saveSettings()">Save Settings</button></div>`}
 else if(sec==='backup'){body=`<div class="card"><h3>💾 Data Export / Backup</h3>
-<p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p><p>☁️ Cloud sync: <b>${CloudSync.state==='saved'?'Data cloud-এ safe ✅':CloudSync.state==='offline'?'Internet নেই — data এই phone-এ safe, internet এলেই auto save হবে ⚠️':'চালু আছে'}</b>${CloudSync.lastOk?' · শেষ save: '+new Date(CloudSync.lastOk).toLocaleTimeString('en-GB'):''}</p><p>🛡️ Data protection: প্রতিদিন auto backup হয়, সব device-এর data merge হয় — কোনো student হারাবে না। Restore করলেও merge হয়, কিছু মুছে না।</p><button class="btn" style="width:100%;margin:6px 0" onclick="CloudSync.pushNow().then(()=>render())">☁️ এখনই Cloud-এ Save করুন</button>
+<p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p><p>☁️ Cloud sync: <b>${CloudSync.state==='saved'?'Data cloud-এ safe ✅':CloudSync.state==='offline'?'Internet নেই — data এই phone-এ safe, internet এলেই auto save হবে ⚠️':'চালু আছে'}</b>${CloudSync.lastOk?' · শেষ save: '+new Date(CloudSync.lastOk).toLocaleTimeString('en-GB'):''}</p><p>🛡️ Data protection: প্রতিদিন auto backup হয়, সব device-এর data merge হয় — কোনো student হারাবে না। Restore করলেও merge হয়, কিছু মুছে না।</p><button class="btn" style="width:100%;margin:6px 0" onclick="CloudSync.forceSync()">☁️ এখনই Sync করুন — সব Data Cloud-এ পাঠান</button>
 <button class="btn" style="width:100%;margin:6px 0" onclick="downloadBackup()">⬇ Full Data Backup (JSON)</button>
 <button class="btn2" style="width:100%;margin:6px 0" onclick="exportStudentsCSV()">⬇ Student List (CSV)</button>
 <button class="btn2" style="width:100%;margin:6px 0" onclick="exportTeachersCSV()">⬇ Teacher List (CSV)</button>
@@ -1166,7 +1193,7 @@ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['s','p','n'].includes(k))e.preventDefaul
 if(k==='printscreen'){e.preventDefault();try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(x){}}
 if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(k)&&!inp(e))e.preventDefault()});
 const warn=document.createElement('div');warn.id='dtWarn';warn.textContent='⚠️ এই অ্যাপের code copy করা নিষেধ। App Developer: Mahamudul Hasan Asif · 9062340275';document.body.appendChild(warn);
-setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();try{autoMarkAbsent()}catch(e){}setInterval(()=>{try{const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(autoMarkAbsent()&&!typing&&!document.getElementById('modal').classList.contains('open'))render()}catch(e){}},60000);render();CloudSync.pull();
+setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();try{autoMarkAbsent()}catch(e){}setInterval(()=>{try{const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(autoMarkAbsent()&&!typing&&!document.getElementById('modal').classList.contains('open'))render()}catch(e){}},60000);render();try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
 
 /* v10 PWA install */
 let _deferredInstall=null;
