@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v25 (Force Sync Button + Auto Push — সব Data Cloud-এ যাবে)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v26 (Sync Fix — Cloud-এ Data যাবে)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -436,7 +436,7 @@ async pushNow(){this._lastPushOk=false;if(!this.enabled)return false;
    for(let i=0;i<str.length;i+=180000)chunks.push(str.slice(i,i+180000));
    let writeOk=true;
    for(let i=0;i<chunks.length;i++){
-     const r=await this.req(this.docUrl(i),{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json'},
+     const r=await this.req(this.docUrl(i),{method:'PATCH',headers:{'Content-Type':'application/json'},
        body:JSON.stringify({fields:{n:{integerValue:String(chunks.length)},i:{integerValue:String(i)},
          gen:{stringValue:gen},sum:{stringValue:sum},d:{stringValue:chunks[i]}}})});
      if(!r.ok){writeOk=false;break}}
