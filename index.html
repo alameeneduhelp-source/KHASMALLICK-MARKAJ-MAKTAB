@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v32 (যেকোনো Browser থেকে Install + APK)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v33 (Fees Reminder দোয়াসহ)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -357,7 +357,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=32;
+const APP_VERSION=33;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -962,7 +962,7 @@ if(kind&&t.access[kind]===false)return alert('এই access admin বন্ধ �
 if(sid&&!teacherOwns(t,sid))return alert('শুধু নিজের (teacher+timing) student-এর জন্যই এটা করা যাবে'),false;return true}
 function guardianPhone(s){return s.guardianMobile||s.mobile||''}
 function feeReminderText(s){const t=studentTeacherName(s),due=dueFor(s),u=unpaidCharges(s);
-return `আসসালামু আলাইকুম। সম্মানিত অভিভাবক,\nআপনার সন্তান ${s.name} (${s.year})-এর মক্তবের ফি বাবদ মোট ${money(due)} বকেয়া আছে (${bnNum(u.length)} মাস — ${dueMonthsLabel(s)})।\nদয়া করে সুবিধামতো সময়ে বকেয়া ফিটি পরিশোধ করবেন। তাহলে আমাদের প্রতিষ্ঠানটি সুন্দরভাবে চালাতে সুবিধা হবে, ইনশাআল্লাহ।\nআপনার সহযোগিতার জন্য আন্তরিক ধন্যবাদ। জাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+(studentTeacherPhone(s)?' · 📞 '+studentTeacherPhone(s):'')+'\n':''}${db.settings.name}`}
+return `আসসালামু আলাইকুম। সম্মানিত অভিভাবক,\nআপনার সন্তান ${s.name} (${s.year})-এর মক্তবের ফি বাবদ মোট ${money(due)} বকেয়া আছে (${bnNum(u.length)} মাস — ${dueMonthsLabel(s)})।\nদয়া করে বকেয়া ফিটি পরিশোধ করবেন। তাহলে আমাদের প্রতিষ্ঠানটি সুন্দরভাবে চালাতে সুবিধা হবে, ইনশাআল্লাহ।\nআল্লাহ তাআলা আপনার হালাল উপার্জনে ও সংসারে আরও বরকত দান করুন, আমিন।\nআপনার সহযোগিতার জন্য আন্তরিক ধন্যবাদ। জাযাকাল্লাহু খাইরান।\n— ${t?'শিক্ষক: '+t+(studentTeacherPhone(s)?' · 📞 '+studentTeacherPhone(s):'')+'\n':''}${db.settings.name}`}
 function showFeeReminder(id){if(!teacherGuard('fees',id))return;const s=studentById(id);if(!s)return;
 if(dueFor(s)<=0)return alert('এই student-এর কোনো বকেয়া নেই — reminder পাঠানোর দরকার নেই');
 openModal(`<h3>💰 Fees Reminder: ${esc(s.name)}</h3><p>বকেয়া: <b>${money(dueFor(s))}</b> · পাঠানো হবে: ${esc(guardianPhone(s))}</p><div class="card" style="white-space:pre-line;text-align:left">${esc(feeReminderText(s))}</div>
