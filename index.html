@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v31 (Direct Install — এক চাপেই ইনস্টল)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v32 (যেকোনো Browser থেকে Install + APK)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Markaz Maktab">
 <script>
 /* v31: capture install prompt at the very start so it is never missed */
-window.__markazInstallPrompt=null;window.__markazInstalled=false;
+window.__markazInstallPrompt=null;window.__markazInstalled=false;const APK_FILE='KHASMALLICK-MARKAJ-MAKTAB.apk';
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__markazInstallPrompt=e;try{window.dispatchEvent(new Event('markaz-install-ready'))}catch(_){}});
 window.addEventListener('appinstalled',function(){window.__markazInstallPrompt=null;window.__markazInstalled=true;try{window.dispatchEvent(new Event('markaz-installed'))}catch(_){}});
 </script>
@@ -357,7 +357,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=31;
+const APP_VERSION=32;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -1310,9 +1310,10 @@ setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>
 
 /* v31 direct install — one tap, no instructions */
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+'KHASMALLICK-MARKAJ-MAKTAB.apk';
 function installBtnHTML(dark){
  if(isStandalone()||window.__markazInstalled)return `<div class="installWrap"><button class="installBtn" disabled style="opacity:.85;cursor:default">✅ অ্যাপ ইনস্টল করা আছে</button></div>`;
- return `<div class="installWrap"><button class="installBtn" onclick="installApp(this)">📲 সরাসরি ইনস্টল করুন</button><div class="installNote" ${dark?'style="color:#065f46"':''}>এক চাপেই ফোনে ইনস্টল হয়ে যাবে</div></div>`}
+ return `<div class="installWrap"><button class="installBtn" onclick="installApp(this)">📲 সরাসরি ইনস্টল করুন</button> <a class="installBtn" style="text-decoration:none;background:linear-gradient(180deg,#059669,#065f46);border-color:#a7f3d0;box-shadow:0 5px 0 #022c22,0 12px 24px rgba(0,0,0,.35)" href="${APK_FILE}" download>⬇️ APK Download</a><div class="installNote" ${dark?'style="color:#065f46"':''}>যেকোনো browser থেকেই হবে — Chrome না থাকলেও APK Download করে install করুন (Android)</div></div>`}
 function refreshInstallBtns(){
  document.querySelectorAll('.installWrap').forEach(w=>{
   if(isStandalone()||window.__markazInstalled){w.innerHTML='<button class="installBtn" disabled style="opacity:.85;cursor:default">✅ অ্যাপ ইনস্টল করা আছে</button>'}
@@ -1336,14 +1337,17 @@ async function installApp(btn){
   await new Promise(r=>setTimeout(r,200));
   if(window.__markazInstallPrompt){if(btn){btn.disabled=false;btn.innerHTML=old}await runInstallPrompt();return}}
  if(btn){btn.disabled=false;btn.innerHTML=old||'📲 সরাসরি ইনস্টল করুন'}
- /* No prompt in this browser (e.g. WhatsApp/Facebook in-app browser):
-    open the same page directly in Chrome on Android, where one tap installs. No instruction screen. */
+ /* No PWA prompt in this browser (Firefox / WhatsApp / Facebook in-app etc.):
+    Android -> download the APK directly, installs from ANY browser. No Chrome needed. */
  const ua=navigator.userAgent||'';
- if(/Android/i.test(ua)&&!/CriOS/i.test(ua)){
-  const url=location.href.split('#')[0];
-  location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+ if(/Android/i.test(ua)){
+  const a=document.createElement('a');a.href=APK_FILE;a.download=APK_FILE;
+  document.body.appendChild(a);a.click();a.remove();
+  alert('APK Download হচ্ছে। Download শেষ হলে file-টিতে চাপ দিয়ে Install করুন — যেকোনো browser থেকেই হবে।');
   return}
- alert('এই ব্রাউজারে সরাসরি ইনস্টল হচ্ছে না। Chrome ব্রাউজারে এই পেজটি খুলে আবার “সরাসরি ইনস্টল করুন” চাপলেই এক চাপে ইনস্টল হবে।');
+ alert('iPhone-এ browser-এর Share বোতাম থেকে “Add to Home Screen” চাপলেই app-টি phone-এ বসে যাবে।');
 }
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+/* v32 strong data: persistent storage so the browser never evicts local records */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 </script></body></html>

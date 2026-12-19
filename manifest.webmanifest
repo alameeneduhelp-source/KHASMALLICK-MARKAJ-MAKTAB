@@ -1,11 +1,23 @@
 {
   "name": "KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB",
   "short_name": "Markaz Maktab",
+  "id": "./",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "lang": "bn",
+  "dir": "ltr",
+  "categories": [
+    "education"
+  ],
+  "description": "KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — student, attendance, fees app",
   "background_color": "#07332f",
   "theme_color": "#07332f",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",
