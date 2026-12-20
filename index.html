@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v35 (Exam Admit Card + Result)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v36 (Demo Sample Admit + Result)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -282,6 +282,8 @@ img,table{max-width:100%}
  .installWrap{margin:5px 0 0}.installBtn{padding:9px 16px;font-size:15px}
 }
 
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);z-index:10001;background:rgba(6,60,40,.96);color:#fff;font-size:15px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 6px 22px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;font-family:inherit}.toast.show{opacity:1;transform:translateX(-50%)}
+.sampleWrap{position:relative}.sampleMark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}.sampleMark span{transform:rotate(-24deg);font-size:64px;font-weight:900;letter-spacing:6px;color:rgba(185,28,28,.16)}
 .examCard{background:#fff;border:2.5px solid #065f46;border-radius:4mm;padding:6mm;margin:8px auto;max-width:190mm;font-size:13px;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact;page-break-after:always}
 .examCard table{width:100%;border-collapse:collapse;margin-top:3mm}.examCard td,.examCard th{border:1px solid #6b7280;padding:5px 7px;text-align:left;vertical-align:top}.examCard th{background:#ecfdf5}
 .examSubjRow{border:1px solid #d1d5db;border-radius:12px;padding:10px;margin:8px 0;background:#fffdf5}
@@ -369,7 +371,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=35;
+const APP_VERSION=36;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -397,7 +399,7 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    <button class="btn2" style="width:100%;margin-top:8px" onclick="downloadBackup()">⬇️ এই Phone-এর Full Backup Download করুন</button>
    <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.checkUpdate(true)">🔄 নতুন Version আছে কিনা Check করুন</button>`)}
   else alert(rep)},
- copyDiag(){const txt=this.diagReport();const done=()=>alert('✅ Sync Report copy হয়েছে — WhatsApp-এ paste করে পাঠান');
+ copyDiag(){const txt=this.diagReport();const done=()=>(window.toast?toast('✅ Copy হয়েছে'):0);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>this._copyFallback(txt,done));
   else this._copyFallback(txt,done)},
  _copyFallback(txt,done){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alert(txt)}ta.remove()},
@@ -419,10 +421,10 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
   try{const{el,btn}=this.ensureUI();
    const cnt=this.counts().students;
    const tm=this.lastOk?new Date(this.lastOk).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
-   el.textContent=st==='saving'?'⏳ Sync হচ্ছে… অপেক্ষা করুন, app বন্ধ করবেন না'
-    :st==='saved'?'✅ Sync হয়েছে (v'+APP_VERSION+') — মোট '+cnt+' student cloud-এ safe'+(tm?' ('+tm+')':'')+'. Admin এখন দেখতে পাবেন'
-    :st==='offline'?'⚠️ Sync হয়নি (v'+APP_VERSION+') — এখানে চাপ দিয়ে কারণ দেখুন / Report পাঠান। Data এই phone-এ safe, data clear করবেন না'
-    :'☁️ v'+APP_VERSION+' · ডানদিকের Sync বোতাম চাপলেই এই phone-এর সব data cloud-এ যাবে';
+   el.textContent=st==='saving'?'⏳ Sync হচ্ছে…'
+    :st==='saved'?'✅ Sync হয়েছে (v'+APP_VERSION+') · '+cnt+' student'+(tm?' · '+tm:'')
+    :st==='offline'?'⚠️ Sync হয়নি (v'+APP_VERSION+') — চাপ দিন'
+    :'☁️ v'+APP_VERSION;
    el.style.background=st==='offline'?'rgba(150,55,0,.96)':'rgba(6,60,40,.94)';
    btn.disabled=(st==='saving');
    btn.textContent=st==='saving'?'⏳ Sync হচ্ছে…':'☁️ এখনই Sync করুন';
@@ -432,7 +434,7 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
   this.dirty=true;this.addLog('forceSync শুরু',true,'local student '+this.counts().students);
   const ok=await this.pushNow();
   const cnt=this.counts().students;
-  if(ok||this.state==='saved'){alert('✅ Sync হয়েছে!\n\nমোট '+cnt+' student এখন cloud-এ safe।\nAdmin (জিম্মাদার) এখন সব student দেখতে পাবেন।');try{render()}catch(e){}return true}
+  if(ok||this.state==='saved'){(window.toast?toast('✅ Sync হয়েছে · '+cnt+' student'):0);try{render()}catch(e){}return true}
   this.checkUpdate(false);
   this.showDiag();
   return false},
@@ -574,13 +576,13 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    const txt=await r.text();const m=txt.match(/— v(\d+) \(/);const latest=m?+m[1]:0;
    this.addLog('version check',true,'এই phone v'+APP_VERSION+', live v'+(latest||'?'));
    if(latest>APP_VERSION){this.showUpdateBanner(latest);return true}
-   if(manual)alert('✅ আপনি সবচেয়ে নতুন version-এই আছেন (v'+APP_VERSION+')');
+   if(manual&&window.toast)toast('✅ v'+APP_VERSION);
    return false}catch(e){this.addLog('version check হয়নি',false,e.message);if(manual)alert('Version check হয়নি: '+e.message);return false}},
  showUpdateBanner(latest){let b=document.getElementById('updateBanner');
   if(!b){b=document.createElement('div');b.id='updateBanner';
    b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:10000;background:#7c2d12;color:#fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-align:center;font-family:inherit';
    document.body.appendChild(b)}
-  b.innerHTML='🔄 নতুন version v'+latest+' এসেছে — পুরনো version-এ Sync আটকাতে পারে।<br><button type="button" style="margin-top:8px;background:#fff;color:#7c2d12;border:0;font-size:16px;font-weight:800;padding:10px 18px;border-radius:12px;cursor:pointer" onclick="location.replace(location.pathname+\'?v='+latest+'\')">এখনই Update করুন (data মুছবে না)</button>'}};
+  b.innerHTML='🔄 নতুন version v'+latest+'<br><button type="button" style="margin-top:8px;background:#fff;color:#7c2d12;border:0;font-size:16px;font-weight:800;padding:10px 18px;border-radius:12px;cursor:pointer" onclick="location.replace(location.pathname+\'?v='+latest+'\')">Update করুন</button>'}};
 CloudSync.loadLog();
 setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{CloudSync.pushNow()}catch(e){}});
@@ -591,6 +593,7 @@ setInterval(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},600000);
 </script>
 <script>
 const $=id=>document.getElementById(id);
+let _toastT=null;function toast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 let navStack=[],modalStack=[],histDepth=0,modalHist=0,ignorePop=0;
 function histPush(){try{history.pushState({mkz:Date.now()},'');histDepth++}catch(e){}}
 function modalBackBar(){return `<div class="modalBack"><button class="btn2 btnSm backBtn" onclick="goBack()">← ফিরে যান (Back)</button><button class="btn2 btnSm backBtn" onclick="closeModal()" aria-label="Close">✕</button></div>`}
@@ -713,7 +716,7 @@ function timingLabel(x){return x?`${x.session||''} ${fmtTime(x.from)} – ${fmtT
 function assignTeachers(){return db.teachers.filter(t=>t.approved!==false)}
 function studentTeacherName(st){const t=st&&st.teacherId?teacherById(st.teacherId):null;return t?t.name:(st&&st.teacherName||'')}
 function studentTeacherPhone(st){const t=st&&st.teacherId?teacherById(st.teacherId):null;return t?(t.phone||''):''}
-function copyText(txt,label){const done=()=>alert('✅ '+(label||'লেখা')+' copy হয়েছে — যেকোনো জায়গায় paste করে পাঠাতে পারবেন');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>copyTextFallback(txt,done))}else copyTextFallback(txt,done)}
+function copyText(txt,label){const done=()=>toast('✅ Copy হয়েছে');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>copyTextFallback(txt,done))}else copyTextFallback(txt,done)}
 function copyTextFallback(txt,done){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alert(txt)}ta.remove()}
 function copyFeeReminder(id){if(!teacherGuard('fees',id))return;const st=studentById(id);if(st)copyText(feeReminderText(st),'Fees Reminder')}
 function copyReceipt(sid,pid){if(!teacherGuard('fees',sid))return;const st=studentById(sid),p=db.payments.find(x=>x.id===pid);if(st&&p)copyText(receiptText(st,p),'Receipt')}
@@ -780,20 +783,20 @@ const norm=phone.replace(/\D/g,'').slice(-10);
 if(db.teachers.concat(db.teachersPending).some(t=>String(t.phone).replace(/\D/g,'').slice(-10)===norm))return alert('এই phone number দিয়ে আগেই teacher registration আছে');
 const years=readTeacherYears('tr');if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings('tr');if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');
 shrinkPhoto($('tr_photo').files[0],photo=>{db.teachersPending.push(normTeacher({id:uid(),name,phone,password:pw,photo,subject:$('tr_subject').value.trim(),years,year:years[0],timings,appliedOn:today()}));save();closeModal();
-alert('Teacher registration জমা হয়েছে। Admin approve করলে phone + password দিয়ে login করতে পারবেন।')})}
-function approveTeacher(id){const i=db.teachersPending.findIndex(t=>t.id===id);if(i<0)return;const t=db.teachersPending[i];if(!confirm('Approve করুন?\n\n'+t.name+'\nPhone: '+t.phone+'\n\nApprove করলেই এই teacher-এর login চালু হয়ে যাবে।'))return;db.teachersPending.splice(i,1);t.approved=true;t.enabled=true;normTeacher(t);db.teachers.push(t);save();alert('✅ Approve হয়েছে — '+t.name+' এখন phone + password দিয়ে Teacher login করতে পারবেন।');render()}
+toast('✅ Registration জমা হয়েছে')})}
+function approveTeacher(id){const i=db.teachersPending.findIndex(t=>t.id===id);if(i<0)return;const t=db.teachersPending[i];if(!confirm('Approve করুন?\n\n'+t.name+'\nPhone: '+t.phone+'\n\nApprove করলেই এই teacher-এর login চালু হয়ে যাবে।'))return;db.teachersPending.splice(i,1);t.approved=true;t.enabled=true;normTeacher(t);db.teachers.push(t);save();toast('✅ Approve হয়েছে');render()}
 function rejectTeacher(id){const t=db.teachersPending.find(x=>x.id===id);if(confirm('Reject করুন?\n\n'+(t?t.name+'\nPhone: '+t.phone:'')+'\n\nReject করলে এই registration মুছে যাবে, teacher login চালু হবে না।')){db.deletedIds=db.deletedIds||{};db.deletedIds[id]=Date.now();db.teachersPending=db.teachersPending.filter(x=>x.id!==id);save();render()}}
-function saveTeacherYearsTimings(id){const t=teacherById(id);if(!t)return;const prefix='et_'+id;const years=readTeacherYears(prefix);if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings(prefix);if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');t.years=years;t.year=years[0];t.timings=timings;normTeacher(t);save();alert('শিক্ষকের Year ও Timing save হয়েছে');render()}
+function saveTeacherYearsTimings(id){const t=teacherById(id);if(!t)return;const prefix='et_'+id;const years=readTeacherYears(prefix);if(!years.length)return alert('কমপক্ষে একটা Year বাছুন');const timings=readTeacherTimings(prefix);if(timings===null)return alert('Timing ঠিক করুন — শুরু ও শেষ সময় দিন, শেষ সময় শুরুর পরে হতে হবে');t.years=years;t.year=years[0];t.timings=timings;normTeacher(t);save();toast('✅ Save হয়েছে');render()}
 function resetTeacherPassword(id){const t=teacherById(id);if(!t)return;openModal(`<h3>🔑 Reset Password: ${esc(t.name)}</h3><p>Teacher login: Phone ${esc(t.phone)} + নতুন password</p><label>New Password *</label><input id="rtp_pw" type="password"><label>Confirm New Password *</label><input id="rtp_pw2" type="password"><button class="btn" style="width:100%;margin-top:12px" onclick="confirmResetTeacherPassword('${id}')">Save New Password</button><button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Cancel</button>`)}
-function confirmResetTeacherPassword(id){const t=teacherById(id);if(!t)return;const pw=$('rtp_pw').value;if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('rtp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();closeModal();alert('Password reset হয়েছে — teacher এখন phone + নতুন password দিয়ে login করবেন');render()}
+function confirmResetTeacherPassword(id){const t=teacherById(id);if(!t)return;const pw=$('rtp_pw').value;if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('rtp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();closeModal();toast('✅ Password reset হয়েছে');render()}
 
 function pwResets(){if(!Array.isArray(db.pwResetRequests))db.pwResetRequests=[];return db.pwResetRequests}
 function openTeacherForgot(){openModal(`<h2>🔑 Teacher Password Reset</h2><p>আপনার registered phone number ও নতুন password দিন। Admin (জিম্মাদার) approve করলেই নতুন password চালু হবে।</p><label>Teacher Phone Number *</label><input id="fp_phone" inputmode="tel" placeholder="Registered phone number"><label>New Password *</label><input id="fp_pw" type="password"><label>Confirm New Password *</label><input id="fp_pw2" type="password"><button class="btn" style="width:100%;margin-top:14px" onclick="submitTeacherForgot()">Send Reset Request</button><button class="btn2" style="width:100%;margin-top:8px" onclick="openLogin('teacher')">Back to Login</button>`)}
-function submitTeacherForgot(){const phone=$('fp_phone').value.trim(),pw=$('fp_pw').value;const norm=phone.replace(/\D/g,'').slice(-10);if(norm.length<10)return alert('সঠিক phone number দিন');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('fp_pw2').value)return alert('দুটো password মিলছে না');const t=db.teachers.find(x=>x.approved!==false&&String(x.phone).replace(/\D/g,'').slice(-10)===norm);if(!t)return alert('এই phone number-এ কোনো approved teacher পাওয়া যায়নি — জিম্মাদারের সাথে যোগাযোগ করুন');db.pwResetRequests=pwResets().filter(r=>r.teacherId!==t.id);db.pwResetRequests.push({id:uid(),teacherId:t.id,name:t.name,phone:t.phone,newPassword:pw,requestedOn:today()});save();closeModal();alert('Password reset request জমা হয়েছে। Admin approve করলেই phone + নতুন password দিয়ে login করতে পারবেন।')}
-function approvePwReset(id){const r=pwResets().find(x=>x.id===id);if(!r)return;const t=teacherById(r.teacherId);if(!t){db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();render();return}t.password=r.newPassword;db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();alert('Password reset approve হয়েছে — '+t.name+' এখন নতুন password দিয়ে login করবেন');render()}
+function submitTeacherForgot(){const phone=$('fp_phone').value.trim(),pw=$('fp_pw').value;const norm=phone.replace(/\D/g,'').slice(-10);if(norm.length<10)return alert('সঠিক phone number দিন');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('fp_pw2').value)return alert('দুটো password মিলছে না');const t=db.teachers.find(x=>x.approved!==false&&String(x.phone).replace(/\D/g,'').slice(-10)===norm);if(!t)return alert('এই phone number-এ কোনো approved teacher পাওয়া যায়নি — জিম্মাদারের সাথে যোগাযোগ করুন');db.pwResetRequests=pwResets().filter(r=>r.teacherId!==t.id);db.pwResetRequests.push({id:uid(),teacherId:t.id,name:t.name,phone:t.phone,newPassword:pw,requestedOn:today()});save();closeModal();toast('✅ Request জমা হয়েছে')}
+function approvePwReset(id){const r=pwResets().find(x=>x.id===id);if(!r)return;const t=teacherById(r.teacherId);if(!t){db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();render();return}t.password=r.newPassword;db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();toast('✅ Approve হয়েছে');render()}
 function rejectPwReset(id){if(confirm('Reject this password reset request?')){db.deletedIds=db.deletedIds||{};db.deletedIds[id]=Date.now();db.pwResetRequests=pwResets().filter(x=>x.id!==id);save();render()}}
 function pwResetPopupHTML(){const list=pwResets();if(!list.length)return '';return `<div class="pendingPopup" id="pwResetPopup"><h3 style="margin:0 0 8px">🔑 Teacher Password Reset Request এসেছে (${list.length}) — Approve/Reject করুন</h3>${list.map(r=>`<div class="card" style="margin:8px 0"><b>${esc(r.name)}</b><br>📞 ${esc(r.phone)}<br><small>Request: ${fmtDate(r.requestedOn)}</small><br><button class="btn btnSm" onclick="approvePwReset('${r.id}')">✅ Approve</button> <button class="btn btnSm btnRed" onclick="rejectPwReset('${r.id}')">Reject</button></div>`).join('')}</div>`}
-function submitChangePassword(){const t=teacherById(session.id);if(!t)return;const old=$('cp_old').value,pw=$('cp_pw').value;if(old!==t.password)return alert('পুরনো password ভুল');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('cp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();alert('Password change হয়েছে — পরের login থেকে নতুন password ব্যবহার করুন');go('dashboard')}
+function submitChangePassword(){const t=teacherById(session.id);if(!t)return;const old=$('cp_old').value,pw=$('cp_pw').value;if(old!==t.password)return alert('পুরনো password ভুল');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('cp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();toast('✅ Password change হয়েছে');go('dashboard')}
 function setTeacherEnabled(id,on){const t=teacherById(id);if(t){normTeacher(t);t.enabled=!!on;save();render()}}
 function setTeacherAccess(id,k,on){const t=teacherById(id);if(t){normTeacher(t);t.access[k]=!!on;save();render()}}
 function logout(){session=null;navStack=[];modalStack=[];saveSession();render()}
@@ -833,7 +836,7 @@ function openRegister(){openModal(`<h2>Register as a Student</h2>${studentFormHT
 function validAssign(st){if(!st.teacherId||!teacherById(st.teacherId)){alert('Teacher বাছুন');return false}if(!st.timingLabel){alert('ওই teacher-এর Timing বাছুন — timing সেট না থাকলে admin-কে বলুন');return false}return true}
 function submitRegister(){const st=readStudentForm('reg');if(!validAssign(st))return;if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
 shrinkPhoto($('reg_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='pending';st.appliedOn=today();db.pending.push(st);save();closeModal();
-alert('Registration জমা হয়েছে। অনুমোদনের পর login করতে পারবেন।')})}
+toast('✅ Registration জমা হয়েছে')})}
 </script>
 <script>
 const ADMIN_MENU=[['dashboard','🏠 Dashboard'],['pending','⏳ Pending'],['students','🎓 Students'],['add','➕ Admission'],['attendance','✅ Attendance'],['fees','💰 Fees'],['feescards','💳 Fees Cards'],['idcards','🪪 ID Cards'],['exam','📝 Exam / Admit / Result'],['teachers','👨‍🏫 Teachers'],['routine','🗓️ Routine'],['pdfs','📕 PDF Notes'],['accounts','📒 আয়-ব্যয়'],['settings','⚙️ Settings'],['backup','💾 Backup']];
@@ -849,7 +852,7 @@ function filteredStudents(){return db.students.filter(s=>(view.filterYear==='All
 function filterBar(){return `<div class="card"><label>Year</label><select onchange="view.filterYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.filterYear?'selected':''}>${y}</option>`).join('')}</select>
 <label>School Class</label><select onchange="view.filterSchool=this.value;render()"><option>All</option>${[...new Set([...SCHOOL,...db.students.map(s=>s.schoolClass)])].map(c=>`<option ${c===view.filterSchool?'selected':''}>${esc(c)}</option>`).join('')}</select>
 <label>Search</label><input id="searchInput" type="search" enterkeyhint="search" value="${esc(view.search)}" oninput="searchInput(this)" placeholder="Name / mobile / admission no"></div>`}
-function pendingTeacherPopupHTML(){const pw=pwResetPopupHTML();if(!db.teachersPending.length)return pw;return `<div class="pendingPopup" id="pendingTeacherPopup" role="alert"><h3 style="margin:0 0 6px">🔔 নতুন Teacher Registration Request এসেছে (${db.teachersPending.length})</h3><p style="margin:0 0 8px;font-weight:700">সবার আগে Approve / Reject করুন — Admin Approve না করলে teacher login চালু হবে না। এই popup Approve/Reject না করা পর্যন্ত সামনেই থাকবে।</p>${db.teachersPending.map(t=>{normTeacher(t);return `<div class="card" style="margin:8px 0">${t.photo?`<img src="${t.photo}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:''}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}📞 ${esc(t.phone)}${t.appliedOn?`<br><small>Registration: ${fmtDate(t.appliedOn)}</small>`:''}<br><button class="btn" style="margin-top:8px" onclick="approveTeacher('${t.id}')">✅ Approve — Login চালু করুন</button> <button class="btn btnRed" style="margin-top:8px" onclick="rejectTeacher('${t.id}')">✖ Reject</button></div>`}).join('')}</div>`+pw}
+function pendingTeacherPopupHTML(){const pw=pwResetPopupHTML();if(!db.teachersPending.length)return pw;return `<div class="pendingPopup" id="pendingTeacherPopup" role="alert"><h3 style="margin:0 0 6px">🔔 Teacher Registration (${db.teachersPending.length})</h3>${db.teachersPending.map(t=>{normTeacher(t);return `<div class="card" style="margin:8px 0">${t.photo?`<img src="${t.photo}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:''}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}📞 ${esc(t.phone)}${t.appliedOn?`<br><small>Registration: ${fmtDate(t.appliedOn)}</small>`:''}<br><button class="btn" style="margin-top:8px" onclick="approveTeacher('${t.id}')">✅ Approve</button> <button class="btn btnRed" style="margin-top:8px" onclick="rejectTeacher('${t.id}')">✖ Reject</button></div>`}).join('')}</div>`+pw}
 function renderAdmin(){const sec=view.section;let body='';
 if(sec==='dashboard'){const totalDue=db.students.reduce((a,s)=>a+dueFor(s),0);const collected=db.payments.reduce((a,p)=>a+(+p.amount||0),0);
 const mon=today().slice(0,7);const monCollected=db.payments.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+(+p.amount||0),0);
@@ -956,7 +959,7 @@ shrinkPhoto($('ep_photo').files[0],photo=>{if(photo)st.photo=photo;db.pending[i]
 function submitAdmission(){const st=readStudentForm('adm');if(!validAssign(st))return;const fee=$('adm_fee').value;
 if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
 if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
-shrinkPhoto($('adm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('adm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();alert('Student যোগ হয়েছে: '+st.admissionNo);go('students')})}
+shrinkPhoto($('adm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('adm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();toast('✅ '+st.admissionNo);go('students')})}
 function viewStudent(id){if(!teacherGuard('students',id))return;const s=studentById(id);openModal(`<h3>${esc(s.name)}</h3>${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
 <table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Gender',s.gender],['Blood',s.blood],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Guardian Mobile',s.guardianMobile],['Mobile',s.mobile],['Email',s.email],['Address',s.address],['Monthly Fee',money(s.monthlyFee)],['Due',money(dueFor(s))],['Admission Date',fmtDate(s.admDate)]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table>
 <div class="actBtns" style="margin-top:10px"><button class="btn btnSm" onclick="collectFee('${s.id}')">💰 Collect Fee</button>${feeReminderBtn(s)}<button class="btn2 btnSm" onclick="feeHistory('${s.id}')">🧾 Receipt / History</button></div>
@@ -1043,9 +1046,9 @@ else if(session&&session.role==='student'&&studentById(session.id)){const st=stu
 else inner=routineHTML('All');
 printHTML(`<h2 style="text-align:center">${esc(db.settings.name)} — Class Routine</h2><p style="text-align:center;font-weight:700">${esc(sub)}</p>${inner}`)}
 async function saveSettings(){const s=db.settings;const _np=$('set_adminPhonePassword').value;if(_np)s.adminPhonePasswordHash=await sha256Hex(_np);['name','tagline','head','headPhone','phone','address','adminEmail','adminPassword','adminPhone','lateAfter','absentAfter'].forEach(k=>s[k]=$('set_'+k).value.trim());
-shrinkPhoto($('set_logo').files[0],photo=>{if(photo)s.logo=photo;save();alert('Settings save হয়েছে');render()})}
+shrinkPhoto($('set_logo').files[0],photo=>{if(photo)s.logo=photo;save();toast('✅ Save হয়েছে');render()})}
 function downloadBackup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='markaz-backup-'+today()+'.json';a.click()}
-function restoreBackup(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.settings||!Array.isArray(j.students))throw 0;if(!confirm('Backup-এর data বর্তমান data-র সঙ্গে merge করে restore হবে — কোনো student মুছবে না। চালিয়ে যাবেন?'))return;try{localStorage.setItem(DB_KEY+'_prev',JSON.stringify(db))}catch(e){}db=mergeDB(Object.assign(defaultDB(),j),db);save();alert('✅ Backup merge-restore হয়েছে — এখন মোট Student: '+db.students.length+' জন');render()}catch(e){alert('ভুল backup file')}})}
+function restoreBackup(input){const f=input.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);if(!j.settings||!Array.isArray(j.students))throw 0;if(!confirm('Backup-এর data বর্তমান data-র সঙ্গে merge করে restore হবে — কোনো student মুছবে না। চালিয়ে যাবেন?'))return;try{localStorage.setItem(DB_KEY+'_prev',JSON.stringify(db))}catch(e){}db=mergeDB(Object.assign(defaultDB(),j),db);save();toast('✅ Restore হয়েছে · '+db.students.length+' student');render()}catch(e){alert('ভুল backup file')}})}
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 function downloadCSV(name,rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -1366,7 +1369,7 @@ function saveExam(id){const title=$('ex_title').value.trim();if(!title)return al
  let ex=id?examById(id):null;
  if(ex){if(!examGuard(ex))return;ex.title=title;ex.year=$('ex_year').value;ex.teacherId=teacherId;ex.teacherName=t?t.name:'';ex.subjects=subjects;ex.results=ex.results||{}}
  else{ex={id:uid(),title,year:$('ex_year').value,teacherId,teacherName:t?t.name:'',subjects,results:{},createdBy:isTeacher?me.id:'admin',createdOn:today()};exams().push(ex)}
- view.examId=ex.id;save();closeModal();alert('✅ Exam save হয়েছে — নিচে প্রত্যেক student-এর Admit Card auto তৈরি আছে।');render()}
+ view.examId=ex.id;save();closeModal();toast('✅ Exam save হয়েছে');render()}
 function deleteExam(id){const ex=examById(id);if(!ex||!examGuard(ex))return;
  if(!confirm('এই exam মুছে ফেলবেন?\n'+ex.title+'\nAdmit/result-ও মুছে যাবে।'))return;
  db.deletedIds=db.deletedIds||{};db.deletedIds[id]=Date.now();db.exams=exams().filter(x=>x.id!==id);
@@ -1377,21 +1380,21 @@ function saveResults(exId){const ex=examById(exId);if(!ex||!examGuard(ex))return
   if(inp.value===''){if(ex.results[sid])delete ex.results[sid][subj];continue}
   const v=+inp.value;if(isNaN(v)||v<0||(sub&&v>+sub.full))return alert('নম্বর ঠিক করুন: '+subj+' (পূর্ণমান '+(sub?sub.full:'')+')');
   ex.results[sid]=ex.results[sid]||{};ex.results[sid][subj]=v}
- save();alert('✅ Result save হয়েছে — Result Card-এ নম্বর দেখাবে।');render()}
+ save();toast('✅ Result save হয়েছে');render()}
 function uploadSignature(input,kind){const f=input.files[0];if(!f)return;
  shrinkPhoto(f,img=>{if(!img)return alert('Signature-এর ছবি পড়া যায়নি');
   if(kind==='jimmadar'){if(session&&session.role==='teacher')return alert('জিম্মাদারের signature শুধু admin দিতে পারবেন');db.settings.jimmadarSignature=img}
   else{const t=teacherById(session&&session.id);if(!t)return alert('শিক্ষকের signature শুধু শিক্ষক নিজে দিতে পারবেন');t.signature=img}
-  save();alert('✅ Signature save হয়েছে — Admit ও Result card-এ দেখাবে।');render()})}
+  save();toast('✅ Signature save হয়েছে');render()})}
 function examHTML(){const list=exams().filter(examVisible).slice().sort((a,b)=>String(b.createdOn||'').localeCompare(String(a.createdOn||'')));
  const isTeacher=session&&session.role==='teacher';
  let h=`<div class="card"><h3>📝 Exam / Admit Card / Result</h3>
- <p>Exam তৈরি করলেই ওই Year-এর student-দের <b>Admit Card auto তৈরি</b> হবে। বিষয়, তারিখ, সময়, পূর্ণমান, পাস নম্বর — সব manually বসানো যাবে। Result-এ শুধু বাছা বিষয়গুলোরই ঘর থাকবে।</p>
- <button class="btn" style="width:100%" onclick="openExamForm()">➕ নতুন Exam তৈরি করুন</button>
+ <div class="actBtns"><button class="btn2 btnSm" onclick="showDemoAdmit()">🎫 Demo Admit Card (Sample)</button><button class="btn2 btnSm" onclick="showDemoResult()">🏆 Demo Result (Sample)</button></div>
+ <button class="btn" style="width:100%;margin-top:8px" onclick="openExamForm()">➕ নতুন Exam তৈরি করুন</button>
  ${isTeacher?`<label style="margin-top:12px">আমার Signature (ছবি) — Admit/Result-এ আসবে</label><input type="file" accept="image/*" onchange="uploadSignature(this,'teacher')">`
  :`<label style="margin-top:12px">জিম্মাদারের Signature (ছবি) — Admit/Result-এ আসবে</label><input type="file" accept="image/*" onchange="uploadSignature(this,'jimmadar')">`}
  </div>`;
- if(!list.length)return h+'<div class="card">এখনো কোনো exam তৈরি হয়নি। উপরের বোতামে প্রথম exam তৈরি করুন।</div>';
+ if(!list.length)return h;
  h+=list.map(ex=>{const studs=examStudents(ex);return `<div class="card"><b>${esc(ex.title)}</b> <span class="badge">${esc(ex.year)}</span>${ex.teacherName?` <span class="badge badgeG">👨‍🏫 ${esc(ex.teacherName)}</span>`:''}<br>
  ${(ex.subjects||[]).map(x=>`${esc(x.name)} (${fmtDate(x.date)}, ${fmtTime(x.from)}–${fmtTime(x.to)}, পূর্ণমান ${bnNum(x.full)})`).join(' · ')}<br>Student: <b>${studs.length} জন</b>
  <div class="actBtns"><button class="btn btnSm" onclick="view.examId='${ex.id}';render()">📝 Admit / Result খুলুন</button>
@@ -1416,9 +1419,32 @@ function examHTML(){const list=exams().filter(examVisible).slice().sort((a,b)=>S
   <button class="btn" style="width:100%;margin-top:12px" onclick="saveResults('${ex.id}')">💾 Result Save করুন</button>`:'<p>Student না থাকলে result বসানো যাবে না।</p>'}
   </div>`}
  return h}
+
+/* v36: demo sample (not saved to db) */
+function demoExamData(){const y=new Date().getFullYear();
+ const ex={id:'__demo__',title:'Demo Exam (Sample)',year:'1st Year',teacherId:'',teacherName:'Demo Teacher',
+  subjects:[{name:'কুরআন',date:y+'-12-25',from:'07:00',to:'09:00',full:100,pass:40,examiner:'Demo Teacher'},
+            {name:'আরবি',date:y+'-12-26',from:'07:00',to:'08:30',full:50,pass:20,examiner:'Demo Teacher'},
+            {name:'বাংলা',date:y+'-12-27',from:'07:00',to:'08:30',full:50,pass:20,examiner:'Demo Teacher'}],
+  results:{__demo_student__:{'কুরআন':85,'আরবি':42,'বাংলা':45}}};
+ const s={id:'__demo_student__',name:'Demo Student (Sample)',admissionNo:'DEMO-0001',year:'1st Year',
+  teacherName:'Demo Teacher',timingLabel:'সকাল 7:00 AM – 9:00 AM',guardian:'Demo Guardian',guardianMobile:'9000000000',photo:''};
+ return {ex,s}}
+function sampleWrap(html){return '<div class="sampleWrap">'+html+'<div class="sampleMark"><span>SAMPLE</span></div></div>'}
+function showDemoAdmit(){const{ex,s}=demoExamData();
+ openModal('<h3>🎫 Demo Admit Card (Sample)</h3><div style="overflow:auto">'+sampleWrap(admitCardHTML(ex,s))+'</div>'
+ +'<button class="btn" style="width:100%" onclick="printDemoAdmit()">🖨️ Print (Sample)</button>'
+ +'<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>')}
+function showDemoResult(){const{ex,s}=demoExamData();
+ openModal('<h3>🏆 Demo Result (Sample)</h3><div style="overflow:auto">'+sampleWrap(resultCardHTML(ex,s))+'</div>'
+ +'<button class="btn" style="width:100%" onclick="printDemoResult()">🖨️ Print (Sample)</button>'
+ +'<button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>')}
+function printDemoAdmit(){const{ex,s}=demoExamData();printHTML(sampleWrap(admitCardHTML(ex,s)))}
+function printDemoResult(){const{ex,s}=demoExamData();printHTML(sampleWrap(resultCardHTML(ex,s)))}
 function studentExamHTML(s){const list=exams().filter(examVisible);
- if(!list.length)return '<div class="card">এখনো কোনো exam ঘোষণা হয়নি।</div>';
- return list.map(ex=>`<div class="card"><b>${esc(ex.title)}</b> <span class="badge">${esc(ex.year)}</span><br>
+ const demoBtns='<div class="card"><div class="actBtns"><button class="btn2 btnSm" onclick="showDemoAdmit()">🎫 Demo Admit (Sample)</button><button class="btn2 btnSm" onclick="showDemoResult()">🏆 Demo Result (Sample)</button></div></div>';
+ if(!list.length)return '<div class="card">📝 Exam — শীঘ্রই</div>';
+ return demoBtns+list.map(ex=>`<div class="card"><b>${esc(ex.title)}</b> <span class="badge">${esc(ex.year)}</span><br>
  ${(ex.subjects||[]).map(x=>`${esc(x.name)} (${fmtDate(x.date)}, ${fmtTime(x.from)}–${fmtTime(x.to)})`).join(' · ')}
  <div class="actBtns"><button class="btn btnSm" onclick="showAdmit('${ex.id}','${s.id}')">🎫 আমার Admit Card</button>
  <button class="btn btnSm" onclick="showResult('${ex.id}','${s.id}')">🏆 আমার Result</button></div></div>`).join('')}
