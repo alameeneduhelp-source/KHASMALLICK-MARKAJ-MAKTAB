@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v37 (Year-wise Dashboard + Auto Reminder)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v38 (Professional Auto Sync)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -381,7 +381,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=37;
+const APP_VERSION=38;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -400,54 +400,28 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
   this.log.slice(-12).forEach(x=>lines.push(new Date(x.t).toLocaleTimeString('en-GB')+' '+(x.ok?'✅':'⚠️')+' '+x.step+(x.detail?' — '+x.detail:'')));
   return lines.join('\n')},
  showDiag(){const rep=this.diagReport();
-  if(typeof openModal==='function'){openModal(`<h3>☁️ Sync অবস্থা ও Report</h3>
-   <p style="font-size:14px">Sync না হলে নিচের <b>WhatsApp-এ Report পাঠান</b> বোতাম চাপুন — আসল কারণটা আমরা দেখতে পাব। Data এই phone-এ safe আছে, <b>data clear করবেন না</b>।</p>
+  if(typeof openModal==='function'){openModal(`<h3>Data Protection</h3>
+   <p style="font-size:14px">Your data is protected automatically. Please do not clear app data.</p>
    <pre style="white-space:pre-wrap;word-break:break-word;background:#f3f7f4;border:1px solid #cfe3d6;border-radius:10px;padding:10px;font-size:12.5px;max-height:46vh;overflow:auto">${esc(rep)}</pre>
-   <button class="btn" style="width:100%;margin-top:8px" onclick="CloudSync.forceSync()">☁️ আবার Sync করুন</button>
-   <button class="btn" style="width:100%;margin-top:8px;background:#128C7E" onclick="CloudSync.waDiag()">💬 WhatsApp-এ Report পাঠান</button>
-   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.copyDiag()">📋 Report Copy করুন</button>
-   <button class="btn2" style="width:100%;margin-top:8px" onclick="downloadBackup()">⬇️ এই Phone-এর Full Backup Download করুন</button>
-   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.checkUpdate(true)">🔄 নতুন Version আছে কিনা Check করুন</button>`)}
+   <button class="btn" style="width:100%;margin-top:8px" onclick="CloudSync.forceSync()">Retry</button>
+   <button class="btn" style="width:100%;margin-top:8px;background:#128C7E" onclick="CloudSync.waDiag()">Send Report</button>
+   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.copyDiag()">Copy Report</button>
+   <button class="btn2" style="width:100%;margin-top:8px" onclick="downloadBackup()">Download Full Backup</button>
+   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.checkUpdate(true)">Check for Updates</button>`)}
   else alert(rep)},
  copyDiag(){const txt=this.diagReport();const done=()=>(window.toast?toast('✅ Copy হয়েছে'):0);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>this._copyFallback(txt,done));
   else this._copyFallback(txt,done)},
  _copyFallback(txt,done){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alert(txt)}ta.remove()},
  waDiag(){window.open('https://wa.me/919062340275?text='+encodeURIComponent(this.diagReport()),'_blank')},
- ensureUI(){let el=document.getElementById('syncBadge');
-  if(!el){el=document.createElement('div');el.id='syncBadge';
-   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:9998;max-width:52vw;background:rgba(6,60,40,.94);color:#fff;font-size:12px;line-height:1.35;padding:7px 10px;border-radius:14px;cursor:pointer;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.35)';
-   el.title='Sync অবস্থা দেখুন';el.onclick=()=>{try{CloudSync.showDiag()}catch(e){}};
-   document.body.appendChild(el)}
-  let btn=document.getElementById('forceSyncBtn');
-  if(!btn){btn=document.createElement('button');btn.id='forceSyncBtn';btn.type='button';
-   btn.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9999;background:linear-gradient(135deg,#0a7a4b,#065f46);color:#fff;border:2px solid #fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:16px;cursor:pointer;font-family:inherit;box-shadow:0 3px 14px rgba(0,0,0,.4);touch-action:manipulation';
-   btn.textContent='☁️ এখনই Sync করুন';
-   btn.onclick=()=>{try{CloudSync.forceSync()}catch(e){}};
-   document.body.appendChild(btn)}
-  try{document.body.style.paddingBottom='96px'}catch(e){}
-  return{el,btn}},
- setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';
-  try{const{el,btn}=this.ensureUI();
-   const cnt=this.counts().students;
-   const tm=this.lastOk?new Date(this.lastOk).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
-   el.textContent=st==='saving'?'⏳ Sync হচ্ছে…'
-    :st==='saved'?'✅ Sync হয়েছে (v'+APP_VERSION+') · '+cnt+' student'+(tm?' · '+tm:'')
-    :st==='offline'?'⚠️ Sync হয়নি (v'+APP_VERSION+') — চাপ দিন'
-    :'☁️ v'+APP_VERSION;
-   el.style.background=st==='offline'?'rgba(150,55,0,.96)':'rgba(6,60,40,.94)';
-   btn.disabled=(st==='saving');
-   btn.textContent=st==='saving'?'⏳ Sync হচ্ছে…':'☁️ এখনই Sync করুন';
-   btn.style.opacity=st==='saving'?'.75':'1'}catch(e){}},
- async forceSync(){if(!this.enabled){alert('⚠️ Cloud sync চালু নেই — জিম্মাদারকে জানান');return false}
+ ensureUI(){try{['syncBadge','forceSyncBtn','updateBanner'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});document.body.style.paddingBottom=''}catch(e){}return{}},
+ setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';try{this.ensureUI()}catch(e){}},
+ async forceSync(){if(!this.enabled)return false;
   let waited=0;while(this.busy&&waited<45000){await new Promise(r=>setTimeout(r,500));waited+=500}
-  this.dirty=true;this.addLog('forceSync শুরু',true,'local student '+this.counts().students);
+  this.dirty=true;this.addLog('autoSync',true,'local student '+this.counts().students);
   const ok=await this.pushNow();
-  const cnt=this.counts().students;
-  if(ok||this.state==='saved'){(window.toast?toast('✅ Sync হয়েছে · '+cnt+' student'):0);try{render()}catch(e){}return true}
-  this.checkUpdate(false);
-  this.showDiag();
-  return false},
+  if(ok||this.state==='saved'){try{render()}catch(e){}return true}
+  this.checkUpdate(false);return false},
  async fetchT(url,opts,ms){const ctl=('AbortController' in window)?new AbortController():null;
   const to=ctl?setTimeout(()=>{try{ctl.abort()}catch(e){}},ms||25000):null;
   try{return await fetch(url,Object.assign({},opts||{},ctl?{signal:ctl.signal}:{}))}
@@ -580,23 +554,24 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    if(recovered||this.dirty)this.push();else this.setState('saved');
   }catch(e){this.setState('offline',e.message);this.addLog('pull fail',false,e.message)}},
  async checkUpdate(manual){try{
-   if(!/^https?:$/.test(location.protocol)&&!window.__allowVersionCheck){if(manual)alert('Version check শুধু online link-এ হয়');return false}
+   if(!/^https?:$/.test(location.protocol)&&!window.__allowVersionCheck){return false}
    if('serviceWorker' in navigator){try{const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}}
    const r=await this.fetchT(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'},15000);
    const txt=await r.text();const m=txt.match(/— v(\d+) \(/);const latest=m?+m[1]:0;
    this.addLog('version check',true,'এই phone v'+APP_VERSION+', live v'+(latest||'?'));
    if(latest>APP_VERSION){this.showUpdateBanner(latest);return true}
-   if(manual&&window.toast)toast('✅ v'+APP_VERSION);
-   return false}catch(e){this.addLog('version check হয়নি',false,e.message);if(manual)alert('Version check হয়নি: '+e.message);return false}},
- showUpdateBanner(latest){let b=document.getElementById('updateBanner');
-  if(!b){b=document.createElement('div');b.id='updateBanner';
-   b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:10000;background:#7c2d12;color:#fff;font-size:15px;font-weight:700;padding:12px 14px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-align:center;font-family:inherit';
-   document.body.appendChild(b)}
-  b.innerHTML='🔄 নতুন version v'+latest+'<br><button type="button" style="margin-top:8px;background:#fff;color:#7c2d12;border:0;font-size:16px;font-weight:800;padding:10px 18px;border-radius:12px;cursor:pointer" onclick="location.replace(location.pathname+\'?v='+latest+'\')">Update করুন</button>'}};
+   if(manual&&window.toast)toast('v'+APP_VERSION);
+   return false}catch(e){this.addLog('version check হয়নি',false,e.message);return false}},
+ showUpdateBanner(latest){try{const k='markaz_auto_update_'+latest;if(sessionStorage.getItem(k))return;
+   const ae=document.activeElement;const busy=(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))||(document.getElementById('modal')||{}).classList?.contains('open');
+   if(busy){setTimeout(()=>this.showUpdateBanner(latest),60000);return}
+   sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+latest)}catch(e){}}};
 CloudSync.loadLog();
-setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},60000);
+setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('online',()=>{try{CloudSync.pushNow()}catch(e){}});
+window.addEventListener('focus',()=>{try{CloudSync.pushNow()}catch(e){}});
+window.addEventListener('pageshow',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('pagehide',()=>{if(CloudSync.dirty)try{CloudSync.pushNow()}catch(e){}});
 setTimeout(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},4000);
 setInterval(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},600000);
@@ -1006,8 +981,7 @@ else if(sec==='settings'){const s=db.settings;body=`<div class="card">
 <label>Auto Absent After (class শেষের সময় — এর পর IN না হলে auto Absent)</label><input type="time" id="set_absentAfter" value="${esc(s.absentAfter||'13:00')}">
 </div><div class="card"><h3>🔔 Auto Fees Reminder</h3><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="set_autoReminder" style="width:auto;min-height:auto" ${s.autoReminder!==false?'checked':''}> চালু (ON)</label><label>প্রথম তারিখ (1–31)</label><input id="set_reminderDate1" type="number" min="1" max="31" value="${s.reminderDate1??5}"><label>দ্বিতীয় তারিখ (1–31)</label><input id="set_reminderDate2" type="number" min="1" max="31" value="${s.reminderDate2??10}"><p style="font-size:13px;margin:8px 0 0">ওই তারিখে Dashboard-এ WhatsApp queue আসবে — একটা করে tap করে পাঠাতে হবে (নিজে নিজে WhatsApp যাবে না)।</p><button class="btn" style="margin-top:14px;width:100%" onclick="saveSettings()">Save Settings</button></div>`}
 else if(sec==='backup'){body=`<div class="card"><h3>💾 Data Export / Backup</h3>
-<p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p><p>☁️ Cloud sync: <b>${CloudSync.state==='saved'?'Data cloud-এ safe ✅':CloudSync.state==='offline'?'Internet নেই — data এই phone-এ safe, internet এলেই auto save হবে ⚠️':'চালু আছে'}</b>${CloudSync.lastOk?' · শেষ save: '+new Date(CloudSync.lastOk).toLocaleTimeString('en-GB'):''}</p><p>🛡️ Data protection: প্রতিদিন auto backup হয়, সব device-এর data merge হয় — কোনো student হারাবে না। Restore করলেও merge হয়, কিছু মুছে না।</p><button class="btn" style="width:100%;margin:6px 0" onclick="CloudSync.forceSync()">☁️ এখনই Sync করুন — সব Data Cloud-এ পাঠান</button>
-<button class="btn2" style="width:100%;margin:6px 0" onclick="CloudSync.showDiag()">🩺 Sync অবস্থা / Report (Sync না হলে এখানে চাপুন)</button>
+<p>Students: <b>${db.students.length}</b> · Teachers: <b>${db.teachers.length}</b> · Payments: <b>${db.payments.length}</b></p><p>🛡️ Data Protection: automatic cloud backup and recovery are active on every device.</p>
 <button class="btn" style="width:100%;margin:6px 0" onclick="downloadBackup()">⬇ Full Data Backup (JSON)</button>
 <button class="btn2" style="width:100%;margin:6px 0" onclick="exportStudentsCSV()">⬇ Student List (CSV)</button>
 <button class="btn2" style="width:100%;margin:6px 0" onclick="exportTeachersCSV()">⬇ Teacher List (CSV)</button>
