@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v39 (Session & Draft Continue)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v40 (Silent Update & Work Continue)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -389,20 +389,20 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=39;
+const APP_VERSION=40;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
  counts(){const c={students:0,teachers:0,pending:0,payments:0,reminders:0};try{c.students=db.students.length;c.teachers=db.teachers.length;c.pending=db.pending.length;c.payments=db.payments.length;c.reminders=(db.reminderLog||[]).length}catch(e){}return c},
  diagReport(){const c=this.counts();const lc=this.lastCloud;
-  const lines=['KHASMALLICK MARKAJ — Sync Report',
+  const lines=['KHASMALLICK MARKAJ — Data Report',
    'App version: v'+APP_VERSION,
    'সময়: '+new Date().toLocaleString('en-GB'),
    'Internet (browser): '+(navigator.onLine?'online':'offline'),
    'ঠিকানা: '+location.origin+location.pathname,
    'এই phone-এ: Student '+c.students+', Teacher '+c.teachers+', Pending '+c.pending+', Payment '+c.payments+', ReminderLog '+c.reminders,
    'Cloud-এ (শেষ জানা): '+(lc?('Student '+lc.students+', Teacher '+lc.teachers+' ('+new Date(lc.at).toLocaleTimeString('en-GB')+')'):'এখনো জানা যায়নি'),
-   'শেষ সফল Sync: '+(this.lastOk?new Date(this.lastOk).toLocaleString('en-GB'):'এই session-এ হয়নি'),
+   'শেষ সফল Save: '+(this.lastOk?new Date(this.lastOk).toLocaleString('en-GB'):'এই session-এ হয়নি'),
    'অবস্থা: '+this.state+(this.lastErr?' | শেষ error: '+this.lastErr:''),
    '--- Sync log (শেষ '+Math.min(this.log.length,12)+'টা) ---'];
   this.log.slice(-12).forEach(x=>lines.push(new Date(x.t).toLocaleTimeString('en-GB')+' '+(x.ok?'✅':'⚠️')+' '+x.step+(x.detail?' — '+x.detail:'')));
@@ -415,14 +415,14 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    <button class="btn" style="width:100%;margin-top:8px;background:#128C7E" onclick="CloudSync.waDiag()">Send Report</button>
    <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.copyDiag()">Copy Report</button>
    <button class="btn2" style="width:100%;margin-top:8px" onclick="downloadBackup()">Download Full Backup</button>
-   <button class="btn2" style="width:100%;margin-top:8px" onclick="CloudSync.checkUpdate(true)">Check for Updates</button>`)}
+`)}
   else alert(rep)},
  copyDiag(){const txt=this.diagReport();const done=()=>(window.toast?toast('✅ Copy হয়েছে'):0);
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(()=>this._copyFallback(txt,done));
   else this._copyFallback(txt,done)},
  _copyFallback(txt,done){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alert(txt)}ta.remove()},
  waDiag(){window.open('https://wa.me/919062340275?text='+encodeURIComponent(this.diagReport()),'_blank')},
- ensureUI(){try{['syncBadge','forceSyncBtn','updateBanner'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});document.body.style.paddingBottom=''}catch(e){}return{}},
+ ensureUI(){try{['syncBadge','forceSyncBtn','updateBanner','updatePopup','syncToast'].forEach(id=>{const e=document.getElementById(id);if(e)e.remove()});document.body.style.paddingBottom=''}catch(e){}return{}},
  setState(st,err){this.state=st;if(err!==undefined)this.lastErr=err||'';try{this.ensureUI()}catch(e){}},
  async forceSync(){if(!this.enabled)return false;
   let waited=0;while(this.busy&&waited<45000){await new Promise(r=>setTimeout(r,500));waited+=500}
@@ -568,20 +568,29 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    const txt=await r.text();const m=txt.match(/— v(\d+) \(/);const latest=m?+m[1]:0;
    this.addLog('version check',true,'এই phone v'+APP_VERSION+', live v'+(latest||'?'));
    if(latest>APP_VERSION){this.showUpdateBanner(latest);return true}
-   if(manual&&window.toast)toast('v'+APP_VERSION);
    return false}catch(e){this.addLog('version check হয়নি',false,e.message);return false}},
+ /* v40 silent update: no banner/popup/toast ever. A newer version is applied
+    only invisibly — while the app is in the background, or on the logged-out
+    front screen when untouched. Logged-in, typing, modal open or a draft on
+    screen: defer silently and retry; the next open also gets it via the
+    network-first service worker. Work/session/place are flushed first. */
  showUpdateBanner(latest){try{const k='markaz_auto_update_'+latest;if(sessionStorage.getItem(k))return;
-   const ae=document.activeElement;const busy=(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))||(document.getElementById('modal')||{}).classList?.contains('open');
-   const active=typeof session!=='undefined'&&!!session&&!document.hidden&&(Date.now()-(window.__lastAct||0)<120000);
-   if(busy||active){setTimeout(()=>this.showUpdateBanner(latest),60000);return}
+   const ae=document.activeElement;const typing=!!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName));
+   const modalOpen=!!(document.getElementById('modal')||{}).classList?.contains('open');
+   const loggedIn=typeof session!=='undefined'&&!!session;
+   const hasDraft=(()=>{try{return typeof loadDrafts==='function'&&Object.keys(loadDrafts()).length>0}catch(e){return false}})();
+   const idle=Date.now()-(window.__lastAct||0)>30000;
+   const safe=document.hidden||(!loggedIn&&!typing&&!modalOpen&&!hasDraft&&idle);
+   if(!safe){clearTimeout(this._updT);this._updT=setTimeout(()=>this.showUpdateBanner(latest),60000);return}
    const ck='markaz_auto_update_try_'+latest;if(Date.now()-(+localStorage.getItem(ck)||0)<1800000)return;
    try{localStorage.setItem(ck,String(Date.now()))}catch(e){}
    try{if(typeof flushDrafts==='function')flushDrafts()}catch(e){}
-   if(typeof session!=='undefined'&&session&&typeof saveSession==='function')saveSession();
+   try{if(typeof savePlace==='function')savePlace()}catch(e){}
+   if(loggedIn&&typeof saveSession==='function')saveSession();
    sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+latest)}catch(e){}}};
 CloudSync.loadLog();
 setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{CloudSync.pushNow()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(typeof flushDrafts==='function')flushDrafts();if(typeof savePlace==='function')savePlace();CloudSync.checkUpdate(false)}else CloudSync.pushNow()}catch(e){}});
 window.addEventListener('online',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('focus',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('pageshow',()=>{try{CloudSync.pushNow()}catch(e){}});
@@ -596,13 +605,13 @@ let _toastT=null;function toast(msg){let t=document.getElementById('toast');if(!
 let navStack=[],modalStack=[],histDepth=0,modalHist=0,ignorePop=0;
 function histPush(){try{history.pushState({mkz:Date.now()},'');histDepth++}catch(e){}}
 function modalBackBar(){return `<div class="modalBack"><button class="btn2 btnSm backBtn" onclick="goBack()">← ফিরে যান (Back)</button><button class="btn2 btnSm backBtn" onclick="closeModal()" aria-label="Close">✕</button></div>`}
-function setModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0;$('modalBox').scrollTop=0;try{restoreDrafts()}catch(e){}}
+function setModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0;$('modalBox').scrollTop=0;try{restoreDrafts()}catch(e){}try{if(typeof queueSavePlace==='function')queueSavePlace()}catch(e){}}
 function openModal(html){const wasOpen=$('modal').classList.contains('open');const cur=wasOpen?$('modalBox').innerHTML:'';
 const tabSwitch=wasOpen&&cur.includes('loginTabs')&&html.includes('loginTabs');
 if(wasOpen&&!tabSwitch){modalStack.push(cur);histPush();modalHist++}
 else if(!wasOpen){histPush();modalHist++}
 setModal(modalBackBar()+html)}
-function closeModalInternal(){$('modal').classList.remove('open');document.body.classList.remove('modal-open');modalStack=[]}
+function closeModalInternal(){$('modal').classList.remove('open');document.body.classList.remove('modal-open');modalStack=[];try{if(typeof clearPlaceModal==='function')clearPlaceModal()}catch(e){}}
 function closeModal(){if(!$('modal').classList.contains('open'))return;closeModalInternal();const n=modalHist;modalHist=0;if(n>0){ignorePop=n;try{history.go(-n)}catch(e){ignorePop=0}}}
 function internalBack(){
 if($('modal').classList.contains('open')){modalHist=Math.max(0,modalHist-1);if(modalStack.length){setModal(modalStack.pop())}else{closeModalInternal()}return}
@@ -875,7 +884,7 @@ function pwResetPopupHTML(){const list=pwResets();if(!list.length)return '';retu
 function submitChangePassword(){const t=teacherById(session.id);if(!t)return;const old=$('cp_old').value,pw=$('cp_pw').value;if(old!==t.password)return alert('পুরনো password ভুল');if(pw.length<4)return alert('Password কমপক্ষে 4 অক্ষরের দিন');if(pw!==$('cp_pw2').value)return alert('দুটো password মিলছে না');t.password=pw;save();toast('✅ Password change হয়েছে');go('dashboard')}
 function setTeacherEnabled(id,on){const t=teacherById(id);if(t){normTeacher(t);t.enabled=!!on;save();render()}}
 function setTeacherAccess(id,k,on){const t=teacherById(id);if(t){normTeacher(t);t.access[k]=!!on;save();render()}}
-function logout(){session=null;navStack=[];modalStack=[];saveSession();render()}
+function logout(){try{if(typeof flushDrafts==='function')flushDrafts()}catch(e){}session=null;navStack=[];modalStack=[];try{if(typeof clearPlaceModal==='function')clearPlaceModal()}catch(e){}saveSession();render()} /* drafts stay on device for next login */
 function classOptions(sel){return SCHOOL.map(c=>`<option ${c===sel?'selected':''}>${c}</option>`).join('')+`<option value="__manual" ${sel&&!SCHOOL.includes(sel)?'selected':''}>Manual / অন্য</option>`}
 function yearOptions(sel){return YEARS.map(y=>`<option ${y===sel?'selected':''}>${y}</option>`).join('')}
 function studentFormHTML(st,prefix){st=st||{};const manual=st.schoolClass&&!SCHOOL.includes(st.schoolClass);
@@ -1591,14 +1600,18 @@ setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>
 const DRAFT_KEY='markaz_drafts_v1';
 const DRAFT_SKIP=new Set(['lu','lp','dev_id','dev_pw','searchInput','dashSearchInput','att_code']);
 let _drafts=null,_draftTimer=null;
-function loadDrafts(){if(_drafts)return _drafts;try{_drafts=JSON.parse(localStorage.getItem(DRAFT_KEY))||{}}catch(e){_drafts={}}
- const cut=Date.now()-30*864e5;Object.keys(_drafts).forEach(k=>{if(!_drafts[k]||(_drafts[k].at||0)<cut)delete _drafts[k]});return _drafts}
+function loadDrafts(){if(_drafts)return _drafts;
+ try{_drafts=JSON.parse(localStorage.getItem(DRAFT_KEY))||null}catch(e){_drafts=null}
+ if(!_drafts||typeof _drafts!=='object'){try{_drafts=JSON.parse(localStorage.getItem(DRAFT_KEY+'_bak'))||{}}catch(e){_drafts={}}}
+ const cut=Date.now()-90*864e5;Object.keys(_drafts).forEach(k=>{if(!_drafts[k]||(_drafts[k].at||0)<cut)delete _drafts[k]});return _drafts}
 function flushDrafts(){if(!_drafts)return;clearTimeout(_draftTimer);
+ const prune=()=>{const ks=Object.keys(_drafts).sort((a,b)=>(_drafts[a].at||0)-(_drafts[b].at||0));if(ks.length)delete _drafts[ks[0]];return ks.length>0};
  try{let str=JSON.stringify(_drafts);
-  while(str.length>200000){const ks=Object.keys(_drafts).sort((a,b)=>(_drafts[a].at||0)-(_drafts[b].at||0));if(!ks.length)break;delete _drafts[ks[0]];str=JSON.stringify(_drafts)}
-  localStorage.setItem(DRAFT_KEY,str)}
- catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.setItem(DRAFT_KEY,JSON.stringify(_drafts))}catch(e2){}}}
-function queueDraftSave(){clearTimeout(_draftTimer);_draftTimer=setTimeout(flushDrafts,120)}
+  while(str.length>200000&&prune())str=JSON.stringify(_drafts);
+  localStorage.setItem(DRAFT_KEY,str);try{localStorage.setItem(DRAFT_KEY+'_bak',str)}catch(e){}}
+ catch(e){/* quota: drop oldest drafts only — never the database backup */
+  try{while(Object.keys(_drafts).length&&prune()){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(_drafts));break}catch(e2){}}}catch(e3){}}}
+function queueDraftSave(){flushDrafts()} /* v40: save on every keystroke, no debounce loss */
 function draftRecordId(el){const box=el.closest&&el.closest('#modalBox')?document.getElementById('modalBox'):document.getElementById('app');
  if(!box)return'';const btns=box.querySelectorAll('button[onclick]');
  for(const b of btns){const oc=b.getAttribute('onclick')||'';
@@ -1624,15 +1637,22 @@ function draftKeyFor(el){
  const erow=el.closest&&el.closest('.examSubjRow');
  if(erow){const rows=[...document.querySelectorAll('.examSubjRow')];
   return{ctx:'ex:'+(draftRecordId(el)||''),key:'exrow'+rows.indexOf(erow)+'_'+cls.split(' ')[0]}}
- return null}
+ /* v40 generic: any other field, keyed by place + class/name + position */
+ const inModal=!!(el.closest&&el.closest('#modalBox'));
+ const host=inModal?document.getElementById('modalBox'):document.getElementById('app');
+ if(!host)return null;
+ const tag=(el.name||cls.split(' ')[0]||type||el.tagName).replace(/[^A-Za-z0-9_-]/g,'_');
+ const peers=[...host.querySelectorAll('input,textarea,select')].filter(x=>!x.id&&((x.name||String(x.className||'').split(' ')[0]||(x.type||'').toLowerCase()||x.tagName).replace(/[^A-Za-z0-9_-]/g,'_')===tag));
+ return{ctx:'gen:'+(inModal?'modal':((typeof view!=='undefined'&&view.section)||'front')),key:'gen_'+tag+'_'+peers.indexOf(el)}}
 function draftValue(el){return(el.type==='checkbox'||el.type==='radio')?!!el.checked:el.value}
 function onDraftEvent(e){if(window.__restoringDraft)return;const el=e.target;const dk=draftKeyFor(el);if(!dk)return;
  const d=loadDrafts();d[dk.ctx]=d[dk.ctx]||{fields:{},at:0};
  d[dk.ctx].fields[dk.key]=draftValue(el);d[dk.ctx].at=Date.now();queueDraftSave()}
 document.addEventListener('input',onDraftEvent,true);
 document.addEventListener('change',onDraftEvent,true);
-window.addEventListener('pagehide',()=>{try{flushDrafts()}catch(e){}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)try{flushDrafts()}catch(e){}});
+window.addEventListener('pagehide',()=>{try{flushDrafts();savePlace()}catch(e){}});
+window.addEventListener('beforeunload',()=>{try{flushDrafts();savePlace()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{flushDrafts();savePlace()}catch(e){}});
 function restoreDrafts(){const d=loadDrafts();if(!Object.keys(d).length)return;
  window.__restoringDraft=true;const restoredCtx=new Set();
  try{
@@ -1663,6 +1683,44 @@ function showDraftBar(ctxs){window.__draftCtxs=ctxs;
 function discardDrafts(){const d=loadDrafts();(window.__draftCtxs||[]).forEach(c=>delete d[c]);flushDrafts();
  const bar=document.getElementById('draftBar');if(bar)bar.remove();
  if(document.getElementById('modal').classList.contains('open'))closeModal();else render()}
+
+/* v40 place continue: reopen exactly where work was — same section (already in
+   session), same scroll, same open form/modal, same back stack. Login and
+   developer-login modals are never restored; typed passwords are never saved
+   (they are not part of modal HTML and are excluded from drafts). */
+const PLACE_KEY='markaz_place_v1';let _placeT=null,_placeRestored=false;
+function savePlace(){try{
+ const modal=document.getElementById('modal'),box=document.getElementById('modalBox');
+ const modalOpen=!!(modal&&modal.classList.contains('open'));
+ let html='',stack=[];
+ if(modalOpen&&box){const clone=box.cloneNode(true);const bar=clone.querySelector('#draftBar');if(bar)bar.remove();
+  html=clone.innerHTML;
+  if(/loginTabs|dev_id|dev_pw/.test(html))html='';
+  if(html.length>120000)html='';
+  stack=(modalStack||[]).filter(h=>h&&h.length<=120000&&!/loginTabs|dev_id|dev_pw/.test(h)).slice(-3)}
+ const place={section:(typeof view!=='undefined'&&view.section)||'dashboard',
+  dashYear:(typeof view!=='undefined'&&view.dashYear)||'',
+  scrollY:window.scrollY||0,modalScroll:modalOpen&&box?box.scrollTop:0,
+  modal:html,modalStack:stack,nav:(navStack||[]).slice(-10),
+  role:(typeof session!=='undefined'&&session)?session.role:'',at:Date.now()};
+ localStorage.setItem(PLACE_KEY,JSON.stringify(place));
+ if(typeof session!=='undefined'&&session&&typeof persistSection==='function')persistSection();
+}catch(e){}}
+function queueSavePlace(){clearTimeout(_placeT);_placeT=setTimeout(savePlace,250)}
+function clearPlaceModal(){try{const p=JSON.parse(localStorage.getItem(PLACE_KEY)||'null');if(p){p.modal='';p.modalStack=[];localStorage.setItem(PLACE_KEY,JSON.stringify(p))}}catch(e){}}
+function restorePlace(){if(_placeRestored)return;_placeRestored=true;try{
+ const p=JSON.parse(localStorage.getItem(PLACE_KEY)||'null');if(!p)return;
+ const role=(typeof session!=='undefined'&&session)?session.role:'';
+ if(p.role&&role&&p.role!==role)return;
+ if(Array.isArray(p.nav)&&p.nav.length&&!navStack.length)navStack=p.nav.slice(-10);
+ if(p.modal&&!document.getElementById('modal').classList.contains('open')){
+  modalStack=Array.isArray(p.modalStack)?p.modalStack.slice(-3):[];
+  setModal(p.modal);histPush();modalHist++;
+  const box=document.getElementById('modalBox');if(box&&p.modalScroll)box.scrollTop=p.modalScroll}
+ if(p.scrollY)setTimeout(()=>{try{window.scrollTo(0,p.scrollY)}catch(e){}},60);
+}catch(e){}}
+window.addEventListener('scroll',queueSavePlace,{passive:true});
+document.addEventListener('input',queueSavePlace,true);
 /* clear a draft only after its submit actually saved and the form closed/reset */
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[onclick]');if(!b)return;
  const oc=b.getAttribute('onclick')||'';
@@ -1679,7 +1737,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(changed){flushDrafts();const bar=document.getElementById('draftBar');if(bar)bar.remove()}};
  setTimeout(check,700);setTimeout(check,2500)},true);
 
-if(session)saveSession();render();try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
+if(session)saveSession();render();try{restorePlace()}catch(e){}try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
 
 /* v31 direct install — one tap, no instructions */
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
