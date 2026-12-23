@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v38 (Professional Auto Sync)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v39 (Session & Draft Continue)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -326,14 +326,22 @@ let db;try{db=JSON.parse(localStorage.getItem(DB_KEY))||null}catch(e){db=null}if
 if(db.settings&&db.settings.logo===DEFAULT_LOGO)db.settings.logo='';
 db=Object.assign(defaultDB(),db);db.settings=Object.assign(defaultDB().settings,db.settings||{});if(!db.settings.adminPhonePasswordHash){db.settings.adminPhonePasswordHash=defaultDB().settings.adminPhonePasswordHash;db.settings.adminRegistered=true;db.settings.adminPhone=db.settings.adminPhone||'9007554099'}delete db.settings.adminPhonePassword;
 ['students','pending','payments','attendance','teachers','teachersPending','pwResetRequests','routine','accounts','pdfs','exams','reminderLog'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});if(!db.deletedIds||typeof db.deletedIds!=='object')db.deletedIds={};
-let session=null;try{session=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
-let view={mode:'front',section:'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',attTiming:'All',accMonth:today().slice(0,7),routineYear:'All',feeYear:'All',feeTiming:'All',feeTeacher:'All',dashSearch:'',dashYear:''};
-function save(){db.updatedAt=Date.now();const str=JSON.stringify(db);
+const SES_BAK='markaz_session_bak',SES_OUT='markaz_logged_out';
+function validSession(x){return !!x&&['admin','developer','teacher','student'].includes(x.role)&&((x.role!=='teacher'&&x.role!=='student')||!!x.id)}
+let session=null;try{const _out=+localStorage.getItem(SES_OUT)||0;const _read=k=>{try{const v=JSON.parse(localStorage.getItem(k));return validSession(v)&&(+v.savedAt||0)>=_out?v:null}catch(e){return null}};session=_read(SES_KEY)||_read(SES_BAK);if(session&&!localStorage.getItem(SES_KEY))try{localStorage.setItem(SES_KEY,JSON.stringify(session))}catch(e){}}catch(e){}
+let view={mode:'front',section:(session&&session.section)||'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',attTiming:'All',accMonth:today().slice(0,7),routineYear:'All',feeYear:'All',feeTiming:'All',feeTeacher:'All',dashSearch:'',dashYear:(session&&session.dashYear)||''};
+function save(){window.__lastSave=Date.now();db.updatedAt=Date.now();const str=JSON.stringify(db);
 try{const prev=localStorage.getItem(DB_KEY);if(prev&&prev!==str)localStorage.setItem(DB_KEY+'_prev',prev)}catch(e){}
 try{localStorage.setItem(DB_KEY,str)}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,str)}catch(e2){alert('Storage full — বড় file কমান / backup নিন')}}
 try{const dk=DB_KEY+'_daily';const cur=JSON.parse(localStorage.getItem(dk)||'null');if(!cur||cur.date!==today())localStorage.setItem(dk,JSON.stringify({date:today(),db}))}catch(e){}
 CloudSync.push()}
-function saveSession(){if(session)localStorage.setItem(SES_KEY,JSON.stringify(session));else localStorage.removeItem(SES_KEY)}
+function saveSession(){try{
+ if(session){session.savedAt=Date.now();const str=JSON.stringify(session);
+  const put=()=>{localStorage.setItem(SES_KEY,str);try{localStorage.setItem(SES_BAK,str)}catch(e){}try{localStorage.removeItem(SES_OUT)}catch(e){}};
+  try{put()}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily')}catch(e2){}try{put()}catch(e3){}}}
+ else{try{localStorage.setItem(SES_OUT,String(Date.now()))}catch(e){}try{localStorage.removeItem(SES_KEY)}catch(e){}try{localStorage.removeItem(SES_BAK)}catch(e){}}
+}catch(e){}}
+function persistSection(){if(session){session.section=view.section;session.dashYear=view.dashYear||'';saveSession()}}
 
 function mergeDB(remote,localDb){
  const local=localDb||db;const newer=(+remote.updatedAt||0)>=(+local.updatedAt||0)?remote:local;
@@ -381,7 +389,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=38;
+const APP_VERSION=39;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -526,14 +534,14 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
     let back=null;try{back=await this.fetchRemote()}catch(e){back=null;this.addLog('read-back পড়া যায়নি',false,e.message)}
     if(back&&back.gen===gen){
       if((remote&&chunks.length<remote.n)||!this._cleaned){await this.cleanupStale(chunks.length,gen);this._cleaned=true}
-      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e2){}}
       this.dirty=false;this.lastOk=Date.now();this.setState('saved');this._lastPushOk=true;
-      this.addLog('sync সফল',true,'মোট student '+db.students.length);break}
+      this.addLog('sync সফল',true,'মোট student '+db.students.length);if(window.__sesWait)try{render()}catch(e){}break}
     if(attempt>=3){
       if(back)db=mergeDB(back.db);
-      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e2){}}
       this.dirty=true;this.addLog('অন্য device একসাথে লিখেছে, merge করে আবার পাঠাব',false,'');
-      clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),5000);break}
+      clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),5000);if(window.__sesWait)try{render()}catch(e){}break}
     await new Promise(r=>setTimeout(r,800*attempt))}
   }catch(e){this.setState('offline',e.message);this.addLog('sync fail',false,e.message);this.dirty=true;
     clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000)}
@@ -546,11 +554,11 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
   try{const remote=await this.fetchRemote();if(!remote){if(this.dirty)this.push();return}
    const remoteIds=new Set(remote.db.students.map(x=>x.id));
    const localExtra=db.students.some(x=>!remoteIds.has(x.id));
-   const merged=mergeDB(remote.db);
+   const _before=syncHash(JSON.stringify(db));const merged=mergeDB(remote.db);
    const recovered=localExtra||merged.students.length>remote.db.students.length||merged.teachers.length>remote.db.teachers.length||merged.pending.length>remote.db.pending.length||merged.payments.length>remote.db.payments.length;
-   db=merged;try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+   db=merged;try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e2){}}
    const _ae=document.activeElement;
-   if(!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
+   if((window.__sesWait||syncHash(JSON.stringify(db))!==_before)&&!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
    if(recovered||this.dirty)this.push();else this.setState('saved');
   }catch(e){this.setState('offline',e.message);this.addLog('pull fail',false,e.message)}},
  async checkUpdate(manual){try{
@@ -564,7 +572,12 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    return false}catch(e){this.addLog('version check হয়নি',false,e.message);return false}},
  showUpdateBanner(latest){try{const k='markaz_auto_update_'+latest;if(sessionStorage.getItem(k))return;
    const ae=document.activeElement;const busy=(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))||(document.getElementById('modal')||{}).classList?.contains('open');
-   if(busy){setTimeout(()=>this.showUpdateBanner(latest),60000);return}
+   const active=typeof session!=='undefined'&&!!session&&!document.hidden&&(Date.now()-(window.__lastAct||0)<120000);
+   if(busy||active){setTimeout(()=>this.showUpdateBanner(latest),60000);return}
+   const ck='markaz_auto_update_try_'+latest;if(Date.now()-(+localStorage.getItem(ck)||0)<1800000)return;
+   try{localStorage.setItem(ck,String(Date.now()))}catch(e){}
+   try{if(typeof flushDrafts==='function')flushDrafts()}catch(e){}
+   if(typeof session!=='undefined'&&session&&typeof saveSession==='function')saveSession();
    sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+latest)}catch(e){}}};
 CloudSync.loadLog();
 setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},30000);
@@ -573,6 +586,7 @@ window.addEventListener('online',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('focus',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('pageshow',()=>{try{CloudSync.pushNow()}catch(e){}});
 window.addEventListener('pagehide',()=>{if(CloudSync.dirty)try{CloudSync.pushNow()}catch(e){}});
+window.__lastAct=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{window.__lastAct=Date.now()},{passive:true}));
 setTimeout(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},4000);
 setInterval(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},600000);
 </script>
@@ -582,7 +596,7 @@ let _toastT=null;function toast(msg){let t=document.getElementById('toast');if(!
 let navStack=[],modalStack=[],histDepth=0,modalHist=0,ignorePop=0;
 function histPush(){try{history.pushState({mkz:Date.now()},'');histDepth++}catch(e){}}
 function modalBackBar(){return `<div class="modalBack"><button class="btn2 btnSm backBtn" onclick="goBack()">← ফিরে যান (Back)</button><button class="btn2 btnSm backBtn" onclick="closeModal()" aria-label="Close">✕</button></div>`}
-function setModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0;$('modalBox').scrollTop=0}
+function setModal(html){$('modalBox').innerHTML=html;$('modal').classList.add('open');document.body.classList.add('modal-open');$('modal').scrollTop=0;$('modalBox').scrollTop=0;try{restoreDrafts()}catch(e){}}
 function openModal(html){const wasOpen=$('modal').classList.contains('open');const cur=wasOpen?$('modalBox').innerHTML:'';
 const tabSwitch=wasOpen&&cur.includes('loginTabs')&&html.includes('loginTabs');
 if(wasOpen&&!tabSwitch){modalStack.push(cur);histPush();modalHist++}
@@ -592,8 +606,8 @@ function closeModalInternal(){$('modal').classList.remove('open');document.body.
 function closeModal(){if(!$('modal').classList.contains('open'))return;closeModalInternal();const n=modalHist;modalHist=0;if(n>0){ignorePop=n;try{history.go(-n)}catch(e){ignorePop=0}}}
 function internalBack(){
 if($('modal').classList.contains('open')){modalHist=Math.max(0,modalHist-1);if(modalStack.length){setModal(modalStack.pop())}else{closeModalInternal()}return}
-if(navStack.length){view.section=navStack.pop();render();window.scrollTo(0,0);return}
-if(session&&view.section!=='dashboard'){view.section='dashboard';render();window.scrollTo(0,0)}}
+if(navStack.length){view.section=navStack.pop();persistSection();render();window.scrollTo(0,0);return}
+if(session&&view.section!=='dashboard'){view.section='dashboard';persistSection();render();window.scrollTo(0,0)}}
 function goBack(){if(histDepth>0){history.back()}else{internalBack()}}
 window.addEventListener('popstate',()=>{if(ignorePop>0){histDepth=Math.max(0,histDepth-ignorePop);ignorePop=0;return}histDepth=Math.max(0,histDepth-1);internalBack()});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
@@ -713,7 +727,17 @@ function yearStudentsHTML(list,canFees){const y=view.dashYear||'';
  +(l.length?l.map(s=>dashStudentCardHTML(s,canFees)).join(''):'<div class="card">এই Year-এ কোনো student নেই।</div>')}
 let _searchTimer=null;
 function searchInput(el){view.search=el.value;clearTimeout(_searchTimer);_searchTimer=setTimeout(()=>{const v=view.search,pos=el.selectionStart;render();const n=document.getElementById('searchInput');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(e){}n.scrollIntoView({block:'center'})}},280)}
-function render(){document.body.classList.remove('side-open');db.teachers.forEach(normTeacher);db.teachersPending.forEach(normTeacher);if(session&&session.role==='teacher'&&teacherById(session.id))renderTeacher();else if(session&&(session.role==='admin'||session.role==='developer'))renderAdmin();else if(session&&session.role==='student'&&studentById(session.id))renderStudent();else{session=null;saveSession();renderFront()}}
+function renderSessionWait(){view.mode='panel';$('app').innerHTML=`<header class="top"><div class="row">${logoHTML(56)}<div><div class="instName">${esc(db.settings.name)}</div></div></div></header><div class="wrap"><div class="card" style="text-align:center;padding:34px 18px"><div style="font-size:34px">⏳</div><p style="font-weight:700">অপেক্ষা করুন…</p><button class="btn2" onclick="logout()">🚪 Logout</button></div></div>`}
+function render(){document.body.classList.remove('side-open');db.teachers.forEach(normTeacher);db.teachersPending.forEach(normTeacher);
+ if(session&&!validSession(session)){session=null;saveSession()}
+ if(session&&session.role==='teacher'&&teacherById(session.id)){window.__sesWait=false;renderTeacher()}
+ else if(session&&(session.role==='admin'||session.role==='developer')){window.__sesWait=false;renderAdmin()}
+ else if(session&&session.role==='student'&&studentById(session.id)){window.__sesWait=false;renderStudent()}
+ else if(session&&(session.role==='teacher'||session.role==='student')){
+  if(db.deletedIds&&db.deletedIds[session.id]){session=null;saveSession();window.__sesWait=false;renderFront()}
+  else{window.__sesWait=true;renderSessionWait();const now=Date.now();if(now-(window.__sesWaitTry||0)>10000){window.__sesWaitTry=now;try{CloudSync.pull()}catch(e){}}}}
+ else{window.__sesWait=false;renderFront()}
+ try{restoreDrafts()}catch(e){}}
 const ROUTINE_DAYS=[['Monday','সোমবার'],['Tuesday','মঙ্গলবার'],['Wednesday','বুধবার'],['Thursday','বৃহস্পতিবার'],['Friday','শুক্রবার'],['Saturday','শনিবার']];
 function autoRoutineEntries(filter){filter=filter||{};const out=[],seen=new Set();
 (db.teachers||[]).forEach(t=>{normTeacher(t);if(t.enabled===false)return;if(filter.teacherId&&t.id!==filter.teacherId)return;
@@ -810,14 +834,14 @@ $('loginFields').innerHTML=tab==='student'
 async function doLogin(){const role=window._loginTab||'student',u=$('lu').value.trim(),p=$('lp').value.trim();
 if(role==='admin'){const byEmail=u.toLowerCase()===db.settings.adminEmail.toLowerCase()&&p===db.settings.adminPassword;
 const byPhone=db.settings.adminPhonePasswordHash&&u.replace(/\D/g,'').slice(-10)===String(db.settings.adminPhone||'9007554099').replace(/\D/g,'').slice(-10)&&(await sha256Hex(p))===db.settings.adminPhonePasswordHash;
-if(byEmail||byPhone){session={role:'admin'};saveSession();closeModal();view.section='dashboard';render()}
+if(byEmail||byPhone){session={role:'admin'};saveSession();closeModal();view.section='dashboard';persistSection();render()}
 else alert('ভুল phone/password');return}
 if(role==='teacher'){const t=db.teachers.find(x=>x.approved!==false&&x.enabled!==false&&x.password&&String(x.phone).replace(/\D/g,'').slice(-10)===u.replace(/\D/g,'').slice(-10)&&x.password===p);
-if(t){session={role:'teacher',id:t.id};saveSession();closeModal();view.section='dashboard';render()}
+if(t){session={role:'teacher',id:t.id};saveSession();closeModal();view.section='dashboard';persistSection();render()}
 else{const pend=(db.teachersPending||[]).find(x=>String(x.phone).replace(/\D/g,'').slice(-10)===u.replace(/\D/g,'').slice(-10));
 alert(pend?'আপনার Teacher Registration admin (জিম্মাদার)-এর approval-এর জন্য অপেক্ষা করছে। Admin Approve করলেই phone + password দিয়ে login করতে পারবেন।':'ভুল phone/password — অথবা admin approval / access এখনো চালু হয়নি')}return}
 const _u=u.replace(/\D/g,'').slice(-10),_p=p.replace(/\D/g,'');const st=db.students.find(s=>String(s.mobile).replace(/\D/g,'').slice(-10)===_u&&s.dob&&s.dob.split('-').reverse().join('')===_p);
-if(st){session={role:'student',id:st.id};saveSession();closeModal();view.section='dashboard';render()}else alert('ভুল mobile number / date of birth')}
+if(st){session={role:'student',id:st.id};saveSession();closeModal();view.section='dashboard';persistSection();render()}else alert('ভুল mobile number / date of birth')}
 function openTeacherRegister(){openModal(`<h2>Teacher Registration (শিক্ষক)</h2><p>Registration-এর পর admin (জিম্মাদার) approve করলে teacher login চালু হবে।</p>
 <label>Teacher Name *</label><input id="tr_name">
 <label>Photo</label><input type="file" accept="image/*" id="tr_photo">
@@ -899,13 +923,13 @@ ${menu.map(m=>`<button class="${view.section===m[0]?'on':''}" onclick="go('${m[0
 <button onclick="logout()">🚪 Logout</button>${devCredit()}</aside>
 <main class="main"><div class="topBar"><button class="btn2 btnSm backBtn" onclick="goBack()">← Back</button><button class="btn2 btnSm menuBtn" onclick="toggleSide()">☰ Menu</button>
 <h2>${title}</h2></div>${body}${devCredit()}</main></div>`}
-function go(sec){if(sec!==view.section){navStack.push(view.section);histPush()}view.section=sec;render();window.scrollTo(0,0)}
+function go(sec){if(sec!==view.section){navStack.push(view.section);histPush()}view.section=sec;persistSection();render();window.scrollTo(0,0)}
 function filteredStudents(){return db.students.filter(s=>(view.filterYear==='All'||s.year===view.filterYear)&&(view.filterSchool==='All'||s.schoolClass===view.filterSchool)&&(!view.search||(s.name+s.mobile+s.admissionNo).toLowerCase().includes(view.search.toLowerCase())))}
 function filterBar(){return `<div class="card"><label>Year</label><select onchange="view.filterYear=this.value;render()"><option>All</option>${YEARS.map(y=>`<option ${y===view.filterYear?'selected':''}>${y}</option>`).join('')}</select>
 <label>School Class</label><select onchange="view.filterSchool=this.value;render()"><option>All</option>${[...new Set([...SCHOOL,...db.students.map(s=>s.schoolClass)])].map(c=>`<option ${c===view.filterSchool?'selected':''}>${esc(c)}</option>`).join('')}</select>
 <label>Search</label><input id="searchInput" type="search" enterkeyhint="search" value="${esc(view.search)}" oninput="searchInput(this)" placeholder="Name / mobile / admission no"></div>`}
 function pendingTeacherPopupHTML(){const pw=pwResetPopupHTML();if(!db.teachersPending.length)return pw;return `<div class="pendingPopup" id="pendingTeacherPopup" role="alert"><h3 style="margin:0 0 6px">🔔 Teacher Registration (${db.teachersPending.length})</h3>${db.teachersPending.map(t=>{normTeacher(t);return `<div class="card" style="margin:8px 0">${t.photo?`<img src="${t.photo}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;vertical-align:middle"> `:''}<b>${esc(t.name)}</b><br>${esc(t.subject||'')}<br>${yearsBadges(t)}${timingsHTML(t)}📞 ${esc(t.phone)}${t.appliedOn?`<br><small>Registration: ${fmtDate(t.appliedOn)}</small>`:''}<br><button class="btn" style="margin-top:8px" onclick="approveTeacher('${t.id}')">✅ Approve</button> <button class="btn btnRed" style="margin-top:8px" onclick="rejectTeacher('${t.id}')">✖ Reject</button></div>`}).join('')}</div>`+pw}
-function renderAdmin(){const sec=view.section;let body='';
+function renderAdmin(){if(view.section!=='yearStudents'&&!ADMIN_MENU.some(m=>m[0]===view.section))view.section='dashboard';const sec=view.section;let body='';
 if(sec==='yearStudents'){body=yearStudentsHTML(db.students,true)}else if(sec==='dashboard'){const totalDue=db.students.reduce((a,s)=>a+dueFor(s),0);const collected=db.payments.reduce((a,p)=>a+(+p.amount||0),0);
 const mon=today().slice(0,7);const monCollected=db.payments.filter(p=>(p.date||'').startsWith(mon)).reduce((a,p)=>a+(+p.amount||0),0);
 body=dashHTML(db.students,true)+`<div class="grid">
@@ -1131,7 +1155,7 @@ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function doDevLogin(){const id=$('dev_id').value.trim().toLowerCase(),pw=$('dev_pw').value;
 const h=await sha256Hex(pw);
 if(id==='developer@asif.app'&&h==='a725676ec144d7dc7be7889965f30a9689030a89d1cb94c48a3209c77e0dbc32'){
-session={role:'developer'};saveSession();closeModal();view.section='dashboard';render()}
+session={role:'developer'};saveSession();closeModal();view.section='dashboard';persistSection();render()}
 else alert('ভুল ID/password')}
 </script>
 <script>
@@ -1528,7 +1552,7 @@ if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobil
 if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
 shrinkPhoto($('tadm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('tadm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();go('students');openModal(`<h3>✅ Admission হয়েছে: ${esc(st.name)}</h3><p>Admission No: <b>${esc(st.admissionNo)}</b> · ${esc(st.year)} · 🕐 ${esc(st.timingLabel)}</p><button class="btn" style="width:100%;margin:6px 0" onclick="showAdmissionForm('${st.id}')">📄 Admission Form Print করুন</button><button class="btn" style="width:100%;margin:6px 0" onclick="showIdCard('${st.id}')">🪪 ID Card Issue করুন</button><button class="btn2" style="width:100%;margin:6px 0" onclick="closeModal()">Close</button>`)})}
 const STUDENT_MENU=[['dashboard','🏠 Dashboard'],['profile','👤 My Profile'],['fees','💰 My Fees'],['feescards','💳 My Fees Card'],['idcards','🪪 My ID Card'],['exam','📝 My Exam / Admit / Result'],['attendance','✅ My Attendance'],['routine','🗓️ My Routine'],['pdfs','📕 PDF Notes'],['edit','✏️ Request an Edit']];
-function renderStudent(){const s=studentById(session.id);const sec=view.section;let body='';
+function renderStudent(){const s=studentById(session.id);if(!STUDENT_MENU.some(m=>m[0]===view.section))view.section='dashboard';const sec=view.section;let body='';
 if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b>${studentTimingLabel(s)?`<br>🗓️ Routine: সোমবার–শনিবার · 🕐 ${esc(studentTimingLabel(s))} · রবিবার ছুটি`:''}</div>
 <div class="grid">${STUDENT_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
 else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
@@ -1560,7 +1584,102 @@ if((e.ctrlKey||e.metaKey)&&e.shiftKey&&['s','p','n'].includes(k))e.preventDefaul
 if(k==='printscreen'){e.preventDefault();try{navigator.clipboard&&navigator.clipboard.writeText('')}catch(x){}}
 if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(k)&&!inp(e))e.preventDefault()});
 const warn=document.createElement('div');warn.id='dtWarn';warn.textContent='⚠️ এই অ্যাপের code copy করা নিষেধ। App Developer: Mahamudul Hasan Asif · 9062340275';document.body.appendChild(warn);
-setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();try{autoMarkAbsent()}catch(e){}setInterval(()=>{try{const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(autoMarkAbsent()&&!typing&&!document.getElementById('modal').classList.contains('open'))render()}catch(e){}},60000);render();try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
+setInterval(()=>{if(window.innerWidth>900&&(window.outerWidth-window.innerWidth>170||window.outerHeight-window.innerHeight>170))warn.style.display='flex';else warn.style.display='none'},800)})();try{autoMarkAbsent()}catch(e){}setInterval(()=>{try{const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(autoMarkAbsent()&&!typing&&!document.getElementById('modal').classList.contains('open'))render()}catch(e){}},60000);
+/* v39 draft autosave: in-progress forms survive reload / logout / auto-update.
+   Passwords and login/search fields are never saved. Cleared only on a
+   successful submit (save() happened and the form closed/reset) or discard. */
+const DRAFT_KEY='markaz_drafts_v1';
+const DRAFT_SKIP=new Set(['lu','lp','dev_id','dev_pw','searchInput','dashSearchInput','att_code']);
+let _drafts=null,_draftTimer=null;
+function loadDrafts(){if(_drafts)return _drafts;try{_drafts=JSON.parse(localStorage.getItem(DRAFT_KEY))||{}}catch(e){_drafts={}}
+ const cut=Date.now()-30*864e5;Object.keys(_drafts).forEach(k=>{if(!_drafts[k]||(_drafts[k].at||0)<cut)delete _drafts[k]});return _drafts}
+function flushDrafts(){if(!_drafts)return;clearTimeout(_draftTimer);
+ try{let str=JSON.stringify(_drafts);
+  while(str.length>200000){const ks=Object.keys(_drafts).sort((a,b)=>(_drafts[a].at||0)-(_drafts[b].at||0));if(!ks.length)break;delete _drafts[ks[0]];str=JSON.stringify(_drafts)}
+  localStorage.setItem(DRAFT_KEY,str)}
+ catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.setItem(DRAFT_KEY,JSON.stringify(_drafts))}catch(e2){}}}
+function queueDraftSave(){clearTimeout(_draftTimer);_draftTimer=setTimeout(flushDrafts,120)}
+function draftRecordId(el){const box=el.closest&&el.closest('#modalBox')?document.getElementById('modalBox'):document.getElementById('app');
+ if(!box)return'';const btns=box.querySelectorAll('button[onclick]');
+ for(const b of btns){const oc=b.getAttribute('onclick')||'';
+  if(/(submit|confirm|save|approve|collect)/i.test(oc)){const m=oc.match(/\(\s*'([^']+)'/);if(m)return m[1]}}
+ return''}
+function draftKeyFor(el){
+ if(!el||!/INPUT|TEXTAREA|SELECT/.test(el.tagName))return null;
+ const type=(el.type||'').toLowerCase();
+ if(['password','file','hidden','submit','button','reset','image'].includes(type))return null;
+ if(el.id){
+  if(DRAFT_SKIP.has(el.id)||/Sel$/.test(el.id)||/password|_pw|Pw/.test(el.id))return null;
+  const prefix=el.id.split('_')[0];
+  const rid=['cf','es','ep','ap','ex'].includes(prefix)?draftRecordId(el):'';
+  return{ctx:prefix+(rid?':'+rid:''),key:el.id}}
+ const cls=String(el.className||'');
+ if(el.classList.contains('resInput'))return{ctx:'res:'+(draftRecordId(el)||''),key:'res_'+(el.dataset.sid||'')+'_'+(el.dataset.subj||'')};
+ const ychk=cls.match(/([A-Za-z0-9_]+)_yearChk/);
+ if(ychk)return{ctx:ychk[1],key:ychk[1]+'_year_'+el.value};
+ const trow=el.closest&&el.closest('[class*="_timingRow"]');
+ if(trow){const m=String(trow.className).match(/([A-Za-z0-9_]+)_timingRow/);
+  if(m){const rows=[...document.querySelectorAll('.'+m[1]+'_timingRow')];
+   return{ctx:m[1],key:m[1]+'_timing'+rows.indexOf(trow)+'_'+cls.split(' ')[0]}}}
+ const erow=el.closest&&el.closest('.examSubjRow');
+ if(erow){const rows=[...document.querySelectorAll('.examSubjRow')];
+  return{ctx:'ex:'+(draftRecordId(el)||''),key:'exrow'+rows.indexOf(erow)+'_'+cls.split(' ')[0]}}
+ return null}
+function draftValue(el){return(el.type==='checkbox'||el.type==='radio')?!!el.checked:el.value}
+function onDraftEvent(e){if(window.__restoringDraft)return;const el=e.target;const dk=draftKeyFor(el);if(!dk)return;
+ const d=loadDrafts();d[dk.ctx]=d[dk.ctx]||{fields:{},at:0};
+ d[dk.ctx].fields[dk.key]=draftValue(el);d[dk.ctx].at=Date.now();queueDraftSave()}
+document.addEventListener('input',onDraftEvent,true);
+document.addEventListener('change',onDraftEvent,true);
+window.addEventListener('pagehide',()=>{try{flushDrafts()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{flushDrafts()}catch(e){}});
+function restoreDrafts(){const d=loadDrafts();if(!Object.keys(d).length)return;
+ window.__restoringDraft=true;const restoredCtx=new Set();
+ try{
+  /* recreate extra exam/timing rows the draft had */
+  Object.keys(d).forEach(ctx=>{const f=d[ctx].fields||{};
+   if(ctx.startsWith('ex:')){const need=1+Math.max(-1,...Object.keys(f).map(k=>{const m=k.match(/^exrow(\d+)_/);return m?+m[1]:-1}));
+    let guard=0;while(document.querySelectorAll('.examSubjRow').length<need&&guard++<20&&typeof addExamSubject==='function')addExamSubject()}
+   const tneed={};Object.keys(f).forEach(k=>{const m=k.match(/^(.+)_timing(\d+)_/);if(m)tneed[m[1]]=Math.max(tneed[m[1]]||0,+m[2]+1)});
+   Object.keys(tneed).forEach(p=>{let guard=0;
+    while(document.querySelectorAll('.'+p+'_timingRow').length<tneed[p]&&guard++<10&&typeof addTimingRow==='function')addTimingRow(p)})});
+  document.querySelectorAll('input,textarea,select').forEach(el=>{const dk=draftKeyFor(el);if(!dk)return;
+   const rec=d[dk.ctx];if(!rec||!(dk.key in rec.fields))return;
+   const v=rec.fields[dk.key];
+   if(el.type==='checkbox'||el.type==='radio'){if(el.checked!==!!v){el.checked=!!v;restoredCtx.add(dk.ctx)}}
+   else if(el.value!==String(v==null?'':v)){el.value=v==null?'':v;restoredCtx.add(dk.ctx);
+    if(/_(school|teacher)$/.test(el.id||''))try{el.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}});
+ }finally{window.__restoringDraft=false}
+ if(restoredCtx.size)showDraftBar([...restoredCtx])}
+function showDraftBar(ctxs){window.__draftCtxs=ctxs;
+ const modalOpen=document.getElementById('modal')&&document.getElementById('modal').classList.contains('open');
+ const host=modalOpen?document.getElementById('modalBox'):(document.querySelector('#app .main')||document.getElementById('app'));
+ if(!host||document.getElementById('draftBar'))return;
+ const bar=document.createElement('div');bar.id='draftBar';
+ bar.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13px;font-weight:700;color:#065f46';
+ bar.innerHTML='<span>✏️ আগের লেখা ফিরিয়ে আনা হয়েছে</span><button type="button" class="btn2 btnSm" onclick="discardDrafts()">Draft মুছে ফেলুন</button>';
+ if(modalOpen){const back=host.querySelector('.modalBack');if(back&&back.nextSibling)host.insertBefore(bar,back.nextSibling);else host.prepend(bar)}
+ else host.prepend(bar)}
+function discardDrafts(){const d=loadDrafts();(window.__draftCtxs||[]).forEach(c=>delete d[c]);flushDrafts();
+ const bar=document.getElementById('draftBar');if(bar)bar.remove();
+ if(document.getElementById('modal').classList.contains('open'))closeModal();else render()}
+/* clear a draft only after its submit actually saved and the form closed/reset */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[onclick]');if(!b)return;
+ const oc=b.getAttribute('onclick')||'';
+ if(!/(submit|confirm|save|approve|collect|addAccount|addTeacher|addRoutine|addPdf)/i.test(oc))return;
+ if(/addTimingRow|addExamSubject/.test(oc))return;
+ const ctxs=new Set();document.querySelectorAll('input,textarea,select').forEach(el=>{const dk=draftKeyFor(el);if(dk)ctxs.add(dk.ctx)});
+ if(!ctxs.size)return;const t0=Date.now();
+ const check=()=>{const d=loadDrafts();let changed=false;
+  ctxs.forEach(ctx=>{if(!d[ctx])return;
+   const present=[...document.querySelectorAll('input,textarea,select')].filter(el=>{const dk=draftKeyFor(el);return dk&&dk.ctx===ctx});
+   const saved=(window.__lastSave||0)>=t0-50;
+   const reset=present.length&&present.every(el=>{const v=draftValue(el);return v===''||v===false});
+   if(saved&&(!present.length||reset||/saveSettings/.test(oc))){delete d[ctx];changed=true}});
+  if(changed){flushDrafts();const bar=document.getElementById('draftBar');if(bar)bar.remove()}};
+ setTimeout(check,700);setTimeout(check,2500)},true);
+
+if(session)saveSession();render();try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
 
 /* v31 direct install — one tap, no instructions */
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
