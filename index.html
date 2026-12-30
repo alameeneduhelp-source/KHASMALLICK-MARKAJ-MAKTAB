@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v44 (ID Card Exact Design)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v46 (Student Details Load Fix)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -333,6 +333,21 @@ img,table{max-width:100%}
 .idFoot44{background:linear-gradient(90deg,#023d27,#046c42,#023d27);color:#ffe9a8;text-align:center;font-size:8.5px;font-weight:700;line-height:1.3;padding:2mm 1.5mm;border-top:.8mm solid #e8b923}
 .idSideLabel{text-align:center;font-weight:900;color:#046c42;margin:8px 0 2px}
 @media print{.idSideLabel{display:none}.idcard{page-break-after:always}}
+
+/* v45 one-page: exact design + all details same card */
+.idHead44{flex:0 0 31mm;padding-top:1.1mm}
+.idArch44{height:17mm}.idLogo44{width:10mm;height:10mm}
+.idName44{margin-top:.5mm;line-height:1.08}.idName44 .w{font-size:11.5px}.idName44 .g{font-size:12px}.idName44 .m{font-size:11px}
+.idAddr44{font-size:6.4px;margin-top:.4mm}.idPhone44{font-size:9.5px;line-height:1.2}
+.idWave44{flex-basis:2mm;margin-top:0}
+.idMid44{padding-top:.4mm;justify-content:flex-start}
+.idPhoto44,.idPhotoEmpty44{width:16.5mm;height:16.5mm}
+.idBanner44{margin-top:1mm;width:47mm;font-size:11.5px;padding:1.2mm 4mm}
+.idDetails45{width:50mm;margin-top:1.2mm;display:grid;grid-template-columns:1fr 1fr;gap:.55mm 2mm;font-size:6.3px;line-height:1.18;color:#17352a;font-weight:600;text-align:left}
+.idDetails45 .d{border-bottom:.22mm dotted #b9d8c6;padding-bottom:.35mm;overflow-wrap:anywhere}
+.idDetails45 .d b{color:#046c42}
+.idDetails45 .wide{grid-column:1/-1}
+.idBot44{flex-basis:3.5mm;margin-top:auto}
 </style></head><body>
 <div id="app"></div>
 <div id="printArea"></div>
@@ -425,7 +440,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=42;
+const APP_VERSION=46;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -533,7 +548,7 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    saved++}
   this.addLog('নষ্ট/অর্ধেক cloud data quarantine-এ সংরক্ষণ',true,saved+' chunk, কারণ: '+reason);
   return saved>0},
- refreshScreen(){try{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;if((document.getElementById('modal')||{}).classList?.contains('open'))return;if(typeof render==='function')render()}catch(e){}},
+ refreshScreen(){try{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)return;if((document.getElementById('modal')||{}).classList?.contains('open'))return;if(typeof render==='function')render()}catch(e){}},
  push(){if(!this.enabled)return;this.dirty=true;clearTimeout(this.timer);
   this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
  async cleanupStale(n,gen){let misses=0;
@@ -558,6 +573,9 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
       clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000);return false}}
     if(remote){const before=db.students.length;db=mergeDB(remote.db);
      this.addLog('cloud পড়া হয়েছে',true,'cloud student '+remote.db.students.length+', এই phone '+before+', merge-এর পর '+db.students.length);this.refreshScreen()}
+    if(remote&&!this.dirty&&syncHash(JSON.stringify(db))===syncHash(JSON.stringify(remote.db))){
+      try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}
+      this.lastOk=Date.now();this.setState('saved');this._lastPushOk=true;this.refreshScreen();break}
     db.updatedAt=Math.max(Date.now(),+db.updatedAt||0);
     const str=JSON.stringify(db);const gen=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     const sum=syncHash(str);const chunks=[];
@@ -598,7 +616,7 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    const recovered=localExtra||merged.students.length>remote.db.students.length||merged.teachers.length>remote.db.teachers.length||merged.pending.length>remote.db.pending.length||merged.payments.length>remote.db.payments.length;
    db=merged;try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e2){}}
    const _ae=document.activeElement;
-   if((window.__sesWait||syncHash(JSON.stringify(db))!==_before)&&!(_ae&&/INPUT|TEXTAREA|SELECT/.test(_ae.tagName))&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
+   if((window.__sesWait||syncHash(JSON.stringify(db))!==_before)&&!(_ae&&/INPUT|TEXTAREA/.test(_ae.tagName)&&_ae.value)&&!(document.getElementById('modal')||{}).classList?.contains('open'))render();
    if(recovered||this.dirty)this.push();else this.setState('saved');
   }catch(e){this.setState('offline',e.message);this.addLog('pull fail',false,e.message)}},
  async checkUpdate(manual){try{
@@ -630,10 +648,10 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+latest)}catch(e){}}};
 CloudSync.loadLog();
 setInterval(()=>{try{if(document.hidden)return;CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}},30000);
-document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(typeof flushDrafts==='function')flushDrafts();if(typeof savePlace==='function')savePlace();CloudSync.checkUpdate(false)}else CloudSync.pushNow()}catch(e){}});
-window.addEventListener('online',()=>{try{CloudSync.pushNow()}catch(e){}});
-window.addEventListener('focus',()=>{try{CloudSync.pushNow()}catch(e){}});
-window.addEventListener('pageshow',()=>{try{CloudSync.pushNow()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){if(typeof flushDrafts==='function')flushDrafts();if(typeof savePlace==='function')savePlace();CloudSync.checkUpdate(false)}else (CloudSync.dirty?CloudSync.pushNow():CloudSync.pull())}catch(e){}});
+window.addEventListener('online',()=>{try{CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}});
+window.addEventListener('focus',()=>{try{CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}});
+window.addEventListener('pageshow',()=>{try{CloudSync.dirty?CloudSync.pushNow():CloudSync.pull()}catch(e){}});
 window.addEventListener('pagehide',()=>{if(CloudSync.dirty)try{CloudSync.pushNow()}catch(e){}});
 window.__lastAct=Date.now();['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{window.__lastAct=Date.now()},{passive:true}));
 setTimeout(()=>{try{CloudSync.checkUpdate(false)}catch(e){}},4000);
@@ -1329,10 +1347,10 @@ const teacherName=_t?_t.name:studentTeacherName(s);const teacherPhone=_t?(_t.pho
 const rows=[['Admission No',s.admissionNo],['Year / Class',(s.year||'')+(s.schoolClass?' / Class '+s.schoolClass:'')],['Timing',studentTimingLabel(s)],['DOB',[fmtDate(s.dob),s.gender,s.blood].filter(Boolean).join(' · ')],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Mobile',[s.mobile,s.guardianMobile&&s.guardianMobile!==s.mobile?'Guardian: '+s.guardianMobile:''].filter(Boolean).join(' · ')],['Address',s.address]].filter(r=>r[1]);
 const logo=(set.logo||DEFAULT_LOGO)?`<img class="idLogo44" src="${set.logo||DEFAULT_LOGO}">`:`<div class="idLogo44" style="color:#046c42;font-weight:900;font-size:26px;line-height:13mm;text-align:center">M</div>`;
 const wave=`<svg class="idWave44" viewBox="0 0 220 18" preserveAspectRatio="none" style="width:100%"><path d="M0,2 Q55,20 110,10 T220,2 L220,0 L0,0 Z" fill="#046c42"/><path d="M0,5 Q55,23 110,13 T220,5" fill="none" stroke="#e8b923" stroke-width="3"/></svg>`;
-const front=`<div class="idSideLabel">সামনের দিক (Front)</div><div class="idcard"><div class="idHead44"><div class="idArch44"></div><span class="idCorner44 l">❦</span><span class="idCorner44 r">❦</span>${logo}<div class="idName44"><span class="w">KHASMALLICK MARKAJ</span><br><span class="g">DEENIYAT MUNAZZAM</span><br><span class="idRule44">━━ ✦ ━━</span> <span class="m">MAKTAB</span> <span class="idRule44">━━ ✦ ━━</span></div><div class="idAddr44"><span class="pin">📍</span> Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal</div><div class="idPhone44"><span class="ph">📞</span> ${JIMMADAR_PHONE}</div></div>${wave}<div class="idMid44">${s.photo?`<img class="idPhoto44" src="${s.photo}">`:`<div class="idPhotoEmpty44">🎓</div>`}<div class="idBanner44"><span class="leaf">❦</span> ${esc(s.name)} <span class="leaf">❦</span></div></div><div class="idBot44"><svg viewBox="0 0 220 26" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0,26 L0,14 Q110,-8 220,14 L220,26 Z" fill="#046c42"/><path d="M0,13 Q110,-9 220,13" fill="none" stroke="#e8b923" stroke-width="3"/></svg><div class="idOrn44">❦</div></div></div>`;
-const back=`<div class="idSideLabel">পেছনের দিক (Back) — Student Details</div><div class="idcard"><div class="idBackHead44"><b>${esc(s.name)}</b><div>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB</div></div><div class="idRows44">${rows.map(r=>`<div class="idRow"><b>${r[0]}:</b><span>${esc(r[1])}</span></div>`).join('')}</div><div class="idFoot44">Teacher: <b>${esc(teacherName||'—')}</b>${teacherPhone?` · 📞 ${esc(teacherPhone)}`:''}<br>📞 ${JIMMADAR_PHONE}</div></div>`;
-return front+back}
-function showIdCard(id){if(!teacherGuard('students',id))return;openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card Front+Back (55×85mm)</button>
+const det=[...rows,['Teacher',(teacherName||'—')+(teacherPhone?' · '+teacherPhone:'')]];const details=`<div class="idDetails45">${det.map(r=>`<div class="d${(r[0]==='Address'||r[0]==='Teacher'||r[0]==='Mobile')?' wide':''}"><b>${r[0]}:</b> ${esc(r[1])}</div>`).join('')}</div>`;
+const front=`<div class="idcard"><div class="idHead44"><div class="idArch44"></div><span class="idCorner44 l">❦</span><span class="idCorner44 r">❦</span>${logo}<div class="idName44"><span class="w">KHASMALLICK MARKAJ</span><br><span class="g">DEENIYAT MUNAZZAM</span><br><span class="idRule44">━━ ✦ ━━</span> <span class="m">MAKTAB</span> <span class="idRule44">━━ ✦ ━━</span></div><div class="idAddr44"><span class="pin">📍</span> Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal</div><div class="idPhone44"><span class="ph">📞</span> ${JIMMADAR_PHONE}</div></div>${wave}<div class="idMid44">${s.photo?`<img class="idPhoto44" src="${s.photo}">`:`<div class="idPhotoEmpty44">🎓</div>`}<div class="idBanner44"><span class="leaf">❦</span> ${esc(s.name)} <span class="leaf">❦</span></div>${details}</div><div class="idBot44"><svg viewBox="0 0 220 26" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0,26 L0,14 Q110,-8 220,14 L220,26 Z" fill="#046c42"/><path d="M0,13 Q110,-9 220,13" fill="none" stroke="#e8b923" stroke-width="3"/></svg><div class="idOrn44">❦</div></div></div>`;
+return front}
+function showIdCard(id){if(!teacherGuard('students',id))return;openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card (55×85mm)</button>
 <button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);}
 function printHTML(html){$('printArea').innerHTML=html;setTimeout(()=>window.print(),150)}
 function printIdCard(id){if(!teacherGuard('students',id))return;printHTML(idCardHTML(studentById(id)))}
@@ -1775,7 +1793,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(changed){flushDrafts();const bar=document.getElementById('draftBar');if(bar)bar.remove()}};
  setTimeout(check,700);setTimeout(check,2500)},true);
 
-if(session)saveSession();render();try{restorePlace()}catch(e){}try{CloudSync.setState('idle')}catch(e){}CloudSync.pushNow();
+if(session)saveSession();render();try{restorePlace()}catch(e){}try{CloudSync.setState('idle')}catch(e){}(CloudSync.dirty?CloudSync.pushNow():CloudSync.pull());
 
 /* v31 direct install — one tap, no instructions */
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
