@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v46 (Student Details Load Fix)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v48 (AM/PM Timing)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -348,6 +348,28 @@ img,table{max-width:100%}
 .idDetails45 .d b{color:#046c42}
 .idDetails45 .wide{grid-column:1/-1}
 .idBot44{flex-basis:3.5mm;margin-top:auto}
+
+/* v47 ID card — AL design exact, smaller header text, all details one page */
+.idHead44{flex:0 0 27.5mm;padding:1mm 2.4mm 0;background:radial-gradient(130% 95% at 50% 0%,#0aa35f 0%,#046c42 48%,#023d27 100%)}
+.idArch44{inset:.7mm 1mm auto 1mm;height:25mm;border:.45mm solid #f2c94c;border-radius:50% 50% 0 0/72% 72% 0 0}
+.idCorner44{font-size:9px;top:.5mm}
+.idLogo44{width:8.6mm;height:8.6mm;border-width:.6mm}
+.idName44{margin-top:.4mm;line-height:1.1}
+.idName44 .w{font-size:9.6px;letter-spacing:.2px}
+.idName44 .g{font-size:10px}
+.idName44 .m{font-size:9.4px;letter-spacing:1.2px}
+.idRule44{font-size:5.5px;letter-spacing:1px}
+.idAddr44{font-size:5.9px;line-height:1.25;margin-top:.35mm;padding:0 .6mm}
+.idPhone44{font-size:8.6px;line-height:1.25}
+.idPhone44 .ph{font-size:6.5px}
+.idWave44{flex-basis:1.8mm}
+.idMid44{padding-top:.2mm}
+.idPhoto44,.idPhotoEmpty44{width:19mm;height:21mm;border-radius:3mm}
+.idPhotoEmpty44{font-size:40px}
+.idBanner44{margin-top:.9mm;width:47mm;font-size:10.5px;padding:1mm 4.5mm;clip-path:polygon(3.5% 18%,7% 0,93% 0,96.5% 18%,100% 50%,96.5% 82%,93% 100%,7% 100%,3.5% 82%,0 50%)}
+.idDetails45{width:50.5mm;margin-top:1mm;gap:.45mm 2mm;font-size:6.2px;line-height:1.16}
+.idBot44{flex-basis:3.2mm}
+.idOrn44{font-size:9px;bottom:.4mm}
 </style></head><body>
 <div id="app"></div>
 <div id="printArea"></div>
@@ -440,7 +462,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=46;
+const APP_VERSION=48;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -1348,7 +1370,7 @@ const rows=[['Admission No',s.admissionNo],['Year / Class',(s.year||'')+(s.schoo
 const logo=(set.logo||DEFAULT_LOGO)?`<img class="idLogo44" src="${set.logo||DEFAULT_LOGO}">`:`<div class="idLogo44" style="color:#046c42;font-weight:900;font-size:26px;line-height:13mm;text-align:center">M</div>`;
 const wave=`<svg class="idWave44" viewBox="0 0 220 18" preserveAspectRatio="none" style="width:100%"><path d="M0,2 Q55,20 110,10 T220,2 L220,0 L0,0 Z" fill="#046c42"/><path d="M0,5 Q55,23 110,13 T220,5" fill="none" stroke="#e8b923" stroke-width="3"/></svg>`;
 const det=[...rows,['Teacher',(teacherName||'—')+(teacherPhone?' · '+teacherPhone:'')]];const details=`<div class="idDetails45">${det.map(r=>`<div class="d${(r[0]==='Address'||r[0]==='Teacher'||r[0]==='Mobile')?' wide':''}"><b>${r[0]}:</b> ${esc(r[1])}</div>`).join('')}</div>`;
-const front=`<div class="idcard"><div class="idHead44"><div class="idArch44"></div><span class="idCorner44 l">❦</span><span class="idCorner44 r">❦</span>${logo}<div class="idName44"><span class="w">KHASMALLICK MARKAJ</span><br><span class="g">DEENIYAT MUNAZZAM</span><br><span class="idRule44">━━ ✦ ━━</span> <span class="m">MAKTAB</span> <span class="idRule44">━━ ✦ ━━</span></div><div class="idAddr44"><span class="pin">📍</span> Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal</div><div class="idPhone44"><span class="ph">📞</span> ${JIMMADAR_PHONE}</div></div>${wave}<div class="idMid44">${s.photo?`<img class="idPhoto44" src="${s.photo}">`:`<div class="idPhotoEmpty44">🎓</div>`}<div class="idBanner44"><span class="leaf">❦</span> ${esc(s.name)} <span class="leaf">❦</span></div>${details}</div><div class="idBot44"><svg viewBox="0 0 220 26" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0,26 L0,14 Q110,-8 220,14 L220,26 Z" fill="#046c42"/><path d="M0,13 Q110,-9 220,13" fill="none" stroke="#e8b923" stroke-width="3"/></svg><div class="idOrn44">❦</div></div></div>`;
+const front=`<div class="idcard"><div class="idHead44"><div class="idArch44"></div><span class="idCorner44 l">❦</span><span class="idCorner44 r">❦</span>${logo}<div class="idName44"><span class="w">KHASMALLICK MARKAJ</span><br><span class="g">DEENIYAT MUNAZZAM</span><br><span class="idRule44">─ ✦ ─</span> <span class="m">MAKTAB</span> <span class="idRule44">─ ✦ ─</span></div><div class="idAddr44"><span class="pin">📍</span> Village Khasmallik Jogibattala, P.O. Dakshin Gobindapur, Kolkata – 700145, West Bengal</div><div class="idPhone44"><span class="ph">📞</span> ${JIMMADAR_PHONE}</div></div>${wave}<div class="idMid44">${s.photo?`<img class="idPhoto44" src="${s.photo}">`:`<div class="idPhotoEmpty44">🎓</div>`}<div class="idBanner44"><span class="leaf">❦</span> ${esc(s.name)} <span class="leaf">❦</span></div>${details}</div><div class="idBot44"><svg viewBox="0 0 220 26" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M0,26 L0,14 Q110,-8 220,14 L220,26 Z" fill="#046c42"/><path d="M0,13 Q110,-9 220,13" fill="none" stroke="#e8b923" stroke-width="3"/></svg><div class="idOrn44">❦</div></div></div>`;
 return front}
 function showIdCard(id){if(!teacherGuard('students',id))return;openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card (55×85mm)</button>
 <button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);}
@@ -1837,4 +1859,46 @@ async function installApp(btn){
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 /* v32 strong data: persistent storage so the browser never evicts local records */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
-</script></body></html>
+</script>
+<style>
+.ampmPicker{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.ampmPicker.withSec{grid-template-columns:1fr 1fr 1fr 1fr}.ampmPicker select{padding:10px 6px;font-size:16px;font-weight:700;text-align:center}
+</style>
+<script>
+/* v48: every time chooser is 12-hour AM/PM (1,2,3,4 PM — never 13,14).
+   Stored value stays HH:MM 24-hour in the hidden original input, so old data/routine/attendance/exam logic is unchanged. */
+(function(){
+ function pad(n){return String(n).padStart(2,'0')}
+ function convert(inp){
+  if(!inp||inp.dataset.ampmDone)return; inp.dataset.ampmDone='1';
+  var withSec=inp.getAttribute('step')==='1';
+  var wrap=document.createElement('div'); wrap.className='ampmPicker'+(withSec?' withSec':'');
+  function sel(cls,vals,label){var e=document.createElement('select');e.className=cls;e.setAttribute('aria-label',label);e.innerHTML='<option value="">--</option>'+vals.map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('');return e}
+  var hours=[];for(var i=1;i<=12;i++)hours.push(String(i));
+  var mins=[];for(var i=0;i<60;i++)mins.push(pad(i));
+  var h=sel('ampmH',hours,'Hour 1 to 12'),m=sel('ampmM',mins,'Minute'),sec=withSec?sel('ampmS',mins,'Second'):null;
+  var ap=document.createElement('select');ap.className='ampmAP';ap.setAttribute('aria-label','AM or PM');ap.innerHTML='<option value="">--</option><option>AM</option><option>PM</option>';
+  wrap.appendChild(h);wrap.appendChild(m);if(sec)wrap.appendChild(sec);wrap.appendChild(ap);
+  inp.type='hidden'; inp.parentNode.insertBefore(wrap,inp.nextSibling);
+  function show(){
+    var v=(inp.value||'').split(':');
+    if(v.length>=2&&v[0]!==''){var hh=parseInt(v[0],10);ap.value=hh>=12?'PM':'AM';h.value=String(hh%12||12);m.value=pad(parseInt(v[1],10)||0);if(sec)sec.value=pad(parseInt(v[2]||'0',10)||0);}
+    else{h.value='';m.value='';ap.value='';if(sec)sec.value='';}
+  }
+  function update(){
+    if(!h.value&&!m.value&&!ap.value){inp.value='';}
+    else{
+      if(!h.value)h.value='12'; if(!m.value)m.value='00'; if(!ap.value)ap.value='AM'; if(sec&&!sec.value)sec.value='00';
+      var hh=parseInt(h.value,10)%12; if(ap.value==='PM')hh+=12;
+      inp.value=pad(hh)+':'+m.value+(sec?':'+sec.value:'');
+    }
+    inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  [h,m,ap,sec].forEach(function(e){if(e)e.addEventListener('change',update)});
+  show();
+ }
+ function scan(root){(root||document).querySelectorAll('input[type="time"]').forEach(convert)}
+ scan(document);
+ new MutationObserver(function(muts){muts.forEach(function(mu){mu.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('input[type="time"]'))convert(n);if(n.querySelectorAll)scan(n);}})})}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+</body></html>
