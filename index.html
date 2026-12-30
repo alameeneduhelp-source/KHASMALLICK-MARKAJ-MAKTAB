@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v40 (Silent Update & Work Continue)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v41 (Data Safety: Full Quarantine & Merge)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -389,7 +389,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=40;
+const APP_VERSION=41;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -476,16 +476,17 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
   this.lastCloud={students:remote.students.length,teachers:(remote.teachers||[]).length,gen:gen,at:Date.now()};
   return{db:remote,gen,n}},
  async fetchRemote(){let lastErr=null;
-  for(let a=1;a<=3;a++){try{return await this.fetchRemoteOnce()}
+  for(let a=1;a<=6;a++){try{return await this.fetchRemoteOnce()}
    catch(e){lastErr=e;if(!e.integrity)throw e;
-    if(a<3){this.addLog('cloud অর্ধেক-লেখা মনে হচ্ছে, অপেক্ষা করে আবার পড়ছি',false,e.message);await new Promise(x=>setTimeout(x,1800*a))}}}
+    if(a<6){this.addLog('cloud অর্ধেক-লেখা মনে হচ্ছে, অপেক্ষা করে আবার পড়ছি',false,e.message);await new Promise(x=>setTimeout(x,2000*a))}}}
   throw lastErr},
  async quarantine(reason){ // preserve unreadable cloud fragments before unblocking sync — nothing is destroyed
-  const ts=Date.now();let saved=0;
-  for(let i=0;i<12;i++){const r=await this.req(this.docUrl(i));
+  const ts=Date.now();let saved=0,limit=60;
+  for(let i=0;i<limit;i++){const r=await this.req(this.docUrl(i));
    if(r.status===404){if(i===0)return false;break}
    if(!r.ok)throw new Error('quarantine read '+r.status);
    const f=(await r.json()).fields||{};
+   if(i===0){const nn=+((f.n||{}).integerValue||0);if(nn>0&&nn<=60)limit=nn}
    const body={fields:{at:{integerValue:String(ts)},reason:{stringValue:String(reason).slice(0,200)},
      idx:{integerValue:String(i)},n:{integerValue:String(+((f.n||{}).integerValue||0))},
      gen:{stringValue:(f.gen||{}).stringValue||''},d:{stringValue:(f.d||{}).stringValue||''}}};
@@ -511,7 +512,8 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
     try{remote=await this.fetchRemote()}
     catch(e){
      if(e.integrity){ // unreadable cloud must not deadlock sync forever: quarantine fragments, then push merged local
-      try{await this.quarantine(e.message);remote=null}
+      try{await this.quarantine(e.message);remote=null;
+       try{remote=await this.fetchRemote();if(remote)this.addLog('quarantine-এর পর cloud পড়া গেছে, merge করা হচ্ছে',true,'cloud student '+remote.db.students.length)}catch(e2){remote=null}}
       catch(qe){this.setState('offline',e.message+' | quarantine হয়নি: '+qe.message);this.addLog('sync আটকে গেছে',false,this.lastErr);this.dirty=true;
        clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),30000);return false}}
      else{this.setState('offline',e.message);this.addLog('cloud পড়া যায়নি, overwrite করা হয়নি',false,e.message);this.dirty=true;
