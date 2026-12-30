@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v41 (Data Safety: Full Quarantine & Merge)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v42 (Student Load Fix)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -389,7 +389,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=41;
+const APP_VERSION=42;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -461,9 +461,10 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
   const gen=(f0.gen||{}).stringValue||null,sum=(f0.sum||{}).stringValue||null;
   const parts=[(f0.d||{}).stringValue];
   if(typeof parts[0]!=='string')throw this.integrityErr('chunk 0 empty');
-  for(let i=1;i<n;i++){const r=await this.req(this.docUrl(i));
+  const rest=await Promise.all(Array.from({length:n-1},(_,k)=>k+1).map(async i=>{const r=await this.req(this.docUrl(i));
    if(!r.ok)throw this.integrityErr('chunk '+i+' missing (HTTP '+r.status+')');
-   const f=(await r.json()).fields||{};
+   return[i,(await r.json()).fields||{}]}));
+  for(const[i,f]of rest){
    if(+((f.n||{}).integerValue||0)!==n)throw this.integrityErr('mixed chunks');
    const g=(f.gen||{}).stringValue||null;
    if(gen&&g!==gen)throw this.integrityErr('mixed generation');
@@ -496,6 +497,7 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
    saved++}
   this.addLog('নষ্ট/অর্ধেক cloud data quarantine-এ সংরক্ষণ',true,saved+' chunk, কারণ: '+reason);
   return saved>0},
+ refreshScreen(){try{const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;if((document.getElementById('modal')||{}).classList?.contains('open'))return;if(typeof render==='function')render()}catch(e){}},
  push(){if(!this.enabled)return;this.dirty=true;clearTimeout(this.timer);
   this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),1200)},
  async cleanupStale(n,gen){let misses=0;
@@ -519,7 +521,7 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
      else{this.setState('offline',e.message);this.addLog('cloud পড়া যায়নি, overwrite করা হয়নি',false,e.message);this.dirty=true;
       clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000);return false}}
     if(remote){const before=db.students.length;db=mergeDB(remote.db);
-     this.addLog('cloud পড়া হয়েছে',true,'cloud student '+remote.db.students.length+', এই phone '+before+', merge-এর পর '+db.students.length)}
+     this.addLog('cloud পড়া হয়েছে',true,'cloud student '+remote.db.students.length+', এই phone '+before+', merge-এর পর '+db.students.length);this.refreshScreen()}
     db.updatedAt=Math.max(Date.now(),+db.updatedAt||0);
     const str=JSON.stringify(db);const gen=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
     const sum=syncHash(str);const chunks=[];
@@ -538,12 +540,12 @@ const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,
       if((remote&&chunks.length<remote.n)||!this._cleaned){await this.cleanupStale(chunks.length,gen);this._cleaned=true}
       try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e2){}}
       this.dirty=false;this.lastOk=Date.now();this.setState('saved');this._lastPushOk=true;
-      this.addLog('sync সফল',true,'মোট student '+db.students.length);if(window.__sesWait)try{render()}catch(e){}break}
+      this.addLog('sync সফল',true,'মোট student '+db.students.length);this.refreshScreen();break}
     if(attempt>=3){
       if(back)db=mergeDB(back.db);
       try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e2){}}
       this.dirty=true;this.addLog('অন্য device একসাথে লিখেছে, merge করে আবার পাঠাব',false,'');
-      clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),5000);if(window.__sesWait)try{render()}catch(e){}break}
+      clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),5000);this.refreshScreen();break}
     await new Promise(r=>setTimeout(r,800*attempt))}
   }catch(e){this.setState('offline',e.message);this.addLog('sync fail',false,e.message);this.dirty=true;
     clearTimeout(this.timer);this.timer=setTimeout(()=>this.pushNow().catch(()=>{}),20000)}
