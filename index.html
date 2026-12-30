@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v42 (Student Load Fix)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v43 (ID Card Green Gold Design)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -297,6 +297,22 @@ img,table{max-width:100%}
 .sigRow{display:flex;justify-content:space-between;gap:8mm;margin-top:10mm;text-align:center}.sigBox{flex:1}.sigBox img{max-height:14mm;max-width:42mm;object-fit:contain;display:block;margin:0 auto}.sigLine{border-top:1px solid #111;padding-top:2mm;margin-top:8mm}
 .resInput{width:76px!important;min-width:64px}
 @media screen and (max-width:640px){.examCard{padding:4mm}.sigRow{gap:4mm}}
+</style><style>
+/* v43 ID card — green gold Islamic arch default design */
+.idcard{border:1.6mm solid #d4af37!important;border-radius:5mm!important;background:linear-gradient(180deg,#fffdf4,#fff8e6)!important;box-shadow:0 6px 22px rgba(0,60,35,.35),inset 0 0 0 .5mm #fff3c4}
+.idHead43{background:radial-gradient(130% 150% at 50% -20%,#0fa968 0%,#047a4d 38%,#035c3a 68%,#023d27 100%);color:#fff;text-align:center;padding:.9mm 2mm 1.8mm;position:relative;border-bottom:1mm solid #f2d06b;border-radius:0 0 50% 50%/0 0 7mm 7mm;box-shadow:inset 0 -1.2mm 0 #b8860b,inset 0 0 0 .45mm rgba(242,208,107,.85)}
+.idLogo43{width:7.5mm;height:7.5mm;border-radius:50%;object-fit:cover;background:#fff;border:.7mm solid #f2d06b;box-shadow:0 0 0 .5mm #047a4d,0 2px 8px rgba(0,0,0,.4);display:block;margin:0 auto .6mm}
+.idName43{font-weight:900;line-height:1.08;letter-spacing:.2px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.idName43 .w{color:#fff;font-size:10px}.idName43 .g{color:#ffd94d;font-size:10.5px}.idName43 .m{color:#fff;font-size:11px;letter-spacing:2px}
+.idAddr43{font-size:6.4px;line-height:1.25;margin-top:.7mm;font-weight:600}
+.idPhone43{font-size:8.6px;font-weight:900;color:#ffe27a;line-height:1.3}
+.idMid43{padding:1.1mm 2.6mm 0;text-align:center;background:radial-gradient(120% 100% at 50% 0%,#ffffff,#fff6da)}
+.idPhoto43{width:12.5mm;height:13.5mm;object-fit:cover;border:1mm solid #047a4d;outline:.6mm solid #f2d06b;border-radius:3mm;box-shadow:0 3px 10px rgba(0,60,35,.35);filter:brightness(1.07) contrast(1.09) saturate(1.1)}
+.idPhotoEmpty43{width:12.5mm;height:13.5mm;margin:0 auto;border:1mm solid #047a4d;outline:.6mm solid #f2d06b;border-radius:3mm;display:flex;align-items:center;justify-content:center;font-size:34px;background:#eafff3}
+.idBanner43{margin:1.1mm .4mm 0;background:linear-gradient(90deg,#035c3a,#0a9a5f 50%,#035c3a);color:#fff;font-weight:900;font-size:11px;line-height:1.15;padding:1mm 2mm;border:.55mm solid #f2d06b;border-radius:3mm;box-shadow:0 2px 7px rgba(0,60,35,.35);overflow-wrap:anywhere}
+.idRows43{flex:1 1 auto;min-height:0;overflow:hidden;padding:.9mm 3mm 0;font-size:7.2px;line-height:1.12;font-weight:600;color:#17352a}
+.idRows43 .idRow{margin:.25mm 0}.idRows43 .idRow b{flex:0 0 17.5mm;color:#035c3a}
+.idFoot43{flex:0 0 auto;margin-top:auto;background:linear-gradient(90deg,#023d27,#047a4d,#023d27);color:#ffe9a8;text-align:center;font-size:8px;font-weight:700;line-height:1.25;padding:1.2mm 1.5mm;border-top:.8mm solid #f2d06b;border-radius:50% 50% 0 0/4mm 4mm 0 0}
 </style></head><body>
 <div id="app"></div>
 <div id="printArea"></div>
@@ -1287,17 +1303,15 @@ const pool=attPool();
 if(session&&session.role==='teacher'&&pool.length&&!attGuard(pool[0].id))return;
 applyAtt(pool,action)}
 
-const ID_DESIGNS=[['Emerald','linear-gradient(135deg,#064e3b,#059669)'],['Teal','linear-gradient(135deg,#134e4a,#0d9488)'],['Navy','linear-gradient(135deg,#1e3a8a,#2563eb)'],['Maroon','linear-gradient(135deg,#7f1d1d,#b91c1c)'],['Purple','linear-gradient(135deg,#581c87,#9333ea)'],['Gold','linear-gradient(135deg,#92400e,#d97706)'],['Rose','linear-gradient(135deg,#881337,#e11d48)'],['Slate','linear-gradient(135deg,#1e293b,#475569)'],['Indigo','linear-gradient(135deg,#312e81,#4f46e5)'],['Forest','linear-gradient(135deg,#14532d,#16a34a)']];
+const ID_DESIGNS=[['Markaz Green Gold (Default)','linear-gradient(135deg,#064e3b,#059669)'],['Teal','linear-gradient(135deg,#134e4a,#0d9488)'],['Navy','linear-gradient(135deg,#1e3a8a,#2563eb)'],['Maroon','linear-gradient(135deg,#7f1d1d,#b91c1c)'],['Purple','linear-gradient(135deg,#581c87,#9333ea)'],['Gold','linear-gradient(135deg,#92400e,#d97706)'],['Rose','linear-gradient(135deg,#881337,#e11d48)'],['Slate','linear-gradient(135deg,#1e293b,#475569)'],['Indigo','linear-gradient(135deg,#312e81,#4f46e5)'],['Forest','linear-gradient(135deg,#14532d,#16a34a)']];
 function idCardHTML(s){const set=db.settings;const _t=(s.teacherId?teacherById(s.teacherId):null)||db.teachers.find(t=>t.name&&t.name===studentTeacherName(s))||null;
 const teacherName=_t?_t.name:studentTeacherName(s);const teacherPhone=_t?(_t.phone||''):'';
 const rows=[['Admission No',s.admissionNo],['Year / Class',(s.year||'')+(s.schoolClass?' / '+s.schoolClass:'')],['Timing',studentTimingLabel(s)],['DOB',[fmtDate(s.dob),s.gender,s.blood].filter(Boolean).join(' · ')],['Father',s.father],['Mother',s.mother],['Guardian',s.guardian],['Mobile',[s.mobile,s.guardianMobile&&s.guardianMobile!==s.mobile?'Guardian: '+s.guardianMobile:''].filter(Boolean).join(' · ')],['Address',s.address]].filter(r=>r[1]);
-return `<div class="idcard"><div class="idHead" style="background:linear-gradient(135deg,#04211e,#07332f 45%,#0b4f4a 75%,#0e7a4f);color:#fff;text-align:center;padding:.9mm 2mm .7mm;border-bottom:2.5px solid #c9a227">
-<div style="display:flex;gap:1.6mm;align-items:center;text-align:left">${(set.logo||DEFAULT_LOGO)?`<img src="${set.logo||DEFAULT_LOGO}" style="width:7mm;height:7mm;flex:0 0 auto;border-radius:50%;object-fit:cover;background:#fff;border:1.5px solid #f2d06b">`:`<div style="width:7mm;height:7mm;flex:0 0 auto;border-radius:50%;background:#fff;color:#065f46;font-weight:900;font-size:18px;line-height:7mm;text-align:center">M</div>`}<div style="font-weight:900;font-size:10.5px;line-height:1.18;overflow-wrap:anywhere">${esc(set.name)}</div></div><div style="font-size:7px;line-height:1.22">${MARKAZ_ADDRESS}</div><div style="font-size:7.9px;font-weight:900;color:#f2d06b;line-height:1.25">জিম্মাদার: ${esc(set.head)} · 📞 ${JIMMADAR_PHONE}</div></div>
-<div style="display:flex;gap:2mm;padding:1.1mm 2.5mm .6mm;align-items:flex-start">
-${s.photo?`<img src="${s.photo}" style="width:14.5mm;height:16mm;flex:0 0 auto;object-fit:cover;border:2.5px solid #c9a227;border-radius:2.5mm">`:`<div style="width:14.5mm;height:16mm;flex:0 0 auto;border:2.5px solid #c9a227;border-radius:2.5mm;display:flex;align-items:center;justify-content:center;font-size:32px">🎓</div>`}
-<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:12px;line-height:1.2;overflow-wrap:anywhere;background:linear-gradient(90deg,#07332f,#0e7a4f);color:#fff;border-radius:2mm;padding:1.2mm">${esc(s.name)}</div></div></div>
-<div class="idRows">${rows.map(r=>`<div class="idRow"><b>${r[0]}:</b><span>${esc(r[1])}</span></div>`).join('')}</div>
-<div class="idFoot">Teacher: <b>${esc(teacherName||'—')}</b>${teacherPhone?` · 📞 ${esc(teacherPhone)}`:``}</div></div>`}
+const logo=(set.logo||DEFAULT_LOGO)?`<img class="idLogo43" src="${set.logo||DEFAULT_LOGO}">`:`<div class="idLogo43" style="color:#035c3a;font-weight:900;font-size:20px;line-height:11mm">M</div>`;
+return `<div class="idcard"><div class="idHead43">${logo}<div class="idName43"><span class="w">KHASMALLICK MARKAJ</span><br><span class="g">DEENIYAT MUNAZZAM</span><br><span class="m">✦ MAKTAB ✦</span></div><div class="idAddr43">📍 ${MARKAZ_ADDRESS}</div><div class="idPhone43">📞 ${JIMMADAR_PHONE}</div></div>
+<div class="idMid43">${s.photo?`<img class="idPhoto43" src="${s.photo}">`:`<div class="idPhotoEmpty43">🎓</div>`}<div class="idBanner43">✦ ${esc(s.name)} ✦</div></div>
+<div class="idRows43">${rows.map(r=>`<div class="idRow"><b>${r[0]}:</b><span>${esc(r[1])}</span></div>`).join('')}</div>
+<div class="idFoot43">Teacher: <b>${esc(teacherName||'—')}</b>${teacherPhone?` · 📞 ${esc(teacherPhone)}`:``}</div></div>`}
 function showIdCard(id){if(!teacherGuard('students',id))return;openModal(idCardHTML(studentById(id))+`<button class="btn" style="width:100%" onclick="printIdCard('${id}')">Print ID Card (55×85mm)</button>
 <button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`);}
 function printHTML(html){$('printArea').innerHTML=html;setTimeout(()=>window.print(),150)}
