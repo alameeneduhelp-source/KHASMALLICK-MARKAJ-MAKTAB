@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v48 (AM/PM Timing)</title>
+<title>KHASMALLICK MARKAJ DEENIYAT MUNAZZAM MAKTAB — v51 (Admit Card & Result)</title>
 <meta name="theme-color" content="#07332f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -211,7 +211,7 @@ button:disabled{opacity:.45;filter:grayscale(.4);pointer-events:none}
 .manualBox{flex:1 1 230px;max-width:100%;border:2px dashed #0ea5e9;border-radius:14px;padding:8px;background:#f0f9ff}
 .manualBox h4{margin:0 0 6px;font-size:14px;color:#075985}
 .manualBox label{font-size:12px;font-weight:800;color:#075985}
-.manualBox input[type=time]{width:100%;min-height:48px;font-size:17px;font-weight:800;border:2px solid #7dd3fc;border-radius:10px;padding:6px 8px;background:#fff;box-sizing:border-box}
+.manualBox input[type=time]{width:100%;min-height:48px;font-size:17px;font-weight:800;border:2px solid #7dd3fc;border-radius:10px;padding:6px 8px;background:#fff;box-sizing:border-box}.examCard.admitHalf>div:first-child{padding-bottom:1.5mm!important}.examCard.admitHalf>div:first-child img{width:11mm!important;height:11mm!important}.examCard.admitHalf td,.examCard.admitHalf th{padding:1.5px 5px;line-height:1.3}.examCard.admitHalf p{margin:1.5mm 0!important}.examCard.admitHalf .sigRow{margin-top:2mm}.examCard.admitHalf .sigLine{margin-top:2mm}
 .manualBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .manualBtns button{min-height:46px;margin:0}
 @media(max-width:430px){.manualBox{flex-basis:100%}}
@@ -294,6 +294,7 @@ img,table{max-width:100%}
 .examCard{background:#fff;border:2.5px solid #065f46;border-radius:4mm;padding:6mm;margin:8px auto;max-width:190mm;font-size:13px;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact;page-break-after:always}
 .examCard table{width:100%;border-collapse:collapse;margin-top:3mm}.examCard td,.examCard th{border:1px solid #6b7280;padding:5px 7px;text-align:left;vertical-align:top}.examCard th{background:#ecfdf5}
 .examSubjRow{border:1px solid #d1d5db;border-radius:12px;padding:10px;margin:8px 0;background:#fffdf5}
+@media print{@page{size:A4 portrait;margin:6mm}.admitPair{width:198mm;margin:0 auto}}.examCard.admitHalf{width:198mm;max-width:100%;height:140mm;overflow:hidden;font-size:12px;padding:3mm 5mm;box-sizing:border-box}.examCard.admitHalf td,.examCard.admitHalf th{padding:2px 5px}.examCard.admitHalf .sigRow{margin-top:4mm}.examCard.admitHalf .sigLine{margin-top:3mm}.admitPair{page-break-after:always}.admitPair .examCard{page-break-after:auto;margin:0 auto;font-size:11px;padding:3mm}.admitPair .examCard img{max-height:11mm}.admitPair .sigRow{margin-top:5mm}.admitPair .sigLine{margin-top:4mm}.cutLine{border-top:2px dashed #065f46;margin:4mm 0;text-align:center;color:#065f46;font-size:11px}.cutLine span{background:#fff;padding:0 3mm;position:relative;top:-8px}
 .sigRow{display:flex;justify-content:space-between;gap:8mm;margin-top:10mm;text-align:center}.sigBox{flex:1}.sigBox img{max-height:14mm;max-width:42mm;object-fit:contain;display:block;margin:0 auto}.sigLine{border-top:1px solid #111;padding-top:2mm;margin-top:8mm}
 .resInput{width:76px!important;min-width:64px}
 @media screen and (max-width:640px){.examCard{padding:4mm}.sigRow{gap:4mm}}
@@ -403,10 +404,12 @@ const SES_BAK='markaz_session_bak',SES_OUT='markaz_logged_out';
 function validSession(x){return !!x&&['admin','developer','teacher','student'].includes(x.role)&&((x.role!=='teacher'&&x.role!=='student')||!!x.id)}
 let session=null;try{const _out=+localStorage.getItem(SES_OUT)||0;const _read=k=>{try{const v=JSON.parse(localStorage.getItem(k));return validSession(v)&&(+v.savedAt||0)>=_out?v:null}catch(e){return null}};session=_read(SES_KEY)||_read(SES_BAK);if(session&&!localStorage.getItem(SES_KEY))try{localStorage.setItem(SES_KEY,JSON.stringify(session))}catch(e){}}catch(e){}
 let view={mode:'front',section:(session&&session.section)||'dashboard',filterYear:'All',filterSchool:'All',search:'',attDate:today(),attYear:'All',attTiming:'All',accMonth:today().slice(0,7),routineYear:'All',feeYear:'All',feeTiming:'All',feeTeacher:'All',dashSearch:'',dashYear:(session&&session.dashYear)||''};
+function markazStorageCleanup(){try{Object.keys(localStorage).forEach(k=>{if(k.startsWith('markaz_')&&!['markaz_db_v1','markaz_session','markaz_session_bak','markaz_drafts_v1','markaz_place_v1','markaz_logged_out'].includes(k)){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}}
+try{markazStorageCleanup()}catch(e){}
 function save(){window.__lastSave=Date.now();db.updatedAt=Date.now();const str=JSON.stringify(db);
-try{const prev=localStorage.getItem(DB_KEY);if(prev&&prev!==str)localStorage.setItem(DB_KEY+'_prev',prev)}catch(e){}
-try{localStorage.setItem(DB_KEY,str)}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,str)}catch(e2){alert('Storage full — বড় file কমান / backup নিন')}}
-try{const dk=DB_KEY+'_daily';const cur=JSON.parse(localStorage.getItem(dk)||'null');if(!cur||cur.date!==today())localStorage.setItem(dk,JSON.stringify({date:today(),db}))}catch(e){}
+try{const prev=localStorage.getItem(DB_KEY);if(prev&&prev!==str&&str.length<1200000)localStorage.setItem(DB_KEY+'_prev',prev);else localStorage.removeItem(DB_KEY+'_prev')}catch(e){}
+try{localStorage.setItem(DB_KEY,str)}catch(e){try{localStorage.removeItem(DB_KEY+'_prev');localStorage.removeItem(DB_KEY+'_daily');localStorage.setItem(DB_KEY,str)}catch(e2){markazStorageCleanup();try{localStorage.setItem(DB_KEY,str)}catch(e3){console.warn('storage full, cloud safe')}}}
+try{const dk=DB_KEY+'_daily';const cur=JSON.parse(localStorage.getItem(dk)||'null');if(str.length<1200000&&(!cur||cur.date!==today()))localStorage.setItem(dk,JSON.stringify({date:today(),db}));else if(str.length>=1200000)localStorage.removeItem(dk)}catch(e){}
 CloudSync.push()}
 function saveSession(){try{
  if(session){session.savedAt=Date.now();const str=JSON.stringify(session);
@@ -462,7 +465,7 @@ function mergeDB(remote,localDb){
  out.updatedAt=Math.max(+local.updatedAt||0,+remote.updatedAt||0);
  return out}
 function syncHash(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)+':'+str.length}
-const APP_VERSION=48;
+const APP_VERSION=50;
 const CloudSync={enabled:!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey),token:null,timer:null,busy:false,dirty:false,pullQueued:false,state:'idle',lastOk:0,lastErr:'',_cleaned:false,lastCloud:null,log:[],
  addLog(step,ok,detail){try{this.log.push({t:Date.now(),step:step,ok:!!ok,detail:String(detail||'').slice(0,300)});if(this.log.length>30)this.log=this.log.slice(-30);localStorage.setItem('markaz_sync_log',JSON.stringify(this.log))}catch(e){}},
  loadLog(){try{const v=JSON.parse(localStorage.getItem('markaz_sync_log')||'[]');if(Array.isArray(v))this.log=v.slice(-30)}catch(e){}},
@@ -1467,10 +1470,23 @@ function sigHTML(ex){const set=db.settings;const t=examTeacher(ex);
 function examStudentLine(s){return `<div style="display:flex;gap:4mm;align-items:flex-start;margin-top:3mm">
  ${s.photo?`<img src="${s.photo}" style="width:24mm;height:29mm;object-fit:cover;border:2px solid #065f46;border-radius:2mm">`:`<div style="width:24mm;height:29mm;border:2px solid #065f46;border-radius:2mm;display:flex;align-items:center;justify-content:center;font-size:30px">🎓</div>`}
  <table style="flex:1;margin-top:0">${[['ছাত্র/ছাত্রীর নাম',s.name],['Admission No',s.admissionNo],['Year',s.year],['শিক্ষক (হুজুর)',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['Guardian',s.guardian],['Mobile',s.guardianMobile||s.mobile]].filter(r=>r[1]).map(r=>`<tr><th style="width:38%">${r[0]}</th><td><b>${esc(r[1])}</b></td></tr>`).join('')}</table></div>`}
-function admitCardHTML(ex,s){return `<div class="examCard">${examHeadHTML('পরীক্ষার প্রবেশপত্র (Admit Card)',ex)}${examStudentLine(s)}
- <table><tr><th>তারিখ (Date)</th><th>বিষয় (Subject)</th><th>সময় (Time)</th><th>পূর্ণমান</th><th>পাস নম্বর</th><th>পরীক্ষক</th></tr>
- ${(ex.subjects||[]).map(x=>`<tr><td>${fmtDate(x.date)}</td><td><b>${esc(x.name)}</b></td><td>${fmtTime(x.from)} – ${fmtTime(x.to)}</td><td>${bnNum(x.full)}</td><td>${bnNum(x.pass)}</td><td>${esc(x.examiner||'')}</td></tr>`).join('')}</table>
- <p style="margin-top:3mm">নির্দেশ: পরীক্ষার দিন এই Admit Card সঙ্গে আনতে হবে এবং নির্দিষ্ট সময়ের আগেই উপস্থিত হতে হবে, ইনশাআল্লাহ।</p>${sigHTML(ex)}</div>`}
+function admitStudentLine(s){const r=[['ছাত্র/ছাত্রীর নাম',s.name],['Admission No',s.admissionNo],['Year',s.year],['শিক্ষক (হুজুর)',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['Guardian',s.guardian],['Mobile',s.guardianMobile||s.mobile]].filter(x=>x[1]);
+ let rows='';for(let i=0;i<r.length;i+=2){rows+=`<tr><th style="width:18%">${r[i][0]}</th><td style="width:32%"><b>${esc(r[i][1])}</b></td>${r[i+1]?`<th style="width:18%">${r[i+1][0]}</th><td><b>${esc(r[i+1][1])}</b></td>`:'<td colspan="2"></td>'}</tr>`}
+ return `<div style="display:flex;gap:4mm;align-items:flex-start;margin-top:2mm">${s.photo?`<img src="${s.photo}" style="width:22mm;height:26mm;object-fit:cover;border:2px solid #065f46;border-radius:2mm">`:`<div style="width:22mm;height:26mm;border:2px solid #065f46;border-radius:2mm;display:flex;align-items:center;justify-content:center;font-size:28px">🎓</div>`}<table style="flex:1;margin-top:0">${rows}</table></div>`}
+function admitSigHTML(ex){const set=db.settings;const t=examTeacher(ex);const tName=t?t.name:(ex.teacherName||'শিক্ষক');
+ return `<div class="sigRow">
+ <div class="sigBox">${t&&t.signature?`<img src="${t.signature}" alt="Issuing teacher signature">`:''}<div class="sigLine">কার্ড প্রদানকারী শিক্ষকের স্বাক্ষর<br><b>${esc(tName)}</b></div></div>
+ <div class="sigBox"><div class="sigLine">পরীক্ষকের স্বাক্ষর (Examiner)</div></div>
+ <div class="sigBox">${set.jimmadarSignature?`<img src="${set.jimmadarSignature}" alt="Jimmadar signature">`:''}<div class="sigLine">জিম্মাদারের স্বাক্ষর (Jimmadar)<br><b>${esc(set.head)}</b><br>📞 ${esc(set.headPhone||'9007554099')}</div></div></div>`}
+function admitCardHTML(ex,s){const subs=ex.subjects||[];const dates=subs.map(x=>x.date).filter(Boolean).sort();
+ const dateTxt=dates.length?(dates[0]===dates[dates.length-1]?fmtDate(dates[0]):fmtDate(dates[0])+' – '+fmtDate(dates[dates.length-1])):'';
+ const total=subs.reduce((a,x)=>a+(+x.full||0),0);const t=examTeacher(ex);
+ return `<div class="examCard admitHalf">${examHeadHTML('পরীক্ষার প্রবেশপত্র (Admit Card)',ex)}${admitStudentLine(s)}
+ <table><tr><th style="width:19%">পরীক্ষার তারিখ</th><td style="width:31%"><b>${dateTxt}</b></td><th style="width:19%">পরীক্ষার সময়</th><td><b>${subs.length?fmtTime(subs.map(x=>x.from).sort()[0])+' – '+fmtTime(subs.map(x=>x.to).sort().slice(-1)[0]):''}</b></td></tr>
+ <tr><th>Batch Timing</th><td><b>${esc(studentTimingLabel(s)||'')}</b></td><th>School Class (বর্তমান)</th><td><b>${esc(s.schoolClass||'')}</b></td></tr>
+ <tr><th>Student ID</th><td><b>${esc(s.admissionNo||s.id||'')}</b></td><th>দায়িত্বপ্রাপ্ত শিক্ষক</th><td><b>${esc(t?t.name:(ex.teacherName||studentTeacherName(s)||''))}</b></td></tr>
+ <tr><th>মোট বিষয়</th><td><b>${bnNum(subs.length)}টি বিষয়ে পরীক্ষা</b></td><th>সর্বমোট পূর্ণমান</th><td><b>${bnNum(total)}</b></td></tr></table>
+ <p style="margin-top:3mm">নির্দেশ: পরীক্ষার দিন এই Admit Card সঙ্গে আনতে হবে এবং নির্দিষ্ট সময়ের আগেই উপস্থিত হতে হবে, ইনশাআল্লাহ।</p>${admitSigHTML(ex)}</div>`}
 function resultOf(ex,sid){return (ex.results&&ex.results[sid])||{}}
 function gradeOf(pct){return pct>=80?'A+':pct>=70?'A':pct>=60?'B':pct>=50?'C':pct>=40?'D':'F'}
 function resultCardHTML(ex,s){const res=resultOf(ex,s.id);let totFull=0,totGot=0,entered=0,allPass=true;
@@ -1486,7 +1502,7 @@ function showAdmit(exId,sid){const ex=examById(exId),s=studentById(sid);if(!ex||
  openModal(`<div style="overflow:auto">${admitCardHTML(ex,s)}</div><button class="btn" style="width:100%" onclick="printAdmit('${exId}','${sid}')">🖨️ Admit Card Print করুন</button><button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
 function printAdmit(exId,sid){const ex=examById(exId),s=studentById(sid);if(!ex||!s||!examGuard(ex,sid))return;printHTML(admitCardHTML(ex,s))}
 function printAllAdmits(exId){const ex=examById(exId);if(!ex||!examGuard(ex))return;const list=examStudents(ex);
- if(!list.length)return alert('এই exam-এর Year-এ কোনো student নেই');printHTML(list.map(s=>admitCardHTML(ex,s)).join(''))}
+ if(!list.length)return alert('এই exam-এর Year-এ কোনো student নেই');let h='';for(let i=0;i<list.length;i+=2){h+='<div class="admitPair">'+admitCardHTML(ex,list[i])+(list[i+1]?'<div class="cutLine"><span>✂ এখান থেকে কাটুন</span></div>'+admitCardHTML(ex,list[i+1]):'')+'</div>'}printHTML(h)}
 function showResult(exId,sid){const ex=examById(exId),s=studentById(sid);if(!ex||!s||!examGuard(ex,sid))return;
  openModal(`<div style="overflow:auto">${resultCardHTML(ex,s)}</div><button class="btn" style="width:100%" onclick="printResult('${exId}','${sid}')">🖨️ Result Card Print করুন</button><button class="btn2" style="width:100%;margin-top:8px" onclick="closeModal()">Close</button>`)}
 function printResult(exId,sid){const ex=examById(exId),s=studentById(sid);if(!ex||!s||!examGuard(ex,sid))return;printHTML(resultCardHTML(ex,s))}
@@ -1548,7 +1564,7 @@ function saveResults(exId){const ex=examById(exId);if(!ex||!examGuard(ex))return
 function uploadSignature(input,kind){const f=input.files[0];if(!f)return;
  shrinkPhoto(f,img=>{if(!img)return alert('Signature-এর ছবি পড়া যায়নি');
   if(kind==='jimmadar'){if(session&&session.role==='teacher')return alert('জিম্মাদারের signature শুধু admin দিতে পারবেন');db.settings.jimmadarSignature=img}
-  else{const t=teacherById(session&&session.id);if(!t)return alert('শিক্ষকের signature শুধু শিক্ষক নিজে দিতে পারবেন');t.signature=img}
+  else{const t=kind.startsWith('teacher:')?teacherById(kind.slice(8)):teacherById(session&&session.id);if(!t)return alert('শিক্ষক পাওয়া যায়নি');if(kind.startsWith('teacher:')&&session&&session.role==='teacher'&&session.id!==t.id)return alert('শুধু নিজের signature দেওয়া যাবে');t.signature=img}
   save();toast('✅ Signature save হয়েছে');render()})}
 function examHTML(){const list=exams().filter(examVisible).slice().sort((a,b)=>String(b.createdOn||'').localeCompare(String(a.createdOn||'')));
  const isTeacher=session&&session.role==='teacher';
@@ -1556,7 +1572,7 @@ function examHTML(){const list=exams().filter(examVisible).slice().sort((a,b)=>S
  <div class="actBtns"><button class="btn2 btnSm" onclick="showDemoAdmit()">🎫 Demo Admit Card (Sample)</button><button class="btn2 btnSm" onclick="showDemoResult()">🏆 Demo Result (Sample)</button></div>
  <button class="btn" style="width:100%;margin-top:8px" onclick="openExamForm()">➕ নতুন Exam তৈরি করুন</button>
  ${isTeacher?`<label style="margin-top:12px">আমার Signature (ছবি) — Admit/Result-এ আসবে</label><input type="file" accept="image/*" onchange="uploadSignature(this,'teacher')">`
- :`<label style="margin-top:12px">জিম্মাদারের Signature (ছবি) — Admit/Result-এ আসবে</label><input type="file" accept="image/*" onchange="uploadSignature(this,'jimmadar')">`}
+ :`<label style="margin-top:12px">জিম্মাদারের Signature (ছবি) — Admit/Result-এ আসবে</label><input type="file" accept="image/*" onchange="uploadSignature(this,'jimmadar')">${db.teachers.map(t=>`<label style="margin-top:10px">👨‍🏫 ${esc(t.name)} — Signature ${t.signature?'✅ দেওয়া আছে':'(নেই)'}</label><input type="file" accept="image/*" onchange="uploadSignature(this,'teacher:${t.id}')">`).join('')}`}
  </div>`;
  if(!list.length)return h;
  h+=list.map(ex=>{const studs=examStudents(ex);return `<div class="card"><b>${esc(ex.title)}</b> <span class="badge">${esc(ex.year)}</span>${ex.teacherName?` <span class="badge badgeG">👨‍🏫 ${esc(ex.teacherName)}</span>`:''}<br>
@@ -1592,7 +1608,7 @@ function demoExamData(){const y=new Date().getFullYear();
             {name:'বাংলা',date:y+'-12-27',from:'07:00',to:'08:30',full:50,pass:20,examiner:'Demo Teacher'}],
   results:{__demo_student__:{'কুরআন':85,'আরবি':42,'বাংলা':45}}};
  const s={id:'__demo_student__',name:'Demo Student (Sample)',admissionNo:'DEMO-0001',year:'1st Year',
-  teacherName:'Demo Teacher',timingLabel:'সকাল 7:00 AM – 9:00 AM',guardian:'Demo Guardian',guardianMobile:'9000000000',photo:''};
+  teacherName:'Demo Teacher',timingLabel:'সকাল 7:00 AM – 9:00 AM',guardian:'Demo Guardian',guardianMobile:'9000000000',schoolClass:'Class V',photo:''};
  return {ex,s}}
 function sampleWrap(html){return '<div class="sampleWrap">'+html+'<div class="sampleMark"><span>SAMPLE</span></div></div>'}
 function showDemoAdmit(){const{ex,s}=demoExamData();
@@ -1638,18 +1654,19 @@ function submitTeacherAdmission(){const t=teacherById(session.id);if(!t)return;n
 if(!st.name||!st.dob||!st.mobile||!st.schoolClass)return alert('Name, DOB, Mobile, School Class দিতেই হবে');
 if(fee===''||+fee<0)return alert('Monthly fee দিতেই হবে');
 shrinkPhoto($('tadm_photo').files[0],photo=>{st.id=uid();st.photo=photo;st.status='active';st.monthlyFee=+fee;st.admDate=$('tadm_date').value||today();st.admissionNo=nextAdmissionNo();db.students.push(st);save();go('students');openModal(`<h3>✅ Admission হয়েছে: ${esc(st.name)}</h3><p>Admission No: <b>${esc(st.admissionNo)}</b> · ${esc(st.year)} · 🕐 ${esc(st.timingLabel)}</p><button class="btn" style="width:100%;margin:6px 0" onclick="showAdmissionForm('${st.id}')">📄 Admission Form Print করুন</button><button class="btn" style="width:100%;margin:6px 0" onclick="showIdCard('${st.id}')">🪪 ID Card Issue করুন</button><button class="btn2" style="width:100%;margin:6px 0" onclick="closeModal()">Close</button>`)})}
-const STUDENT_MENU=[['dashboard','🏠 Dashboard'],['profile','👤 My Profile'],['fees','💰 My Fees'],['feescards','💳 My Fees Card'],['idcards','🪪 My ID Card'],['exam','📝 My Exam / Admit / Result'],['attendance','✅ My Attendance'],['routine','🗓️ My Routine'],['pdfs','📕 PDF Notes'],['edit','✏️ Request an Edit']];
+const STUDENT_MENU=[['dashboard','🏠 Dashboard'],['profile','👤 My Profile'],['fees','💰 My Fees'],['feescards','💳 My Fees Card'],['idcards','🪪 My ID Card'],['exam','📝 My Exam / Admit'],['result','🏆 My Result'],['attendance','✅ My Attendance'],['routine','🗓️ My Routine'],['pdfs','📕 PDF Notes'],['edit','✏️ Request an Edit']];
 function renderStudent(){const s=studentById(session.id);if(!STUDENT_MENU.some(m=>m[0]===view.section))view.section='dashboard';const sec=view.section;let body='';
 if(sec==='dashboard'){body=`<div class="card"><h3>আসসালামু আলাইকুম, ${esc(s.name)}</h3>${esc(s.year)} · School Class ${esc(s.schoolClass)} · ${esc(s.admissionNo)}<br>Due: <b>${money(dueFor(s))}</b>${studentTimingLabel(s)?`<br>🗓️ Routine: সোমবার–শনিবার · 🕐 ${esc(studentTimingLabel(s))} · রবিবার ছুটি`:''}</div>
 <div class="grid">${STUDENT_MENU.slice(1).map(m=>`<button class="tile" onclick="go('${m[0]}')"><span>${m[1].split(' ')[0]}</span>${m[1].slice(m[1].indexOf(' ')+1)}</button>`).join('')}</div>`}
 else if(sec==='profile'){body=`<div class="card">${s.photo?`<img src="${s.photo}" style="width:110px;height:130px;object-fit:cover;border-radius:10px">`:''}
-<table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table></div>`}
+<table>${[['Admission No',s.admissionNo],['Year',s.year],['Teacher',studentTeacherName(s)],['Timing',studentTimingLabel(s)],['School Class',s.schoolClass],['DOB',fmtDate(s.dob)],['Guardian',s.guardian],['Mobile',s.mobile],['Address',s.address]].map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'')}</td></tr>`).join('')}</table><button class="btn" style="width:100%;margin-top:12px" onclick="go('result')">🏆 আমার Result</button></div>`}
 else if(sec==='fees'){body=`<div class="card">Monthly Fee ${money(s.monthlyFee)} · Paid ${money(paidFor(s.id))} · Due <b>${money(dueFor(s))}</b></div>`+
 db.payments.filter(p=>p.studentId===s.id).map(p=>`<div class="card">${fmtDate(p.date)} · ${esc(bnMonthLabel(p.monthKey))} · ${money(p.amount)}</div>`).join('')}
 else if(sec==='feescards'){body=`<div class="card"><div style="overflow:auto">${feesCardHTML(s)}</div>
 <button class="btn" onclick="printFeesCard('${s.id}')">Print / Download My Fees Card</button></div>`}
 else if(sec==='idcards'){body=`<div class="card">${idCardHTML(s)}</div>`;}
 else if(sec==='exam'){body=studentExamHTML(s)}
+else if(sec==='result'){const list=exams().filter(examVisible);body=list.length?list.map(ex=>{const res=resultOf(ex,s.id);const entered=(ex.subjects||[]).filter(x=>res[x.name]!==undefined&&res[x.name]!=='').length;return `<div class="card"><b>${esc(ex.title)}</b> <span class="badge">${esc(ex.year)}</span><br>${entered?entered+'/'+(ex.subjects||[]).length+' বিষয়ের result এসেছে':'⏳ Result এখনো আসেনি'}<div class="actBtns"><button class="btn btnSm" onclick="showResult('${ex.id}','${s.id}')">🏆 আমার Result দেখুন</button></div></div>`}).join(''):'<div class="card">🏆 Result — শীঘ্রই</div>'}
 else if(sec==='attendance'){const list=db.attendance.filter(a=>a.studentId===s.id).sort((a,b)=>b.date.localeCompare(a.date));
 body=(studentTimingLabel(s)?`<div class="card">🕐 আমার Timing: <b>${esc(studentTimingLabel(s))}</b>${studentTeacherName(s)?' · 👨‍🏫 '+esc(studentTeacherName(s)):''}</div>`:'')+(list.length?list.map(r=>`<div class="card">${fmtDate(r.date)} · ${r.in?('<span class="badge badgeG">✅ Present</span> IN '+fmtTimeSec(r.in)+(r.late?' <span class="badge badgeR">Late</span>':'')+(r.out?' · OUT '+fmtTimeSec(r.out)+' · '+duration(r):' · OUT হয়নি')):'<span class="badge badgeR">❌ Absent'+(r.absentAt?' · '+fmtTimeSec(r.absentAt):'')+'</span>'}</div>`).join(''):'<div class="card">Attendance record নেই।</div>')}
 else if(sec==='routine'){body=`<div class="card"><h3>🗓️ My Routine (সোম–শনি · রবিবার ছুটি)</h3><p>${esc(s.year)}${studentTeacherName(s)?' · 👨‍🏫 '+esc(studentTeacherName(s)):''}${studentTimingLabel(s)?' · 🕐 '+esc(studentTimingLabel(s)):''}</p>${studentRoutineHTML(s)}<button class="btn2" onclick="printRoutine()">Download / Print</button></div>`}
